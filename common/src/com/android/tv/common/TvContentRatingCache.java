@@ -20,6 +20,7 @@ import android.media.tv.TvContentRating;
 import android.support.annotation.Nullable;
 import android.support.annotation.VisibleForTesting;
 import android.text.TextUtils;
+import android.util.ArrayMap;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -38,12 +39,12 @@ public final class TvContentRatingCache implements MemoryManageable {
 
     private final static TvContentRatingCache INSTANCE = new TvContentRatingCache();
 
-    public final static TvContentRatingCache getInstance() {
+    public static TvContentRatingCache getInstance() {
         return INSTANCE;
     }
 
-    private final Map<String, TvContentRating[]> mRatingsMultiMap = CollectionUtils
-            .createSmallMap();
+    // @GuardedBy("TvContentRatingCache.this")
+    private final Map<String, TvContentRating[]> mRatingsMultiMap = new ArrayMap<>();
 
     /**
      * Returns an array TvContentRatings from a string of comma separated set of rating strings
@@ -51,7 +52,7 @@ public final class TvContentRatingCache implements MemoryManageable {
      * Returns {@code null} if the string is empty or contains no valid ratings.
      */
     @Nullable
-    public TvContentRating[] getRatings(String commaSeparatedRatings) {
+    public synchronized TvContentRating[] getRatings(String commaSeparatedRatings) {
         if (TextUtils.isEmpty(commaSeparatedRatings)) {
             return null;
         }
@@ -136,7 +137,7 @@ public final class TvContentRatingCache implements MemoryManageable {
     }
 
     @Override
-    public void performTrimMemory(int level) {
+    public synchronized void performTrimMemory(int level) {
         mRatingsMultiMap.clear();
     }
 

@@ -28,6 +28,7 @@ import android.view.ViewGroup;
 
 import com.android.tv.MainActivity;
 import com.android.tv.R;
+import com.android.tv.util.ViewCache;
 
 import java.util.Collections;
 import java.util.List;
@@ -41,6 +42,7 @@ public class ItemListRowView extends MenuRowView implements OnChildSelectedListe
 
     public interface CardView<T> {
         void onBind(T row, boolean selected);
+        void onRecycled();
         void onSelected();
         void onDeselected();
     }
@@ -193,9 +195,20 @@ public class ItemListRowView extends MenuRowView implements OnChildSelectedListe
             return mItemList.size();
         }
 
+        /**
+         * Returns the position of the item.
+         */
+        protected int getItemPosition(T item) {
+            return mItemList.indexOf(item);
+        }
+
         @Override
         public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            View view = mLayoutInflater.inflate(getLayoutResId(viewType), parent, false);
+            int resId = getLayoutResId(viewType);
+            View view = ViewCache.getInstance().getView(resId);
+            if (view == null) {
+                view = mLayoutInflater.inflate(resId, parent, false);
+            }
             return new MyViewHolder(view);
         }
 
@@ -204,6 +217,13 @@ public class ItemListRowView extends MenuRowView implements OnChildSelectedListe
             @SuppressWarnings("unchecked")
             CardView<T> cardView = (CardView<T>) viewHolder.itemView;
             cardView.onBind(mItemList.get(position), cardView.equals(mItemListView.mSelectedCard));
+        }
+
+        @Override
+        public void onViewRecycled(MyViewHolder viewHolder) {
+            super.onViewRecycled(viewHolder);
+            CardView<T> cardView = (CardView<T>) viewHolder.itemView;
+            cardView.onRecycled();
         }
 
         public static class MyViewHolder extends RecyclerView.ViewHolder {

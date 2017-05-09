@@ -24,13 +24,13 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.AsyncTask;
 import android.support.annotation.Nullable;
 import android.support.v7.graphics.Palette;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -40,7 +40,6 @@ import com.android.tv.data.Channel;
 import com.android.tv.util.BitmapUtils;
 import com.android.tv.util.ImageLoader;
 import com.android.tv.util.TvInputManagerHelper;
-import com.android.tv.util.Utils;
 
 /**
  * A view to render an app link card.
@@ -49,10 +48,6 @@ public class AppLinkCardView extends BaseCardView<Channel> {
     private static final String TAG = MenuView.TAG;
     private static final boolean DEBUG = MenuView.DEBUG;
 
-    private final float mCardHeight;
-    private final float mExtendedCardHeight;
-    private final float mTextViewHeight;
-    private final float mExtendedTextViewCardHeight;
     private final int mCardImageWidth;
     private final int mCardImageHeight;
     private final int mIconWidth;
@@ -61,14 +56,10 @@ public class AppLinkCardView extends BaseCardView<Channel> {
     private final int mIconColorFilter;
 
     private ImageView mImageView;
-    private View mGradientView;
     private TextView mAppInfoView;
-    private TextView mMetaViewFocused;
-    private TextView mMetaViewUnfocused;
     private View mMetaViewHolder;
     private Channel mChannel;
     private Intent mIntent;
-    private boolean mExtendViewOnFocus;
     private final PackageManager mPackageManager;
     private final TvInputManagerHelper mTvInputManagerHelper;
 
@@ -85,19 +76,12 @@ public class AppLinkCardView extends BaseCardView<Channel> {
 
         mCardImageWidth = getResources().getDimensionPixelSize(R.dimen.card_image_layout_width);
         mCardImageHeight = getResources().getDimensionPixelSize(R.dimen.card_image_layout_height);
-        mCardHeight = getResources().getDimensionPixelSize(R.dimen.card_layout_height);
-        mExtendedCardHeight = getResources().getDimensionPixelOffset(
-                R.dimen.card_layout_height_extended);
         mIconWidth = getResources().getDimensionPixelSize(R.dimen.app_link_card_icon_width);
         mIconHeight = getResources().getDimensionPixelSize(R.dimen.app_link_card_icon_height);
         mIconPadding = getResources().getDimensionPixelOffset(R.dimen.app_link_card_icon_padding);
         mPackageManager = context.getPackageManager();
         mTvInputManagerHelper = ((MainActivity) context).getTvInputManagerHelper();
-        mTextViewHeight = getResources().getDimensionPixelSize(
-                R.dimen.card_meta_layout_height);
-        mExtendedTextViewCardHeight = getResources().getDimensionPixelOffset(
-                R.dimen.card_meta_layout_height_extended);
-        mIconColorFilter = Utils.getColor(getResources(), R.color.app_link_card_icon_color_filter);
+        mIconColorFilter = getResources().getColor(R.color.app_link_card_icon_color_filter, null);
     }
 
     /**
@@ -118,35 +102,115 @@ public class AppLinkCardView extends BaseCardView<Channel> {
         int linkType = mChannel.getAppLinkType(getContext());
         mIntent = mChannel.getAppLinkIntent(getContext());
 
+        CharSequence appLabel = null;
+        mImageView.setForeground(null);
         switch (linkType) {
             case Channel.APP_LINK_TYPE_CHANNEL:
-                setMetaViewText(mChannel.getAppLinkText());
+                setText(mChannel.getAppLinkText());
                 mAppInfoView.setVisibility(VISIBLE);
-                mGradientView.setVisibility(VISIBLE);
                 mAppInfoView.setCompoundDrawablePadding(mIconPadding);
-                mAppInfoView.setCompoundDrawables(null, null, null, null);
-                mAppInfoView.setText(mPackageManager.getApplicationLabel(appInfo));
+                mAppInfoView.setCompoundDrawablesRelative(null, null, null, null);
+                appLabel = mTvInputManagerHelper.getTvInputApplicationLabel(channel.getInputId());
+                if (appLabel != null) {
+                    mAppInfoView.setText(appLabel);
+                } else {
+                    new AsyncTask<Void, Void, CharSequence>() {
+                        private final String mLoadTvInputId = mChannel.getInputId();
+
+                        @Override
+                        protected CharSequence doInBackground(Void... params) {
+                            if (appInfo != null) {
+                                return mPackageManager.getApplicationLabel(appInfo);
+                            }
+                            return null;
+                        }
+
+                        @Override
+                        protected void onPostExecute(CharSequence appLabel) {
+                            mTvInputManagerHelper.setTvInputApplicationLabel(
+                                    mLoadTvInputId, appLabel);
+                            if (mLoadTvInputId != mChannel.getInputId() || !isAttachedToWindow()) {
+                                return;
+                            }
+                            mAppInfoView.setText(appLabel);
+                        }
+                    }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+                }
                 if (!TextUtils.isEmpty(mChannel.getAppLinkIconUri())) {
                     mChannel.loadBitmap(getContext(), Channel.LOAD_IMAGE_TYPE_APP_LINK_ICON,
-                            mIconWidth, mIconHeight, createChannelLogoCallback(this, mChannel,
-                                    Channel.LOAD_IMAGE_TYPE_APP_LINK_ICON));
+                            mIconWidth, mIconHeight,
+                            createChannelLogoCallback(
+                                    this, mChannel, Channel.LOAD_IMAGE_TYPE_APP_LINK_ICON));
                 } else if (appInfo.icon != 0) {
-                    Drawable appIcon = mPackageManager.getApplicationIcon(appInfo);
-                    BitmapUtils.setColorFilterToDrawable(mIconColorFilter, appIcon);
-                    appIcon.setBounds(0, 0, mIconWidth, mIconHeight);
-                    mAppInfoView.setCompoundDrawables(appIcon, null, null, null);
+                    Drawable appIcon =
+                            mTvInputManagerHelper.getTvInputApplicationIcon(mChannel.getInputId());
+                    if (appIcon != null) {
+                        BitmapUtils.setColorFilterToDrawable(mIconColorFilter, appIcon);
+                        appIcon.setBounds(0, 0, mIconWidth, mIconHeight);
+                        mAppInfoView.setCompoundDrawablesRelative(appIcon, null, null, null);
+                    } else {
+                        new AsyncTask<Void, Void, Drawable>() {
+                            private final String mLoadTvInputId = mChannel.getInputId();
+
+                            @Override
+                            protected Drawable doInBackground(Void... params) {
+                                if (appInfo != null) {
+                                    return mPackageManager.getApplicationIcon(appInfo);
+                                }
+                                return null;
+                            }
+
+                            @Override
+                            protected void onPostExecute(Drawable appIcon) {
+                                mTvInputManagerHelper.setTvInputApplicationIcon(
+                                        mLoadTvInputId, appIcon);
+                                if (mLoadTvInputId != mChannel.getInputId()
+                                        || !isAttachedToWindow()) {
+                                    return;
+                                }
+                                BitmapUtils.setColorFilterToDrawable(mIconColorFilter, appIcon);
+                                appIcon.setBounds(0, 0, mIconWidth, mIconHeight);
+                                mAppInfoView.setCompoundDrawablesRelative(appIcon, null, null, null);
+                            }
+                        }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+                    }
                 }
                 break;
             case Channel.APP_LINK_TYPE_APP:
-                setMetaViewText(getContext().getString(
-                        R.string.channels_item_app_link_app_launcher,
-                        mPackageManager.getApplicationLabel(appInfo)));
+                appLabel = mTvInputManagerHelper.getTvInputApplicationLabel(mChannel.getInputId());
+                if (appLabel != null) {
+                    setText(getContext()
+                            .getString(R.string.channels_item_app_link_app_launcher, appLabel));
+                } else {
+                    new AsyncTask<Void, Void, CharSequence>() {
+                        private final String mLoadTvInputId = mChannel.getInputId();
+
+                        @Override
+                        protected CharSequence doInBackground(Void... params) {
+                            if (appInfo != null) {
+                                return mPackageManager.getApplicationLabel(appInfo);
+                            }
+                            return null;
+                        }
+
+                        @Override
+                        protected void onPostExecute(CharSequence appLabel) {
+                            mTvInputManagerHelper.setTvInputApplicationLabel(
+                                    mLoadTvInputId, appLabel);
+                            if (mLoadTvInputId != mChannel.getInputId() || !isAttachedToWindow()) {
+                                return;
+                            }
+                            setText(getContext()
+                                    .getString(
+                                            R.string.channels_item_app_link_app_launcher,
+                                            appLabel));
+                        }
+                    }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+                }
                 mAppInfoView.setVisibility(GONE);
-                mGradientView.setVisibility(GONE);
                 break;
             default:
                 mAppInfoView.setVisibility(GONE);
-                mGradientView.setVisibility(GONE);
                 Log.d(TAG, "Should not be here.");
         }
 
@@ -164,17 +228,6 @@ public class AppLinkCardView extends BaseCardView<Channel> {
         } else {
             setCardImageWithBanner(appInfo);
         }
-
-        mMetaViewFocused.measure(MeasureSpec.makeMeasureSpec(mCardImageWidth, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-        mExtendViewOnFocus = mMetaViewFocused.getLineCount() > 1;
-        if (mExtendViewOnFocus) {
-            setMetaViewFocusedAlpha(selected ? 1f : 0f);
-        } else {
-            setMetaViewFocusedAlpha(1f);
-        }
-
-        // Call super.onBind() at the end in order to make getCardHeight() return a proper value.
         super.onBind(channel, selected);
     }
 
@@ -207,13 +260,14 @@ public class AppLinkCardView extends BaseCardView<Channel> {
                 }
             }
             BitmapUtils.setColorFilterToDrawable(mIconColorFilter, drawable);
-            mAppInfoView.setCompoundDrawables(drawable, null, null, null);
+            mAppInfoView.setCompoundDrawablesRelative(drawable, null, null, null);
         } else if (type == Channel.LOAD_IMAGE_TYPE_APP_LINK_POSTER_ART) {
             if (bitmap == null) {
                 setCardImageWithBanner(
                         mTvInputManagerHelper.getTvInputAppInfo(mChannel.getInputId()));
             } else {
                 mImageView.setImageBitmap(bitmap);
+                mImageView.setForeground(getContext().getDrawable(R.drawable.card_image_gradient));
                 if (mChannel.getAppLinkColor() == 0) {
                     extractAndSetMetaViewBackgroundColor(bitmap);
                 }
@@ -225,72 +279,93 @@ public class AppLinkCardView extends BaseCardView<Channel> {
     protected void onFinishInflate() {
         super.onFinishInflate();
         mImageView = (ImageView) findViewById(R.id.image);
-        mGradientView = findViewById(R.id.image_gradient);
         mAppInfoView = (TextView) findViewById(R.id.app_info);
         mMetaViewHolder = findViewById(R.id.app_link_text_holder);
-        mMetaViewFocused = (TextView) findViewById(R.id.app_link_text_focused);
-        mMetaViewUnfocused = (TextView) findViewById(R.id.app_link_text_unfocused);
-    }
-
-    @Override
-    protected void onFocusAnimationStart(boolean selected) {
-        if (mExtendViewOnFocus) {
-            setMetaViewFocusedAlpha(selected ? 1f : 0f);
-        }
-    }
-
-    @Override
-    protected void onSetFocusAnimatedValue(float animatedValue) {
-        super.onSetFocusAnimatedValue(animatedValue);
-        if (mExtendViewOnFocus) {
-            ViewGroup.LayoutParams params = mMetaViewUnfocused.getLayoutParams();
-            params.height = Math.round(mTextViewHeight
-                    + (mExtendedTextViewCardHeight - mTextViewHeight) * animatedValue);
-            setMetaViewLayoutParams(params);
-            setMetaViewFocusedAlpha(animatedValue);
-        }
-    }
-
-    @Override
-    protected float getCardHeight() {
-        return (mExtendViewOnFocus && isFocused()) ? mExtendedCardHeight : mCardHeight;
     }
 
     // Try to set the card image with following order:
     // 1) Provided poster art image, 2) Activity banner, 3) Activity icon, 4) Application banner,
     // 5) Application icon, and 6) default image.
     private void setCardImageWithBanner(ApplicationInfo appInfo) {
-        Drawable banner = null;
-        if (mIntent != null) {
-            try {
-                banner = mPackageManager.getActivityBanner(mIntent);
-                if (banner == null) {
-                    banner = mPackageManager.getActivityIcon(mIntent);
+        new AsyncTask<Void, Void, Drawable>() {
+            private String mLoadTvInputId = mChannel.getInputId();
+            @Override
+            protected Drawable doInBackground(Void... params) {
+                Drawable banner = null;
+                if (mIntent != null) {
+                    try {
+                        banner = mPackageManager.getActivityBanner(mIntent);
+                        if (banner == null) {
+                            banner = mPackageManager.getActivityIcon(mIntent);
+                        }
+                    } catch (PackageManager.NameNotFoundException e) {
+                        // do nothing.
+                    }
                 }
-            } catch (PackageManager.NameNotFoundException e) {
-                // do nothing.
+                return banner;
             }
-        }
 
-        if (banner == null && appInfo != null) {
-            if (appInfo.banner != 0) {
-                banner = mPackageManager.getApplicationBanner(appInfo);
+            @Override
+            protected void onPostExecute(Drawable banner) {
+                if (mLoadTvInputId != mChannel.getInputId() || !isAttachedToWindow()) {
+                    return;
+                }
+                if (banner != null) {
+                    setCardImageWithBannerInternal(banner);
+                } else {
+                    setCardImageWithApplicationInfoBanner(appInfo);
+                }
             }
-            if (banner == null && appInfo.icon != 0) {
-                banner = mPackageManager.getApplicationIcon(appInfo);
-            }
-        }
+        }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+    }
 
+    private void setCardImageWithApplicationInfoBanner(ApplicationInfo appInfo) {
+        Drawable appBanner =
+                mTvInputManagerHelper.getTvInputApplicationBanner(mChannel.getInputId());
+        if (appBanner != null) {
+            setCardImageWithBannerInternal(appBanner);
+        } else {
+            new AsyncTask<Void, Void, Drawable>() {
+                private final String mLoadTvInputId = mChannel.getInputId();
+                @Override
+                protected Drawable doInBackground(Void... params) {
+                    Drawable banner = null;
+                    if (appInfo != null) {
+                        if (appInfo.banner != 0) {
+                            banner = mPackageManager.getApplicationBanner(appInfo);
+                        }
+                        if (banner == null && appInfo.icon != 0) {
+                            banner = mPackageManager.getApplicationIcon(appInfo);
+                        }
+                    }
+                    return banner;
+                }
+
+                @Override
+                protected void onPostExecute(Drawable banner) {
+                    mTvInputManagerHelper.setTvInputApplicationBanner(
+                            mLoadTvInputId, banner);
+                    if (mLoadTvInputId != mChannel.getInputId() || !isAttachedToWindow()) {
+                        return;
+                    }
+                    setCardImageWithBannerInternal(banner);
+                }
+            }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+        }
+    }
+
+    private void setCardImageWithBannerInternal(Drawable banner) {
         if (banner == null) {
             mImageView.setImageResource(R.drawable.ic_recent_thumbnail_default);
             mImageView.setBackgroundResource(R.color.channel_card);
         } else {
-            Bitmap bitmap =
-                    Bitmap.createBitmap(mCardImageWidth, mCardImageHeight, Bitmap.Config.ARGB_8888);
+            Bitmap bitmap = Bitmap.createBitmap(
+                    mCardImageWidth, mCardImageHeight, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
             banner.setBounds(0, 0, mCardImageWidth, mCardImageHeight);
             banner.draw(canvas);
             mImageView.setImageDrawable(banner);
+            mImageView.setForeground(getContext().getDrawable(R.drawable.card_image_gradient));
             if (mChannel.getAppLinkColor() == 0) {
                 extractAndSetMetaViewBackgroundColor(bitmap);
             }
@@ -302,23 +377,8 @@ public class AppLinkCardView extends BaseCardView<Channel> {
             @Override
             public void onGenerated(Palette palette) {
                 mMetaViewHolder.setBackgroundColor(palette.getDarkVibrantColor(
-                        Utils.getColor(getResources(), R.color.channel_card_meta_background)));
+                        getResources().getColor(R.color.channel_card_meta_background, null)));
             }
         });
-    }
-
-    private void setMetaViewLayoutParams(ViewGroup.LayoutParams params) {
-        mMetaViewFocused.setLayoutParams(params);
-        mMetaViewUnfocused.setLayoutParams(params);
-    }
-
-    private void setMetaViewText(String text) {
-        mMetaViewFocused.setText(text);
-        mMetaViewUnfocused.setText(text);
-    }
-
-    private void setMetaViewFocusedAlpha(float focusedAlpha) {
-        mMetaViewFocused.setAlpha(focusedAlpha);
-        mMetaViewUnfocused.setAlpha(1f - focusedAlpha);
     }
 }

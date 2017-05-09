@@ -18,8 +18,9 @@ package com.android.tv.util;
 
 import android.content.pm.ResolveInfo;
 import android.media.tv.TvInputInfo;
+import android.support.test.filters.SmallTest;
+import android.support.test.filters.Suppress;
 import android.test.AndroidTestCase;
-import android.test.suitebuilder.annotation.SmallTest;
 
 import com.android.tv.testing.ComparatorTester;
 

@@ -16,8 +16,6 @@
 
 package com.android.tv.ui;
 
-import static com.android.tv.util.ImageLoader.ImageLoaderCallback;
-
 import android.animation.Animator;
 import android.animation.AnimatorInflater;
 import android.animation.AnimatorListenerAdapter;
@@ -27,6 +25,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
+import android.media.tv.TvContentRating;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.net.Uri;
@@ -35,8 +34,10 @@ import android.support.annotation.Nullable;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.TextUtils;
+import android.text.format.DateUtils;
 import android.text.style.TextAppearanceSpan;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -50,11 +51,17 @@ import android.widget.TextView;
 
 import com.android.tv.MainActivity;
 import com.android.tv.R;
+import com.android.tv.TvApplication;
+import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.data.Channel;
 import com.android.tv.data.Program;
 import com.android.tv.data.StreamInfo;
+import com.android.tv.dvr.DvrManager;
+import com.android.tv.dvr.data.ScheduledRecording;
+import com.android.tv.parental.ContentRatingsManager;
 import com.android.tv.util.ImageCache;
 import com.android.tv.util.ImageLoader;
+import com.android.tv.util.ImageLoader.ImageLoaderCallback;
 import com.android.tv.util.ImageLoader.LoadTvInputLogoTask;
 import com.android.tv.util.Utils;
 
@@ -66,6 +73,8 @@ import java.util.Objects;
  * A view to render channel banner.
  */
 public class ChannelBannerView extends FrameLayout implements TvTransitionManager.TransitionLayout {
+    private static final String TAG = "ChannelBannerView";
+    private static final boolean DEBUG = false;
 
     /**
      * Show all information at the channel banner.
@@ -85,10 +94,12 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
      */
     public static final int LOCK_CHANNEL_INFO = 2;
 
+    private static final int DISPLAYED_CONTENT_RATINGS_COUNT = 3;
+
     private static final String EMPTY_STRING = "";
 
-    private static Program sNoProgram;
-    private static Program sLockedChannelProgram;
+    private Program mNoProgram;
+    private Program mLockedChannelProgram;
     private static String sClosedCaptionMark;
 
     private final MainActivity mMainActivity;
@@ -102,18 +113,25 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
     private TextView mChannelNameTextView;
     private TextView mProgramTimeTextView;
     private ProgressBar mRemainingTimeView;
+    private TextView mRecordingIndicatorView;
     private TextView mClosedCaptionTextView;
     private TextView mAspectRatioTextView;
     private TextView mResolutionTextView;
     private TextView mAudioChannelTextView;
+    private TextView[] mContentRatingsTextViews = new TextView[DISPLAYED_CONTENT_RATINGS_COUNT];
     private TextView mProgramDescriptionTextView;
     private String mProgramDescriptionText;
     private View mAnchorView;
     private Channel mCurrentChannel;
+    private boolean mCurrentChannelLogoExists;
     private Program mLastUpdatedProgram;
     private final Handler mHandler = new Handler();
+    private final DvrManager mDvrManager;
+    private ContentRatingsManager mContentRatingsManager;
+    private TvContentRating mBlockingContentRating;
 
     private int mLockType;
+    private boolean mUpdateOnTune;
 
     private Animator mResizeAnimator;
     private int mCurrentHeight;
@@ -142,6 +160,7 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
     private final int mChannelBannerTextColor;
     private final int mChannelBannerDimTextColor;
     private final int mResizeAnimDuration;
+    private final int mRecordingIconPadding;
     private final Interpolator mResizeInterpolator;
 
     private final AnimatorListenerAdapter mResizeAnimatorListener = new AnimatorListenerAdapter() {
@@ -175,7 +194,7 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
         @Override
         public void run() {
             removeCallbacks(this);
-            updateViews(null);
+            updateViews(false);
         }
     };
 
@@ -203,10 +222,12 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
                 R.dimen.channel_banner_channel_logo_margin_start);
         mProgramDescriptionTextViewWidth = mResources.getDimensionPixelSize(
                 R.dimen.channel_banner_program_description_width);
-        mChannelBannerTextColor = Utils.getColor(mResources, R.color.channel_banner_text_color);
-        mChannelBannerDimTextColor = Utils.getColor(mResources,
-                R.color.channel_banner_dim_text_color);
+        mChannelBannerTextColor = mResources.getColor(R.color.channel_banner_text_color, null);
+        mChannelBannerDimTextColor = mResources.getColor(R.color.channel_banner_dim_text_color,
+                null);
         mResizeAnimDuration = mResources.getInteger(R.integer.channel_banner_fast_anim_duration);
+        mRecordingIconPadding = mResources.getDimensionPixelOffset(
+                R.dimen.channel_banner_recording_icon_padding);
 
         mResizeInterpolator = AnimationUtils.loadInterpolator(context,
                 android.R.interpolator.linear_out_slow_in);
@@ -216,18 +237,22 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
         mProgramDescriptionFadeOutAnimator = AnimatorInflater.loadAnimator(mMainActivity,
                 R.animator.channel_banner_program_description_fade_out);
 
-        if (sNoProgram == null) {
-            sNoProgram = new Program.Builder()
-                    .setTitle(context.getString(R.string.channel_banner_no_title))
-                    .setDescription(EMPTY_STRING)
-                    .build();
+        if (CommonFeatures.DVR.isEnabled(mMainActivity)) {
+            mDvrManager = TvApplication.getSingletons(mMainActivity).getDvrManager();
+        } else {
+            mDvrManager = null;
         }
-        if (sLockedChannelProgram == null){
-            sLockedChannelProgram = new Program.Builder()
-                    .setTitle(context.getString(R.string.channel_banner_locked_channel_title))
-                    .setDescription(EMPTY_STRING)
-                    .build();
-        }
+        mContentRatingsManager = TvApplication.getSingletons(getContext())
+                .getTvInputManagerHelper().getContentRatingsManager();
+
+        mNoProgram = new Program.Builder()
+                .setTitle(context.getString(R.string.channel_banner_no_title))
+                .setDescription(EMPTY_STRING)
+                .build();
+        mLockedChannelProgram = new Program.Builder()
+                .setTitle(context.getString(R.string.channel_banner_locked_channel_title))
+                .setDescription(EMPTY_STRING)
+                .build();
         if (sClosedCaptionMark == null) {
             sClosedCaptionMark = context.getString(R.string.closed_caption);
         }
@@ -235,6 +260,7 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
 
     @Override
     protected void onAttachedToWindow() {
+        if (DEBUG) Log.d(TAG, "onAttachedToWindow");
         super.onAttachedToWindow();
         getContext().getContentResolver().registerContentObserver(TvContract.Programs.CONTENT_URI,
                 true, mProgramUpdateObserver);
@@ -242,6 +268,7 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
 
     @Override
     protected void onDetachedFromWindow() {
+        if (DEBUG) Log.d(TAG, "onDetachedToWindow");
         getContext().getContentResolver().unregisterContentObserver(mProgramUpdateObserver);
         super.onDetachedFromWindow();
     }
@@ -259,10 +286,14 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
         mChannelNameTextView = (TextView) findViewById(R.id.channel_name);
         mProgramTimeTextView = (TextView) findViewById(R.id.program_time_text);
         mRemainingTimeView = (ProgressBar) findViewById(R.id.remaining_time);
+        mRecordingIndicatorView = (TextView) findViewById(R.id.recording_indicator);
         mClosedCaptionTextView = (TextView) findViewById(R.id.closed_caption);
         mAspectRatioTextView = (TextView) findViewById(R.id.aspect_ratio);
         mResolutionTextView = (TextView) findViewById(R.id.resolution);
         mAudioChannelTextView = (TextView) findViewById(R.id.audio_channel);
+        mContentRatingsTextViews[0] = (TextView) findViewById(R.id.content_ratings_0);
+        mContentRatingsTextViews[1] = (TextView) findViewById(R.id.content_ratings_1);
+        mContentRatingsTextViews[2] = (TextView) findViewById(R.id.content_ratings_2);
         mProgramDescriptionTextView = (TextView) findViewById(R.id.program_description);
         mAnchorView = findViewById(R.id.anchor);
 
@@ -312,58 +343,65 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
      * Set new lock type.
      *
      * @param lockType Any of LOCK_NONE, LOCK_PROGRAM_DETAIL, or LOCK_CHANNEL_INFO.
-     * @return {@code true} only if lock type is changed
+     * @return the previous lock type of the channel banner.
      * @throws IllegalArgumentException if lockType is invalid.
      */
-    public boolean setLockType(int lockType) {
+    public int setLockType(int lockType) {
         if (lockType != LOCK_NONE && lockType != LOCK_CHANNEL_INFO
                 && lockType != LOCK_PROGRAM_DETAIL) {
             throw new IllegalArgumentException("No such lock type " + lockType);
         }
-        if (mLockType != lockType) {
-            mLockType = lockType;
-            return true;
-        }
-        return false;
+        int previousLockType = mLockType;
+        mLockType = lockType;
+        return previousLockType;
+    }
+
+    /**
+     * Sets the content rating that blocks the current watched channel for displaying it in the
+     * channel banner.
+     */
+    public void setBlockingContentRating(TvContentRating rating) {
+        mBlockingContentRating = rating;
+        updateProgramRatings(mMainActivity.getCurrentProgram());
     }
 
     /**
      * Update channel banner view.
-     * Note that this only updates the channel banner contents,
-     * and use onBeforeShow() or onAfterHide() for showing/hiding.
      *
-     * @param info A StreamInfo that includes stream information.
-     * If it's {@code null}, only program information will be updated.
+     * @param updateOnTune {@false} denotes the channel banner is updated due to other reasons than
+     *                              tuning. The channel info will not be updated in this case.
      */
-    public void updateViews(StreamInfo info) {
+    public void updateViews(boolean updateOnTune) {
         resetAnimationEffects();
-        Channel channel = mMainActivity.getCurrentChannel();
-        if (!Objects.equals(mCurrentChannel, channel) && isShown()) {
-            scheduleHide();
-        }
-        mCurrentChannel = channel;
-        if (channel == null) {
-            mLastUpdatedProgram = null;
-            updateProgramInfo(null);
-            return;
-        }
-        mChannelView.setVisibility(VISIBLE);
-        if (info != null) {
-            // If the current channels between ChannelTuner and TvView are different,
-            // the stream information should not be seen.
-            updateStreamInfo(channel.equals(info.getCurrentChannel()) ? info : null);
+        mUpdateOnTune = updateOnTune;
+        if (mUpdateOnTune) {
+            if (isShown()) {
+                scheduleHide();
+            }
+            mBlockingContentRating = null;
+            mCurrentChannel = mMainActivity.getCurrentChannel();
+            mCurrentChannelLogoExists =
+                    mCurrentChannel != null && mCurrentChannel.channelLogoExists();
+            updateStreamInfo(null);
             updateChannelInfo();
         }
         updateProgramInfo(mMainActivity.getCurrentProgram());
+        mChannelView.setVisibility(VISIBLE);
+        mUpdateOnTune = false;
     }
 
-    private void updateStreamInfo(StreamInfo info) {
+    /**
+     * Update channel banner view with stream info.
+     *
+     * @param info A StreamInfo that includes stream information.
+     */
+    public void updateStreamInfo(StreamInfo info) {
         // Update stream information in a channel.
         if (mLockType != LOCK_CHANNEL_INFO && info != null) {
             updateText(mClosedCaptionTextView, info.hasClosedCaption() ? sClosedCaptionMark
                     : EMPTY_STRING);
             updateText(mAspectRatioTextView,
-                    Utils.getAspectRatioString(info.getVideoWidth(), info.getVideoHeight()));
+                    Utils.getAspectRatioString(info.getVideoDisplayAspectRatio()));
             updateText(mResolutionTextView,
                     Utils.getVideoDefinitionLevelString(
                             mMainActivity, info.getVideoDefinitionLevel()));
@@ -380,11 +418,24 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
 
     private void updateChannelInfo() {
         // Update static information for a channel.
-        String displayNumber = mCurrentChannel.getDisplayNumber();
-        if (displayNumber == null) {
-            displayNumber = EMPTY_STRING;
+        String displayNumber = EMPTY_STRING;
+        String displayName = EMPTY_STRING;
+        if (mCurrentChannel != null) {
+            displayNumber = mCurrentChannel.getDisplayNumber();
+            if (displayNumber == null) {
+                displayNumber = EMPTY_STRING;
+            }
+            displayName = mCurrentChannel.getDisplayName();
+            if (displayName == null) {
+                displayName = EMPTY_STRING;
+            }
         }
 
+        if (displayNumber.isEmpty()) {
+            mChannelNumberTextView.setVisibility(GONE);
+        } else {
+            mChannelNumberTextView.setVisibility(VISIBLE);
+        }
         if (displayNumber.length() <= 3) {
             updateTextView(
                     mChannelNumberTextView,
@@ -402,14 +453,9 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
                     R.dimen.channel_banner_channel_number_small_margin_top);
         }
         mChannelNumberTextView.setText(displayNumber);
-        String displayName = mCurrentChannel.getDisplayName();
-        if (displayName == null) {
-            displayName = EMPTY_STRING;
-        }
         mChannelNameTextView.setText(displayName);
-
         TvInputInfo info = mMainActivity.getTvInputManagerHelper().getTvInputInfo(
-                mCurrentChannel.getInputId());
+                getCurrentInputId());
         if (info == null || !ImageLoader.loadBitmap(createTvInputLogoLoaderCallback(info, this),
                         new LoadTvInputLogoTask(getContext(), ImageCache.getInstance(), info))) {
             mTvInputLogoImageView.setVisibility(View.GONE);
@@ -417,9 +463,16 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
         }
         mChannelLogoImageView.setImageBitmap(null);
         mChannelLogoImageView.setVisibility(View.GONE);
-        mCurrentChannel.loadBitmap(getContext(), Channel.LOAD_IMAGE_TYPE_CHANNEL_LOGO,
-                mChannelLogoImageViewWidth, mChannelLogoImageViewHeight,
-                createChannelLogoCallback(this, mCurrentChannel));
+        if (mCurrentChannel != null && mCurrentChannelLogoExists) {
+            mCurrentChannel.loadBitmap(getContext(), Channel.LOAD_IMAGE_TYPE_CHANNEL_LOGO,
+                    mChannelLogoImageViewWidth, mChannelLogoImageViewHeight,
+                    createChannelLogoCallback(this, mCurrentChannel));
+        }
+    }
+
+    private String getCurrentInputId() {
+        Channel channel = mMainActivity.getCurrentChannel();
+        return channel != null ? channel.getInputId() : null;
     }
 
     private void updateTvInputLogo(Bitmap bitmap) {
@@ -432,8 +485,8 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
         return new ImageLoaderCallback<ChannelBannerView>(channelBannerView) {
             @Override
             public void onBitmapLoaded(ChannelBannerView channelBannerView, Bitmap bitmap) {
-                if (bitmap != null && info.getId()
-                        .equals(channelBannerView.mCurrentChannel.getInputId())) {
+                if (bitmap != null && channelBannerView.mCurrentChannel != null
+                        && info.getId().equals(channelBannerView.mCurrentChannel.getInputId())) {
                     channelBannerView.updateTvInputLogo(bitmap);
                 }
             }
@@ -493,8 +546,9 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
 
         if (mResizeAnimator == null) {
             String description = mProgramDescriptionTextView.getText().toString();
-            boolean needFadeAnimation = !description.equals(mProgramDescriptionText);
-            updateBannerHeight(needFadeAnimation);
+            boolean programDescriptionNeedFadeAnimation =
+                    !description.equals(mProgramDescriptionText) && !mUpdateOnTune;
+            updateBannerHeight(programDescriptionNeedFadeAnimation);
         } else {
             mProgramInfoUpdatePendingByResizing = true;
         }
@@ -502,24 +556,26 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
 
     private void updateProgramInfo(Program program) {
         if (mLockType == LOCK_CHANNEL_INFO) {
-            program = sLockedChannelProgram;
-        } else if (!Program.isValid(program) || TextUtils.isEmpty(program.getTitle())) {
-            program = sNoProgram;
+            program = mLockedChannelProgram;
+        } else if (program == null || !program.isValid() || TextUtils.isEmpty(program.getTitle())) {
+            program = mNoProgram;
         }
 
         if (mLastUpdatedProgram == null
                 || !TextUtils.equals(program.getTitle(), mLastUpdatedProgram.getTitle())
                 || !TextUtils.equals(program.getEpisodeDisplayTitle(getContext()),
-                        mLastUpdatedProgram.getEpisodeDisplayTitle(getContext()))) {
+                mLastUpdatedProgram.getEpisodeDisplayTitle(getContext()))) {
             updateProgramTextView(program);
         }
         updateProgramTimeInfo(program);
+        updateRecordingStatus(program);
+        updateProgramRatings(program);
 
         // When the program is changed, but the previous resize animation has not ended yet,
         // cancel the animation.
-        boolean isProgramChanged = !Objects.equals(mLastUpdatedProgram, program);
+        boolean isProgramChanged = !program.equals(mLastUpdatedProgram);
         if (mResizeAnimator != null && isProgramChanged) {
-            mLastUpdatedProgram = program;
+            setLastUpdatedProgram(program);
             mProgramInfoUpdatePendingByResizing = true;
             mResizeAnimator.cancel();
         } else if (mResizeAnimator == null) {
@@ -531,22 +587,27 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
                 mProgramDescriptionText = program.getDescription();
             }
             String description = mProgramDescriptionTextView.getText().toString();
-            boolean needFadeAnimation = isProgramChanged
-                    || !description.equals(mProgramDescriptionText);
-            updateBannerHeight(needFadeAnimation);
+            boolean programDescriptionNeedFadeAnimation = (isProgramChanged
+                    || !description.equals(mProgramDescriptionText)) && !mUpdateOnTune;
+            updateBannerHeight(programDescriptionNeedFadeAnimation);
         } else {
             mProgramInfoUpdatePendingByResizing = true;
         }
-        mLastUpdatedProgram = program;
+        setLastUpdatedProgram(program);
     }
 
     private void updateProgramTextView(Program program) {
         if (program == null) {
             return;
         }
+        updateProgramTextView(program == mLockedChannelProgram, program.getTitle(),
+                program.getEpisodeDisplayTitle(getContext()));
+    }
 
+    private void updateProgramTextView(boolean dimText, String title,
+            String episodeDisplayTitle) {
         mProgramTextView.setVisibility(View.VISIBLE);
-        if (program == sLockedChannelProgram) {
+        if (dimText) {
             mProgramTextView.setTextColor(mChannelBannerDimTextColor);
         } else {
             mProgramTextView.setTextColor(mChannelBannerTextColor);
@@ -554,23 +615,20 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
         updateTextView(mProgramTextView,
                 R.dimen.channel_banner_program_large_text_size,
                 R.dimen.channel_banner_program_large_margin_top);
-        if (TextUtils.isEmpty(program.getEpisodeTitle())) {
-            mProgramTextView.setText(program.getTitle());
+        if (TextUtils.isEmpty(episodeDisplayTitle)) {
+            mProgramTextView.setText(title);
         } else {
-            String title = program.getTitle();
-            String episodeTitle = program.getEpisodeDisplayTitle(getContext());
-            String fullTitle = title + "  " + episodeTitle;
+            String fullTitle = title + "  " + episodeDisplayTitle;
 
             SpannableString text = new SpannableString(fullTitle);
             text.setSpan(new TextAppearanceSpan(getContext(),
                             R.style.text_appearance_channel_banner_episode_title),
-                    fullTitle.length() - episodeTitle.length(), fullTitle.length(),
+                    fullTitle.length() - episodeDisplayTitle.length(), fullTitle.length(),
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             mProgramTextView.setText(text);
         }
-        int width = mProgramDescriptionTextViewWidth
-                - ((mChannelLogoImageView.getVisibility() != View.VISIBLE)
-                ? 0 : mChannelLogoImageViewWidth + mChannelLogoImageViewMarginStart);
+        int width = mProgramDescriptionTextViewWidth + (mCurrentChannelLogoExists ?
+                0 : mChannelLogoImageViewWidth + mChannelLogoImageViewMarginStart);
         ViewGroup.LayoutParams lp = mProgramTextView.getLayoutParams();
         lp.width = width;
         mProgramTextView.setLayoutParams(lp);
@@ -592,32 +650,126 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
                 : R.dimen.channel_banner_anchor_two_line_y);
     }
 
+    private void updateProgramRatings(Program program) {
+        if (mLockType == LOCK_CHANNEL_INFO) {
+            for (int i = 0; i < DISPLAYED_CONTENT_RATINGS_COUNT; i++) {
+                mContentRatingsTextViews[i].setVisibility(View.GONE);
+            }
+        } else if (mBlockingContentRating != null) {
+            mContentRatingsTextViews[0].setText(
+                    mContentRatingsManager.getDisplayNameForRating(mBlockingContentRating));
+            mContentRatingsTextViews[0].setVisibility(View.VISIBLE);
+            for (int i = 1; i < DISPLAYED_CONTENT_RATINGS_COUNT; i++) {
+                mContentRatingsTextViews[i].setVisibility(View.GONE);
+            }
+        } else {
+            TvContentRating[] ratings = (program == null) ? null : program.getContentRatings();
+            for (int i = 0; i < DISPLAYED_CONTENT_RATINGS_COUNT; i++) {
+                if (ratings == null || ratings.length <= i) {
+                    mContentRatingsTextViews[i].setVisibility(View.GONE);
+                } else {
+                    mContentRatingsTextViews[i].setText(
+                            mContentRatingsManager.getDisplayNameForRating(ratings[i]));
+                    mContentRatingsTextViews[i].setVisibility(View.VISIBLE);
+                }
+            }
+        }
+    }
+
     private void updateProgramTimeInfo(Program program) {
-        long startTime = program.getStartTimeUtcMillis();
-        long endTime = program.getEndTimeUtcMillis();
-        if (mLockType != LOCK_CHANNEL_INFO && startTime > 0 && endTime > startTime) {
+        long durationMs = program.getDurationMillis();
+        long startTimeMs = program.getStartTimeUtcMillis();
+        long endTimeMs = program.getEndTimeUtcMillis();
+
+        if (mLockType != LOCK_CHANNEL_INFO && durationMs > 0 && startTimeMs > 0) {
             mProgramTimeTextView.setVisibility(View.VISIBLE);
             mRemainingTimeView.setVisibility(View.VISIBLE);
-
             mProgramTimeTextView.setText(Utils.getDurationString(
-                    getContext(), startTime, endTime, true));
-
-            long currTime = mMainActivity.getCurrentPlayingPosition();
-            if (currTime <= startTime) {
-                mRemainingTimeView.setProgress(0);
-            } else if (currTime >= endTime) {
-                mRemainingTimeView.setProgress(100);
-            } else {
-                mRemainingTimeView.setProgress(
-                        (int) (100 * (currTime - startTime) / (endTime - startTime)));
-            }
+                    getContext(), startTimeMs, endTimeMs, true));
         } else {
             mProgramTimeTextView.setVisibility(View.GONE);
             mRemainingTimeView.setVisibility(View.GONE);
         }
     }
 
-    private void updateBannerHeight(boolean needFadeAnimation) {
+    private int getProgressPercent(long currTime, long startTime, long endTime) {
+        if (currTime <= startTime) {
+            return 0;
+        } else if (currTime >= endTime) {
+            return 100;
+        } else {
+            return (int) (100 * (currTime - startTime) / (endTime - startTime));
+        }
+    }
+
+    private void updateRecordingStatus(Program program) {
+        if (mDvrManager == null) {
+            updateProgressBarAndRecIcon(program, null);
+            return;
+        }
+        ScheduledRecording currentRecording = (mCurrentChannel == null) ? null
+                : mDvrManager.getCurrentRecording(mCurrentChannel.getId());
+        if (DEBUG) {
+            Log.d(TAG, currentRecording == null ? "No Recording" : "Recording:" + currentRecording);
+        }
+        if (currentRecording != null && isCurrentProgram(currentRecording, program)) {
+            updateProgressBarAndRecIcon(program, currentRecording);
+        } else {
+            updateProgressBarAndRecIcon(program, null);
+        }
+    }
+
+    private void updateProgressBarAndRecIcon(Program program,
+            @Nullable ScheduledRecording recording) {
+        long programStartTime = program.getStartTimeUtcMillis();
+        long programEndTime = program.getEndTimeUtcMillis();
+        long currentPosition = mMainActivity.getCurrentPlayingPosition();
+        updateRecordingIndicator(recording);
+        if (recording != null) {
+            // Recording now. Use recording-style progress bar.
+            mRemainingTimeView.setProgress(getProgressPercent(recording.getStartTimeMs(),
+                    programStartTime, programEndTime));
+            mRemainingTimeView.setSecondaryProgress(getProgressPercent(currentPosition,
+                    programStartTime, programEndTime));
+        } else {
+            // No recording is going now. Recover progress bar.
+            mRemainingTimeView.setProgress(getProgressPercent(currentPosition,
+                    programStartTime, programEndTime));
+            mRemainingTimeView.setSecondaryProgress(0);
+        }
+    }
+
+    private void updateRecordingIndicator(@Nullable ScheduledRecording recording) {
+        if (recording != null) {
+            if (mRemainingTimeView.getVisibility() == View.GONE) {
+                mRecordingIndicatorView.setText(mMainActivity.getResources().getString(
+                        R.string.dvr_recording_till_format, DateUtils.formatDateTime(mMainActivity,
+                                recording.getEndTimeMs(), DateUtils.FORMAT_SHOW_TIME)));
+                mRecordingIndicatorView.setCompoundDrawablePadding(mRecordingIconPadding);
+            } else {
+                mRecordingIndicatorView.setText("");
+                mRecordingIndicatorView.setCompoundDrawablePadding(0);
+            }
+            mRecordingIndicatorView.setVisibility(View.VISIBLE);
+        } else {
+            mRecordingIndicatorView.setVisibility(View.GONE);
+        }
+    }
+
+    private boolean isCurrentProgram(ScheduledRecording recording, Program program) {
+        long currentPosition = mMainActivity.getCurrentPlayingPosition();
+        return (recording.getType() == ScheduledRecording.TYPE_PROGRAM
+                && recording.getProgramId() == program.getId())
+                || (recording.getType() == ScheduledRecording.TYPE_TIMED
+                && currentPosition >= recording.getStartTimeMs()
+                && currentPosition <= recording.getEndTimeMs());
+    }
+
+    private void setLastUpdatedProgram(Program program) {
+        mLastUpdatedProgram = program;
+    }
+
+    private void updateBannerHeight(boolean needProgramDescriptionFadeAnimation) {
         Assert.assertNull(mResizeAnimator);
         // Need to measure the layout height with the new description text.
         CharSequence oldDescription = mProgramDescriptionTextView.getText();
@@ -633,12 +785,13 @@ public class ChannelBannerView extends FrameLayout implements TvTransitionManage
                 layoutParams.height = targetHeight;
                 setLayoutParams(layoutParams);
             }
-        } else if (mCurrentHeight != targetHeight || needFadeAnimation) {
+        } else if (mCurrentHeight != targetHeight || needProgramDescriptionFadeAnimation) {
             // Restore description text for fade in/out animation.
-            if (needFadeAnimation) {
+            if (needProgramDescriptionFadeAnimation) {
                 mProgramDescriptionTextView.setText(oldDescription);
             }
-            mResizeAnimator = createResizeAnimator(targetHeight, needFadeAnimation);
+            mResizeAnimator =
+                    createResizeAnimator(targetHeight, needProgramDescriptionFadeAnimation);
             mResizeAnimator.start();
         }
     }

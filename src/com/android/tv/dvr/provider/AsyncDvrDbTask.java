@@ -21,19 +21,14 @@ import android.database.Cursor;
 import android.os.AsyncTask;
 import android.support.annotation.Nullable;
 
-import com.android.tv.data.Channel;
-import com.android.tv.data.Program;
-import com.android.tv.dvr.Recording;
-import com.android.tv.dvr.provider.DvrContract.DvrChannels;
-import com.android.tv.dvr.provider.DvrContract.DvrPrograms;
-import com.android.tv.dvr.provider.DvrContract.RecordingToPrograms;
-import com.android.tv.dvr.provider.DvrContract.Recordings;
+import com.android.tv.dvr.data.ScheduledRecording;
+import com.android.tv.dvr.data.SeriesRecording;
+import com.android.tv.dvr.provider.DvrContract.Schedules;
+import com.android.tv.dvr.provider.DvrContract.SeriesRecordings;
 import com.android.tv.util.NamedThreadFactory;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -83,132 +78,149 @@ public abstract class AsyncDvrDbTask<Params, Progress, Result>
     protected abstract Result doInDvrBackground(Params... params);
 
      /**
-     * Inserts recordings returning the list of recordings with id set.
-     * The id will be -1 if there was an error.
+     * Inserts schedules.
      */
-    public abstract static class AsyncAddRecordingTask
-            extends AsyncDvrDbTask<Recording, Void, List<Recording>> {
-
-        public AsyncAddRecordingTask(Context context) {
+    public static class AsyncAddScheduleTask
+            extends AsyncDvrDbTask<ScheduledRecording, Void, Void> {
+        public AsyncAddScheduleTask(Context context) {
             super(context);
         }
 
         @Override
-        protected final List<Recording> doInDvrBackground(Recording... params) {
-            return sDbHelper.insertRecordings(params);
+        protected final Void doInDvrBackground(ScheduledRecording... params) {
+            sDbHelper.insertSchedules(params);
+            return null;
         }
     }
 
     /**
-     * Update recordings.
-     *
-     * @return list of row update counts.  The count will be -1 if there was an error or 0
-     * if no match was found. The count is expected to be exactly 1 for each recording.
+     * Update schedules.
      */
-    public abstract static class AsyncUpdateRecordingTask
-            extends AsyncDvrDbTask<Recording, Void, List<Integer>> {
-        public AsyncUpdateRecordingTask(Context context) {
+    public static class AsyncUpdateScheduleTask
+            extends AsyncDvrDbTask<ScheduledRecording, Void, Void> {
+        public AsyncUpdateScheduleTask(Context context) {
             super(context);
         }
 
         @Override
-        protected final List<Integer> doInDvrBackground(Recording... params) {
-            return sDbHelper.updateRecordings(params);
+        protected final Void doInDvrBackground(ScheduledRecording... params) {
+            sDbHelper.updateSchedules(params);
+            return null;
         }
     }
 
     /**
-     * Delete recordings.
-     *
-     * @return list of row delete counts.  The count will be -1 if there was an error or 0
-     * if no match was found. The count is expected to be exactly 1 for each recording.
+     * Delete schedules.
      */
-    public abstract static class AsyncDeleteRecordingTask
-            extends AsyncDvrDbTask<Recording, Void, List<Integer>> {
-        public AsyncDeleteRecordingTask(Context context) {
+    public static class AsyncDeleteScheduleTask
+            extends AsyncDvrDbTask<ScheduledRecording, Void, Void> {
+        public AsyncDeleteScheduleTask(Context context) {
             super(context);
         }
 
         @Override
-        protected final List<Integer> doInDvrBackground(Recording... params) {
-            return sDbHelper.deleteRecordings(params);
+        protected final Void doInDvrBackground(ScheduledRecording... params) {
+            sDbHelper.deleteSchedules(params);
+            return null;
         }
     }
 
-    public abstract static class AsyncDvrQueryTask
-            extends AsyncDvrDbTask<Void, Void, List<Recording>> {
-        public AsyncDvrQueryTask(Context context) {
+    /**
+     * Returns all {@link ScheduledRecording}s.
+     */
+    public abstract static class AsyncDvrQueryScheduleTask
+            extends AsyncDvrDbTask<Void, Void, List<ScheduledRecording>> {
+        public AsyncDvrQueryScheduleTask(Context context) {
             super(context);
         }
 
         @Override
         @Nullable
-        protected final List<Recording> doInDvrBackground(Void... params) {
+        protected final List<ScheduledRecording> doInDvrBackground(Void... params) {
             if (isCancelled()) {
                 return null;
             }
-            // Read Channels Table.
-            Map<Long, Channel> channelMap = new HashMap<>();
-            try (Cursor c = sDbHelper.query(DvrChannels.TABLE_NAME, Channel.PROJECTION_DVR)) {
+            List<ScheduledRecording> scheduledRecordings = new ArrayList<>();
+            try (Cursor c = sDbHelper.query(Schedules.TABLE_NAME, ScheduledRecording.PROJECTION)) {
                 while (c.moveToNext() && !isCancelled()) {
-                    Channel channel = Channel.fromDvrCursor(c);
-                    channelMap.put(channel.getDvrId(), channel);
+                    scheduledRecordings.add(ScheduledRecording.fromCursor(c));
                 }
             }
+            return scheduledRecordings;
+        }
+    }
 
-            if (isCancelled()) {
-                return null;
-            }
-            // Read Programs Table.
-            Map<Long, Program> programMap = new HashMap<>();
-            try (Cursor c = sDbHelper.query(DvrPrograms.TABLE_NAME, Program.PROJECTION_DVR)) {
-                while (c.moveToNext() && !isCancelled()) {
-                    Program program = Program.fromDvrCursor(c);
-                    programMap.put(program.getDvrId(), program);
-                }
-            }
+    /**
+     * Inserts series recordings.
+     */
+    public static class AsyncAddSeriesRecordingTask
+            extends AsyncDvrDbTask<SeriesRecording, Void, Void> {
+        public AsyncAddSeriesRecordingTask(Context context) {
+            super(context);
+        }
 
-            if (isCancelled()) {
-                return null;
-            }
-            // Read Mapping Table.
-            Map<Long, List<Long>> recordingToProgramMap = new HashMap<>();
-            try (Cursor c = sDbHelper.query(RecordingToPrograms.TABLE_NAME, new String[] {
-                    RecordingToPrograms.COLUMN_RECORDING_ID,
-                    RecordingToPrograms.COLUMN_PROGRAM_ID})) {
-                while (c.moveToNext() && !isCancelled()) {
-                    long recordingId = c.getLong(0);
-                    List<Long> programList = recordingToProgramMap.get(recordingId);
-                    if (programList == null) {
-                        programList = new ArrayList<>();
-                        recordingToProgramMap.put(recordingId, programList);
-                    }
-                    programList.add(c.getLong(1));
-                }
-            }
+        @Override
+        protected final Void doInDvrBackground(SeriesRecording... params) {
+            sDbHelper.insertSeriesRecordings(params);
+            return null;
+        }
+    }
 
+    /**
+     * Update series recordings.
+     */
+    public static class AsyncUpdateSeriesRecordingTask
+            extends AsyncDvrDbTask<SeriesRecording, Void, Void> {
+        public AsyncUpdateSeriesRecordingTask(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected final Void doInDvrBackground(SeriesRecording... params) {
+            sDbHelper.updateSeriesRecordings(params);
+            return null;
+        }
+    }
+
+    /**
+     * Delete series recordings.
+     */
+    public static class AsyncDeleteSeriesRecordingTask
+            extends AsyncDvrDbTask<SeriesRecording, Void, Void> {
+        public AsyncDeleteSeriesRecordingTask(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected final Void doInDvrBackground(SeriesRecording... params) {
+            sDbHelper.deleteSeriesRecordings(params);
+            return null;
+        }
+    }
+
+    /**
+     * Returns all {@link SeriesRecording}s.
+     */
+    public abstract static class AsyncDvrQuerySeriesRecordingTask
+            extends AsyncDvrDbTask<Void, Void, List<SeriesRecording>> {
+        public AsyncDvrQuerySeriesRecordingTask(Context context) {
+            super(context);
+        }
+
+        @Override
+        @Nullable
+        protected final List<SeriesRecording> doInDvrBackground(Void... params) {
             if (isCancelled()) {
                 return null;
             }
-            List<Recording> recordings = new ArrayList<>();
-            try (Cursor c = sDbHelper.query(Recordings.TABLE_NAME, Recording.PROJECTION)) {
-                int idIndex = c.getColumnIndex(Recordings._ID);
-                int channelIndex = c.getColumnIndex(Recordings.COLUMN_CHANNEL_ID);
+            List<SeriesRecording> scheduledRecordings = new ArrayList<>();
+            try (Cursor c = sDbHelper.query(SeriesRecordings.TABLE_NAME,
+                    SeriesRecording.PROJECTION)) {
                 while (c.moveToNext() && !isCancelled()) {
-                    Channel channel = channelMap.get(c.getLong(channelIndex));
-                    List<Program> programs = null;
-                    long recordingId = c.getLong(idIndex);
-                    List<Long> programIds = recordingToProgramMap.get(recordingId);
-                    if (programIds != null) {
-                        programs = new ArrayList<>();
-                        for (long programId : programIds) {
-                            programs.add(programMap.get(programId));
-                        }
-                    }
-                    recordings.add(Recording.fromCursor(c, channel, programs));
+                    scheduledRecordings.add(SeriesRecording.fromCursor(c));
                 }
             }
-            return recordings;
+            return scheduledRecordings;
         }
     }
 }

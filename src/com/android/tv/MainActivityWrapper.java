@@ -19,9 +19,8 @@ package com.android.tv;
 import android.support.annotation.MainThread;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
-import android.support.annotation.UiThread;
+import android.util.ArraySet;
 
-import com.android.tv.common.CollectionUtils;
 import com.android.tv.data.Channel;
 
 import java.util.Set;
@@ -34,7 +33,7 @@ import java.util.Set;
 public final class MainActivityWrapper {
     private MainActivity mActivity;
 
-    private final Set<OnCurrentChannelChangeListener> mListeners = CollectionUtils.createSmallSet();
+    private final Set<OnCurrentChannelChangeListener> mListeners = new ArraySet<>();
 
     /**
      * Returns the current main activity.
@@ -54,7 +53,6 @@ public final class MainActivityWrapper {
     /**
      * Sets the currently created main activity instance.
      */
-    @UiThread
     public void onMainActivityCreated(@NonNull MainActivity activity) {
         mActivity = activity;
     }
@@ -62,7 +60,6 @@ public final class MainActivityWrapper {
     /**
      * Unsets the main activity instance.
      */
-    @UiThread
     public void onMainActivityDestroyed(@NonNull MainActivity activity) {
         if (mActivity != activity) {
             mActivity = null;
@@ -104,7 +101,6 @@ public final class MainActivityWrapper {
     /**
      * Adds OnCurrentChannelChangeListener.
      */
-    @UiThread
     public void addOnCurrentChannelChangeListener(OnCurrentChannelChangeListener listener) {
         mListeners.add(listener);
     }
@@ -112,7 +108,6 @@ public final class MainActivityWrapper {
     /**
      * Removes OnCurrentChannelChangeListener.
      */
-    @UiThread
     public void removeOnCurrentChannelChangeListener(OnCurrentChannelChangeListener listener) {
         mListeners.remove(listener);
     }

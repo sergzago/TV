@@ -33,13 +33,6 @@
             android:layout_gravity="top"
             android:scaleType="centerCrop"/>
 
-        <View android:id="@+id/image_gradient"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/card_image_gradient"
-            android:visibility="gone" />
-
         <TextView android:id="@+id/app_info"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -56,31 +49,7 @@
     <FrameLayout android:id="@+id/app_link_text_holder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
-
-        <TextView android:id="@+id/app_link_text_focused"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/card_meta_layout_height"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:paddingTop="@dimen/card_meta_padding_top"
-            android:ellipsize="end"
-            android:fontFamily="@string/condensed_font"
-            android:maxLines="2"
-            android:textColor="@color/card_meta_text_color"
-            android:textSize="12sp" />
-
-        <TextView android:id="@+id/app_link_text_unfocused"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/card_meta_layout_height"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:paddingTop="@dimen/card_meta_padding_top"
-            android:ellipsize="end"
-            android:fontFamily="@string/condensed_font"
-            android:singleLine="true"
-            android:textColor="@color/card_meta_text_color"
-            android:textSize="12sp" />
-
+        <include layout="@layout/menu_card_text" />
     </FrameLayout>
 
 </com.android.tv.menu.AppLinkCardView>

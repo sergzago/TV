@@ -16,6 +16,7 @@
 
 package com.android.tv;
 
+import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.os.Handler;
@@ -28,6 +29,7 @@ import android.util.Log;
 import android.util.Range;
 
 import com.android.tv.analytics.Tracker;
+import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.WeakHandler;
 import com.android.tv.data.Channel;
 import com.android.tv.data.OnCurrentProgramUpdatedListener;
@@ -36,6 +38,7 @@ import com.android.tv.data.ProgramDataManager;
 import com.android.tv.ui.TunableTvView;
 import com.android.tv.ui.TunableTvView.TimeShiftListener;
 import com.android.tv.util.AsyncDbTask;
+import com.android.tv.util.TimeShiftUtils;
 import com.android.tv.util.Utils;
 
 import java.lang.annotation.Retention;
@@ -75,10 +78,6 @@ public class TimeShiftManager {
     public static final int PLAY_SPEED_4X = 4;
     public static final int PLAY_SPEED_5X = 5;
 
-    private static final int SHORT_PROGRAM_THRESHOLD_MILLIS = 46 * 60 * 1000;  // 46 mins.
-    private static final int[] SHORT_PROGRAM_SPEED_FACTORS = new int[] {2, 4, 12, 48};
-    private static final int[] LONG_PROGRAM_SPEED_FACTORS = new int[] {2, 8, 32, 128};
-
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({PLAY_DIRECTION_FORWARD, PLAY_DIRECTION_BACKWARD})
     public @interface PlayDirection{}
@@ -106,6 +105,9 @@ public class TimeShiftManager {
     static final long CURRENT_TIME = -2;
     private static final long PREFETCH_TIME_OFFSET_FROM_PROGRAM_END = TimeUnit.MINUTES.toMillis(1);
     private static final long PREFETCH_DURATION_FOR_NEXT = TimeUnit.HOURS.toMillis(2);
+
+    private static final long ALLOWED_START_TIME_OFFSET = TimeUnit.DAYS.toMillis(14);
+    private static final long TWO_WEEKS_MS = TimeUnit.DAYS.toMillis(14);
 
     @VisibleForTesting
     static final long REQUEST_TIMEOUT_MS = TimeUnit.SECONDS.toMillis(3);
@@ -141,9 +143,9 @@ public class TimeShiftManager {
      * due to the elapsed time to pass the message from TIS to Live TV.
      * So the boundary threshold is necessary.
      * The same goes for the recording start time.
-     * It must be three times longer than {@link #REQUEST_CURRENT_POSITION_INTERVAL} at least.
+     * It's the same {@link #REQUEST_CURRENT_POSITION_INTERVAL}.
      */
-    private static final long RECORDING_BOUNDARY_THRESHOLD = 3 * REQUEST_CURRENT_POSITION_INTERVAL;
+    private static final long RECORDING_BOUNDARY_THRESHOLD = REQUEST_CURRENT_POSITION_INTERVAL;
 
     private final PlayController mPlayController;
     private final ProgramManager mProgramManager;
@@ -176,12 +178,6 @@ public class TimeShiftManager {
         mProgramManager = new ProgramManager(programDataManager);
         mTracker = tracker;
         mOnCurrentProgramUpdatedListener = onCurrentProgramUpdatedListener;
-        tvView.setOnScreenBlockedListener(new TunableTvView.OnScreenBlockingChangedListener() {
-            @Override
-            public void onScreenBlockingChanged(boolean blocked) {
-                onAvailabilityChanged();
-            }
-        });
     }
 
     /**
@@ -195,7 +191,7 @@ public class TimeShiftManager {
      * Checks if the trick play is available for the current channel.
      */
     public boolean isAvailable() {
-        return mPlayController.isAvailable();
+        return mPlayController.mAvailable;
     }
 
     /**
@@ -227,11 +223,6 @@ public class TimeShiftManager {
         } else {
             return mPlayController.mRecordEndTimeMs;
         }
-    }
-
-    public boolean isPlayForRecording() {
-        // TODO: need to find better way to check if it's for recording playback.
-        return mPlayController.mRecordEndTimeMs != CURRENT_TIME;
     }
 
     /**
@@ -451,6 +442,8 @@ public class TimeShiftManager {
     }
 
     private void updateCurrentProgram() {
+        SoftPreconditions.checkState(isAvailable(), TAG, "Time shift is not available");
+        SoftPreconditions.checkState(mCurrentPositionMediator.mCurrentPositionMs != INVALID_TIME);
         Program currentProgram = getProgramAt(mCurrentPositionMediator.mCurrentPositionMs);
         if (!Program.isValid(currentProgram)) {
             currentProgram = null;
@@ -474,7 +467,7 @@ public class TimeShiftManager {
      * with normal speed, otherwise {@code false}.
      */
     public boolean isNormalPlaying() {
-        return mPlayController.isAvailable()
+        return mPlayController.mAvailable
                 && mPlayController.mPlayStatus == PLAY_STATUS_PLAYING
                 && mPlayController.mPlayDirection == PLAY_DIRECTION_FORWARD
                 && mPlayController.mDisplayedPlaySpeed == PLAY_SPEED_1X;
@@ -484,7 +477,7 @@ public class TimeShiftManager {
      * Checks if the trick play is available and it's playback status is paused.
      */
     public boolean isPaused() {
-        return mPlayController.isAvailable() && mPlayController.mPlayStatus == PLAY_STATUS_PAUSED;
+        return mPlayController.mAvailable && mPlayController.mPlayStatus == PLAY_STATUS_PAUSED;
     }
 
     /**
@@ -502,7 +495,8 @@ public class TimeShiftManager {
     }
 
     void onAvailabilityChanged() {
-        mProgramManager.onAvailabilityChanged(mPlayController.isAvailable(),
+        mCurrentPositionMediator.initialize(mPlayController.mRecordStartTimeMs);
+        mProgramManager.onAvailabilityChanged(mPlayController.mAvailable,
                 mPlayController.getCurrentChannel(), mPlayController.mRecordStartTimeMs);
         updateActions();
         // Availability change notification should be always sent
@@ -513,7 +507,7 @@ public class TimeShiftManager {
     }
 
     void onRecordTimeRangeChanged() {
-        if (mPlayController.isAvailable()) {
+        if (mPlayController.mAvailable) {
             mProgramManager.onRecordTimeRangeChanged(mPlayController.mRecordStartTimeMs,
                     mPlayController.mRecordEndTimeMs);
         }
@@ -559,28 +553,19 @@ public class TimeShiftManager {
     }
 
     private int getPlaybackSpeed() {
-        int[] playbackSpeedList;
-        if (getCurrentProgram() == null || getCurrentProgram().getEndTimeUtcMillis()
-                - getCurrentProgram().getStartTimeUtcMillis() > SHORT_PROGRAM_THRESHOLD_MILLIS) {
-            playbackSpeedList = LONG_PROGRAM_SPEED_FACTORS;
+        if (mPlayController.mDisplayedPlaySpeed == PLAY_SPEED_1X) {
+            return 1;
         } else {
-            playbackSpeedList = SHORT_PROGRAM_SPEED_FACTORS;
-        }
-        switch (mPlayController.mDisplayedPlaySpeed) {
-            case PLAY_SPEED_1X:
-                return 1;
-            case PLAY_SPEED_2X:
-                return playbackSpeedList[0];
-            case PLAY_SPEED_3X:
-                return playbackSpeedList[1];
-            case PLAY_SPEED_4X:
-                return playbackSpeedList[2];
-            case PLAY_SPEED_5X:
-                return playbackSpeedList[3];
-            default:
+            long durationMs =
+                    (getCurrentProgram() == null ? 0 : getCurrentProgram().getDurationMillis());
+            if (mPlayController.mDisplayedPlaySpeed > PLAY_SPEED_5X) {
                 Log.w(TAG, "Unknown displayed play speed is chosen : "
                         + mPlayController.mDisplayedPlaySpeed);
-                return 1;
+                return TimeShiftUtils.getMaxPlaybackSpeed(durationMs);
+            } else {
+                return TimeShiftUtils.getPlaybackSpeed(
+                        mPlayController.mDisplayedPlaySpeed - PLAY_SPEED_2X, durationMs);
+            }
         }
     }
 
@@ -590,7 +575,7 @@ public class TimeShiftManager {
     private class PlayController {
         private final TunableTvView mTvView;
 
-        private long mPossibleStartTimeMs;
+        private long mAvailablityChangedTimeMs;
         private long mRecordStartTimeMs;
         private long mRecordEndTimeMs;
 
@@ -598,6 +583,7 @@ public class TimeShiftManager {
         @PlaySpeed private int mDisplayedPlaySpeed = PLAY_SPEED_1X;
         @PlayDirection private int mPlayDirection = PLAY_DIRECTION_FORWARD;
         private int mPlaybackSpeed;
+        private boolean mAvailable;
 
         /**
          * Indicates that the trick play is not playing the current time position.
@@ -613,46 +599,24 @@ public class TimeShiftManager {
             mTvView.setTimeShiftListener(new TimeShiftListener() {
                 @Override
                 public void onAvailabilityChanged() {
-                    // Do not send the notifications while the availability is changing,
-                    // because the variables are in the intermediate state.
-                    // For example, the current program can be null.
-                    mNotificationEnabled = false;
-                    mDisplayedPlaySpeed = PLAY_SPEED_1X;
-                    mPlaybackSpeed = 1;
-                    mPlayDirection = PLAY_DIRECTION_FORWARD;
-                    mIsPlayOffsetChanged = false;
-                    mPossibleStartTimeMs = System.currentTimeMillis();
-                    mRecordStartTimeMs = mPossibleStartTimeMs;
-                    mRecordEndTimeMs = CURRENT_TIME;
-                    mCurrentPositionMediator.initialize(mPossibleStartTimeMs);
-                    mHandler.removeMessages(MSG_GET_CURRENT_POSITION);
-
-                    if (isAvailable()) {
-                        // When the media availability message has come.
-                        mPlayController.setPlayStatus(PLAY_STATUS_PLAYING);
-                        mHandler.sendEmptyMessageDelayed(MSG_GET_CURRENT_POSITION,
-                                REQUEST_CURRENT_POSITION_INTERVAL);
-                    } else {
-                        // When the tune command is sent.
-                        mPlayController.setPlayStatus(PLAY_STATUS_PAUSED);
+                    if (DEBUG) {
+                        Log.d(TAG, "onAvailabilityChanged(available="
+                                + mTvView.isTimeShiftAvailable() + ")");
                     }
-                    TimeShiftManager.this.onAvailabilityChanged();
-                    mNotificationEnabled = true;
+                    PlayController.this.onAvailabilityChanged();
                 }
 
                 @Override
                 public void onRecordStartTimeChanged(long recordStartTimeMs) {
-                    if (mRecordEndTimeMs == CURRENT_TIME &&
-                            recordStartTimeMs < mPossibleStartTimeMs) {
-                        // Do not warn in this case because it can happen in normal cases.
-                        if (DEBUG) {
-                            Log.d(TAG, "Record start time is less then the time when it became "
-                                    + "available. {availableStartTime="
-                                    + Utils.toTimeString(mPossibleStartTimeMs)
-                                    + ", recordStartTimeMs=" + Utils.toTimeString(recordStartTimeMs)
-                                    + "}");
-                        }
-                        recordStartTimeMs = mPossibleStartTimeMs;
+                    if (!SoftPreconditions.checkState(mAvailable, TAG,
+                            "Trick play is not available.")) {
+                        return;
+                    }
+                    if (recordStartTimeMs < mAvailablityChangedTimeMs - ALLOWED_START_TIME_OFFSET) {
+                        Log.e(TAG, "The start time is too earlier than the time of availability: {"
+                                + "startTime: " + recordStartTimeMs + ", availability: "
+                                + mAvailablityChangedTimeMs);
+                        return;
                     }
                     if (mRecordStartTimeMs == recordStartTimeMs) {
                         return;
@@ -675,26 +639,43 @@ public class TimeShiftManager {
                         TimeShiftManager.this.play();
                     }
                 }
-
-                @Override
-                public void onRecordEndTimeChanged(long recordEndTimeMs) {
-                    if (mRecordEndTimeMs == recordEndTimeMs) {
-                        return;
-                    }
-                    mRecordEndTimeMs = recordEndTimeMs;
-                    TimeShiftManager.this.onRecordTimeRangeChanged();
-
-                    if (mPlayStatus == PLAY_STATUS_PLAYING &&
-                            mRecordEndTimeMs - getCurrentPositionMs()
-                            < RECORDING_BOUNDARY_THRESHOLD) {
-                        TimeShiftManager.this.pause();
-                    }
-                }
             });
         }
 
-        boolean isAvailable() {
-            return mTvView.isTimeShiftAvailable() && !mTvView.isScreenBlocked();
+        void onAvailabilityChanged() {
+            boolean newAvailable = mTvView.isTimeShiftAvailable();
+            if (mAvailable == newAvailable) {
+                return;
+            }
+            mAvailable = newAvailable;
+            // Do not send the notifications while the availability is changing,
+            // because the variables are in the intermediate state.
+            // For example, the current program can be null.
+            mNotificationEnabled = false;
+            mDisplayedPlaySpeed = PLAY_SPEED_1X;
+            mPlaybackSpeed = 1;
+            mPlayDirection = PLAY_DIRECTION_FORWARD;
+            mHandler.removeMessages(MSG_GET_CURRENT_POSITION);
+
+            if (mAvailable) {
+                mAvailablityChangedTimeMs = System.currentTimeMillis();
+                mIsPlayOffsetChanged = false;
+                mRecordStartTimeMs = mAvailablityChangedTimeMs;
+                mRecordEndTimeMs = CURRENT_TIME;
+                // When the media availability message has come.
+                mPlayController.setPlayStatus(PLAY_STATUS_PLAYING);
+                mHandler.sendEmptyMessageDelayed(MSG_GET_CURRENT_POSITION,
+                        REQUEST_CURRENT_POSITION_INTERVAL);
+            } else {
+                mAvailablityChangedTimeMs = INVALID_TIME;
+                mIsPlayOffsetChanged = false;
+                mRecordStartTimeMs = INVALID_TIME;
+                mRecordEndTimeMs = INVALID_TIME;
+                // When the tune command is sent.
+                mPlayController.setPlayStatus(PLAY_STATUS_PAUSED);
+            }
+            TimeShiftManager.this.onAvailabilityChanged();
+            mNotificationEnabled = true;
         }
 
         void handleGetCurrentPosition() {
@@ -814,6 +795,7 @@ public class TimeShiftManager {
             }
         }
 
+        @SuppressLint("SwitchIntDef")
         private void increaseDisplayedPlaySpeed() {
             switch (mDisplayedPlaySpeed) {
                 case PLAY_SPEED_1X:
@@ -855,20 +837,27 @@ public class TimeShiftManager {
         private final List<Program> mPrograms = new ArrayList<>();
         private final Queue<Range<Long>> mProgramLoadQueue = new LinkedList<>();
         private LoadProgramsForCurrentChannelTask mProgramLoadTask = null;
+        private int mEmptyFetchCount = 0;
 
         ProgramManager(ProgramDataManager programDataManager) {
             mProgramDataManager = programDataManager;
         }
 
         void onAvailabilityChanged(boolean available, Channel channel, long currentPositionMs) {
+            if (DEBUG) {
+                Log.d(TAG, "onAvailabilityChanged(" + available + "+," + channel + ", "
+                        + currentPositionMs + ")");
+            }
+
             mProgramLoadQueue.clear();
             if (mProgramLoadTask != null) {
                 mProgramLoadTask.cancel(true);
             }
             mHandler.removeMessages(MSG_PREFETCH_PROGRAM);
             mPrograms.clear();
+            mEmptyFetchCount = 0;
             mChannel = channel;
-            if (channel == null || channel.isPassthrough()) {
+            if (channel == null || channel.isPassthrough() || currentPositionMs == INVALID_TIME) {
                 return;
             }
             if (available) {
@@ -898,10 +887,11 @@ public class TimeShiftManager {
             }
 
             long fetchStartTimeMs = Utils.floorTime(startTimeMs, MAX_DUMMY_PROGRAM_DURATION);
-            boolean needToLoad = addDummyPrograms(fetchStartTimeMs,
-                    endTimeMs + PREFETCH_DURATION_FOR_NEXT);
+            long fetchEndTimeMs = Utils.ceilTime(endTimeMs + PREFETCH_DURATION_FOR_NEXT,
+                    MAX_DUMMY_PROGRAM_DURATION);
+            boolean needToLoad = addDummyPrograms(fetchStartTimeMs, fetchEndTimeMs);
             if (needToLoad) {
-                Range<Long> period = Range.create(fetchStartTimeMs, endTimeMs);
+                Range<Long> period = Range.create(fetchStartTimeMs, fetchEndTimeMs);
                 mProgramLoadQueue.add(period);
                 startTaskIfNeeded();
             }
@@ -914,32 +904,14 @@ public class TimeShiftManager {
             if (mProgramLoadTask == null || mProgramLoadTask.isCancelled()) {
                 startNext();
             } else {
-                switch (mProgramLoadTask.getStatus()) {
-                    case PENDING:
-                        if (mProgramLoadTask.overlaps(mProgramLoadQueue)) {
-                            if (mProgramLoadTask.cancel(true)) {
-                                mProgramLoadQueue.add(mProgramLoadTask.getPeriod());
-                                mProgramLoadTask = null;
-                                startNext();
-                            }
-                        }
-                        break;
-                    case RUNNING:
-                        // Remove pending task fully satisfied by the current
-                        Range<Long> current = mProgramLoadTask.getPeriod();
-                        Iterator<Range<Long>> i = mProgramLoadQueue.iterator();
-                        while (i.hasNext()) {
-                            Range<Long> r = i.next();
-                            if (current.contains(r)) {
-                                i.remove();
-                            }
-                        }
-                        break;
-                    case FINISHED:
-                        // The task should have already cleared it self, clear and restart anyways.
-                        Log.w(TAG, mProgramLoadTask + " is finished, but was not cleared");
-                        startNext();
-                        break;
+                // Remove pending task fully satisfied by the current
+                Range<Long> current = mProgramLoadTask.getPeriod();
+                Iterator<Range<Long>> i = mProgramLoadQueue.iterator();
+                while (i.hasNext()) {
+                    Range<Long> r = i.next();
+                    if (current.contains(r)) {
+                        i.remove();
+                    }
                 }
             }
         }
@@ -1026,10 +998,9 @@ public class TimeShiftManager {
         }
 
         private void removeDummyPrograms() {
-            for (int i = 0; i < mPrograms.size(); ++i) {
-                Program program = mPrograms.get(i);
-                if (!program.isValid()) {
-                    mPrograms.remove(i--);
+            for (Iterator<Program> it = mPrograms.listIterator(); it.hasNext(); ) {
+                if (!it.next().isValid()) {
+                    it.remove();
                 }
             }
         }
@@ -1042,7 +1013,7 @@ public class TimeShiftManager {
             for (int i = 0, j = 0; i < mPrograms.size() && j < loadedPrograms.size(); ++j) {
                 Program loadedProgram = loadedPrograms.get(j);
                 // Skip previous programs.
-                while (program.getEndTimeUtcMillis() < loadedProgram.getStartTimeUtcMillis()) {
+                while (program.getEndTimeUtcMillis() <= loadedProgram.getStartTimeUtcMillis()) {
                     // Reached end of mPrograms.
                     if (++i == mPrograms.size()) {
                         return;
@@ -1069,6 +1040,10 @@ public class TimeShiftManager {
         // to show the time-line duration of {@link MAX_DUMMY_PROGRAM_DURATION} at most
         // for a dummy program.
         private List<Program> createDummyPrograms(long startTimeMs, long endTimeMs) {
+            SoftPreconditions.checkArgument(endTimeMs - startTimeMs <= TWO_WEEKS_MS, TAG,
+                    "createDummyProgram: long duration of dummy programs are requested ("
+                            + Utils.toTimeString(startTimeMs) + ", "
+                            + Utils.toTimeString(endTimeMs));
             if (startTimeMs >= endTimeMs) {
                 return Collections.emptyList();
             }
@@ -1133,17 +1108,37 @@ public class TimeShiftManager {
             }
             Program lastValidProgram = getLastValidProgram();
             if (DEBUG) Log.d(TAG, "Last valid program = " + lastValidProgram);
+            final long delay;
             if (lastValidProgram != null) {
-                long delay = lastValidProgram.getEndTimeUtcMillis()
+                delay = lastValidProgram.getEndTimeUtcMillis()
                         - PREFETCH_TIME_OFFSET_FROM_PROGRAM_END - System.currentTimeMillis();
-                mHandler.sendEmptyMessageDelayed(MSG_PREFETCH_PROGRAM, delay);
-                if (DEBUG) Log.d(TAG, "Scheduling with " + delay + "(ms) delays.");
             } else {
-                mHandler.sendEmptyMessage(MSG_PREFETCH_PROGRAM);
-                if (DEBUG) Log.d(TAG, "Scheduling promptly.");
+                // Since there might not be any program data delay the retry 5 seconds,
+                // then 30 seconds then 5 minutes
+                switch (mEmptyFetchCount) {
+                    case 0:
+                        delay = 0;
+                        break;
+                    case 1:
+                        delay = TimeUnit.SECONDS.toMillis(5);
+                        break;
+                    case 2:
+                        delay = TimeUnit.SECONDS.toMillis(30);
+                        break;
+                    default:
+                        delay = TimeUnit.MINUTES.toMillis(5);
+                        break;
+                }
+                if (DEBUG) {
+                    Log.d(TAG,
+                            "No last valid  program. Already tried " + mEmptyFetchCount + " times");
+                }
             }
+            mHandler.sendEmptyMessageDelayed(MSG_PREFETCH_PROGRAM, delay);
+            if (DEBUG) Log.d(TAG, "Scheduling with " + delay + "(ms) delays.");
         }
 
+        // Prefetch programs within PREFETCH_DURATION_FOR_NEXT from now.
         private void prefetchPrograms() {
             long startTimeMs;
             Program lastValidProgram = getLastValidProgram();
@@ -1153,18 +1148,20 @@ public class TimeShiftManager {
                 startTimeMs = lastValidProgram.getEndTimeUtcMillis();
             }
             long endTimeMs = System.currentTimeMillis() + PREFETCH_DURATION_FOR_NEXT;
-            if (DEBUG) {
-                Log.d(TAG, "Prefetch task starts: {startTime=" + Utils.toTimeString(startTimeMs)
-                        + ", endTime=" + Utils.toTimeString(endTimeMs) + "}");
+            if (startTimeMs <= endTimeMs) {
+                if (DEBUG) {
+                    Log.d(TAG, "Prefetch task starts: {startTime=" + Utils.toTimeString(startTimeMs)
+                            + ", endTime=" + Utils.toTimeString(endTimeMs) + "}");
+                }
+                mProgramLoadQueue.add(Range.create(startTimeMs, endTimeMs));
             }
-            mProgramLoadQueue.add(Range.create(startTimeMs, endTimeMs));
             startTaskIfNeeded();
         }
 
         private class LoadProgramsForCurrentChannelTask
                 extends AsyncDbTask.LoadProgramsForChannelTask {
 
-            public LoadProgramsForCurrentChannelTask(ContentResolver contentResolver,
+            LoadProgramsForCurrentChannelTask(ContentResolver contentResolver,
                     Range<Long> period) {
                 super(contentResolver, mChannel.getId(), period);
             }
@@ -1185,8 +1182,8 @@ public class TimeShiftManager {
                         it.remove();
                     }
                 }
-                if (programs == null || programs.isEmpty() || mPrograms.isEmpty()) {
-                    mPrograms.addAll(programs);
+                if (programs == null || programs.isEmpty()) {
+                    mEmptyFetchCount++;
                     if (addDummyPrograms(mPeriod)) {
                         TimeShiftManager.this.onProgramInfoChanged();
                     }
@@ -1194,19 +1191,22 @@ public class TimeShiftManager {
                     startNextLoadingIfNeeded();
                     return;
                 }
-                removeDummyPrograms();
-                removeOverlappedPrograms(programs);
-                Program loadedProgram = programs.get(0);
-                for (int i = 0; i < mPrograms.size() && !programs.isEmpty(); ++i) {
-                    Program program = mPrograms.get(i);
-                    while (program.getStartTimeUtcMillis() > loadedProgram
-                            .getStartTimeUtcMillis()) {
-                        mPrograms.add(i++, loadedProgram);
-                        programs.remove(0);
-                        if (programs.isEmpty()) {
-                            break;
+                mEmptyFetchCount = 0;
+                if(!mPrograms.isEmpty()) {
+                    removeDummyPrograms();
+                    removeOverlappedPrograms(programs);
+                    Program loadedProgram = programs.get(0);
+                    for (int i = 0; i < mPrograms.size() && !programs.isEmpty(); ++i) {
+                        Program program = mPrograms.get(i);
+                        while (program.getStartTimeUtcMillis() > loadedProgram
+                                .getStartTimeUtcMillis()) {
+                            mPrograms.add(i++, loadedProgram);
+                            programs.remove(0);
+                            if (programs.isEmpty()) {
+                                break;
+                            }
+                            loadedProgram = programs.get(0);
                         }
-                        loadedProgram = programs.get(0);
                     }
                 }
                 mPrograms.addAll(programs);
@@ -1228,7 +1228,9 @@ public class TimeShiftManager {
             }
 
             private void startNextLoadingIfNeeded() {
-                mProgramLoadTask = null;
+                if (mProgramLoadTask == this) {
+                    mProgramLoadTask = null;
+                }
                 // Need to post to handler, because the task is still running.
                 mHandler.post(new Runnable() {
                     @Override
@@ -1238,7 +1240,7 @@ public class TimeShiftManager {
                 });
             }
 
-            public boolean overlaps(Queue<Range<Long>> programLoadQueue) {
+            boolean overlaps(Queue<Range<Long>> programLoadQueue) {
                 for (Range<Long> r : programLoadQueue) {
                     if (mPeriod.contains(r.getLower()) || mPeriod.contains(r.getUpper())) {
                         return true;
@@ -1257,7 +1259,9 @@ public class TimeShiftManager {
         void initialize(long timeMs) {
             mSeekRequestTimeMs = INVALID_TIME;
             mCurrentPositionMs = timeMs;
-            TimeShiftManager.this.onCurrentPositionChanged();
+            if (timeMs != INVALID_TIME) {
+                TimeShiftManager.this.onCurrentPositionChanged();
+            }
         }
 
         void onSeekRequested(long seekTimeMs) {
@@ -1333,7 +1337,7 @@ public class TimeShiftManager {
     }
 
     private static class TimeShiftHandler extends WeakHandler<TimeShiftManager> {
-        public TimeShiftHandler(TimeShiftManager ref) {
+        TimeShiftHandler(TimeShiftManager ref) {
             super(ref);
         }
 

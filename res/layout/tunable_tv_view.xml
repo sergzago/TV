@@ -16,17 +16,15 @@
   -->
 
 <merge xmlns:android="http://schemas.android.com/apk/res/android" >
-    <TextView
-        android:id="@+id/hide_screen"
+    <View
+        android:id="@+id/block_screen_for_tune"
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:gravity="center"
-        android:fontFamily="@string/font"
-        android:textSize="@dimen/tvview_block_text_size"
-        android:lineSpacingExtra="4sp"
-        android:background="@android:color/black"
-        android:textColor="@color/tvview_block_text_color" />
+        android:background="@android:color/black" />
+
+    <include layout="@layout/block_screen"
+        android:id="@+id/hide_screen" />
 
     <ProgressBar
         android:id="@+id/buffering_spinner"
@@ -36,14 +34,8 @@
         android:background="@android:color/transparent"
         android:layout_gravity="center" />
 
-    <View
-        android:id="@+id/block_screen_for_tune"
-        android:visibility="gone"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@android:color/black" />
-
-    <include layout="@layout/block_screen" />
+    <include layout="@layout/block_screen"
+        android:id="@+id/block_screen" />
 
     <View
         android:id="@+id/dim"

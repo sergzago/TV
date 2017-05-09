@@ -19,7 +19,6 @@ package com.android.tv.common.feature;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
-
 import com.android.tv.common.SharedPreferencesUtils;
 
 /**
@@ -29,9 +28,9 @@ public final class SharedPreferencesFeature implements Feature {
     private static final String TAG = "SharedPrefFeature";
     private static final boolean DEBUG = false;
 
-    private String mKey;
+    private final String mKey;
     private boolean mEnabled;
-    private boolean mDefaultValue;
+    private final boolean mDefaultValue;
     private SharedPreferences mSharedPreferences;
     private final Feature mBaseFeature;
 

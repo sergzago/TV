@@ -18,17 +18,19 @@ package com.android.tv.menu;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
+import android.media.tv.TvInputInfo;
 import android.view.View;
 
-import com.android.tv.MainActivity;
+import com.android.tv.ApplicationSingletons;
 import com.android.tv.R;
 import com.android.tv.TvApplication;
 import com.android.tv.analytics.Tracker;
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.data.Channel;
+import com.android.tv.dvr.DvrDataManager;
 import com.android.tv.recommendation.Recommender;
 import com.android.tv.util.SetupUtils;
+import com.android.tv.util.TvInputManagerHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,16 +39,18 @@ import java.util.List;
  * An adapter of the Channels row.
  */
 public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channel> {
+    private static final String TAG = "ChannelsRowAdapter";
+
     // There are four special cards: guide, setup, dvr, applink.
-    private static final int SIZE_OF_VIEW_TYPE = 4;
+    private static final int SIZE_OF_VIEW_TYPE = 5;
 
     private final Context mContext;
     private final Tracker mTracker;
     private final Recommender mRecommender;
+    private final DvrDataManager mDvrDataManager;
     private final int mMaxCount;
     private final int mMinCount;
-    private boolean mShowDvrCard;
-    private int[] mViewType = new int[SIZE_OF_VIEW_TYPE];
+    private final int[] mViewType = new int[SIZE_OF_VIEW_TYPE];
 
     private final View.OnClickListener mGuideOnClickListener = new View.OnClickListener() {
         @Override
@@ -97,12 +101,17 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channel>
     public ChannelsRowAdapter(Context context, Recommender recommender,
             int minCount, int maxCount) {
         super(context);
-        mTracker = TvApplication.getSingletons(context).getTracker();
         mContext = context;
+        ApplicationSingletons appSingletons = TvApplication.getSingletons(context);
+        mTracker = appSingletons.getTracker();
+        if (CommonFeatures.DVR.isEnabled(context)) {
+            mDvrDataManager = appSingletons.getDvrDataManager();
+        } else {
+            mDvrDataManager = null;
+        }
         mRecommender = recommender;
         mMinCount = minCount;
         mMaxCount = maxCount;
-        mShowDvrCard = CommonFeatures.DVR.isEnabled(mContext);
     }
 
     @Override
@@ -120,8 +129,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channel>
 
     @Override
     public void onBindViewHolder(MyViewHolder viewHolder, int position) {
-        super.onBindViewHolder(viewHolder, position);
-
         int viewType = getItemViewType(position);
         if (viewType == R.layout.menu_card_guide) {
             viewHolder.itemView.setOnClickListener(mGuideOnClickListener);
@@ -131,26 +138,39 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channel>
             viewHolder.itemView.setOnClickListener(mAppLinkOnClickListener);
         } else if (viewType == R.layout.menu_card_dvr) {
             viewHolder.itemView.setOnClickListener(mDvrOnClickListener);
+            SimpleCardView view = (SimpleCardView) viewHolder.itemView;
+            view.setText(R.string.channels_item_dvr);
         } else {
             viewHolder.itemView.setTag(getItemList().get(position));
             viewHolder.itemView.setOnClickListener(mChannelOnClickListener);
         }
+        super.onBindViewHolder(viewHolder, position);
     }
 
     @Override
     public void update() {
         List<Channel> channelList = new ArrayList<>();
-        Channel dummyChannel = new Channel.Builder()
-                .build();
+        Channel dummyChannel = new Channel.Builder().build();
         // For guide item
         channelList.add(dummyChannel);
         // For setup item
-        boolean showSetupCard = SetupUtils.getInstance(mContext)
-                .hasNewInput(((MainActivity) mContext).getTvInputManagerHelper());
-        Channel currentChannel = ((MainActivity) mContext).getCurrentChannel();
-        boolean showAppLinkCard = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
-                && currentChannel != null
-                && currentChannel.getAppLinkType(mContext) != Channel.APP_LINK_TYPE_NONE;
+        TvInputManagerHelper inputManager = TvApplication.getSingletons(mContext)
+                .getTvInputManagerHelper();
+        boolean showSetupCard = SetupUtils.getInstance(mContext).hasNewInput(inputManager);
+        Channel currentChannel = getMainActivity().getCurrentChannel();
+        boolean showAppLinkCard = currentChannel != null
+                && currentChannel.getAppLinkType(mContext) != Channel.APP_LINK_TYPE_NONE
+                // Sometimes applicationInfo can be null. b/28932537
+                && inputManager.getTvInputAppInfo(currentChannel.getInputId()) != null;
+        boolean showDvrCard = false;
+        if (mDvrDataManager != null) {
+            for (TvInputInfo info : inputManager.getTvInputInfos(true, true)) {
+                if (info.canRecord()) {
+                    showDvrCard = true;
+                    break;
+                }
+            }
+        }
 
         mViewType[0] = R.layout.menu_card_guide;
         int index = 1;
@@ -158,7 +178,7 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channel>
             channelList.add(dummyChannel);
             mViewType[index++] = R.layout.menu_card_setup;
         }
-        if (mShowDvrCard) {
+        if (showDvrCard) {
             channelList.add(dummyChannel);
             mViewType[index++] = R.layout.menu_card_dvr;
         }
@@ -183,8 +203,8 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channel>
         int count = channelList.size();
         // If the number of recommended channels is not enough, add more from the recent channel
         // list.
-        if (count < mMinCount && mContext instanceof MainActivity) {
-            for (long channelId : ((MainActivity) mContext).getRecentChannels()) {
+        if (count < mMinCount) {
+            for (long channelId : getMainActivity().getRecentChannels()) {
                 Channel channel = mRecommender.getChannel(channelId);
                 if (channel == null || channelList.contains(channel)
                         || !channel.isBrowsable()) {

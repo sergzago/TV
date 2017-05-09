@@ -36,12 +36,6 @@ public final class SystemProperties {
             "tv_allow_strict_mode", true);
 
     /**
-     * Allow Strict death penalty for eng builds.
-     */
-    public static final BooleanSystemProperty ALLOW_DEATH_PENALTY = new BooleanSystemProperty(
-            "tv_allow_death_penalty", true);
-
-    /**
      * When true {@link android.view.KeyEvent}s  are logged.  Defaults to false.
      */
     public static final BooleanSystemProperty LOG_KEYEVENT = new BooleanSystemProperty(
@@ -57,13 +51,6 @@ public final class SystemProperties {
      */
     public static final BooleanSystemProperty USE_TRACKER = new BooleanSystemProperty(
             "tv_use_tracker", true);
-
-    /**
-     * Selects using {@link com.android.tv.dvr.DvrDataManagerInMemoryImpl}
-     * instead of {@link com.android.tv.dvr.DvrDataManagerImpl}
-     */
-    public static final BooleanSystemProperty USE_IN_MEMORY_DVR_DB = new BooleanSystemProperty(
-            "tv_use_in_memory_dvr_db", false); // STOPSHIP(DVR)
 
     static {
         updateSystemProperties();

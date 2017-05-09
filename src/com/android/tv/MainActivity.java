@@ -25,11 +25,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.PixelFormat;
-import android.graphics.Point;
 import android.hardware.display.DisplayManager;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
@@ -40,9 +39,11 @@ import android.media.tv.TvContract;
 import android.media.tv.TvContract.Channels;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
+import android.media.tv.TvInputManager.TvInputCallback;
 import android.media.tv.TvTrackInfo;
 import android.media.tv.TvView.OnUnhandledInputEventListener;
 import android.net.Uri;
+import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -53,6 +54,7 @@ import android.support.annotation.IntDef;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.text.TextUtils;
+import android.util.ArraySet;
 import android.util.Log;
 import android.view.Display;
 import android.view.Gravity;
@@ -60,6 +62,7 @@ import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -67,16 +70,17 @@ import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
-import com.android.tv.analytics.DurationTimer;
 import com.android.tv.analytics.SendChannelStatusRunnable;
 import com.android.tv.analytics.SendConfigInfoRunnable;
 import com.android.tv.analytics.Tracker;
 import com.android.tv.common.BuildConfig;
 import com.android.tv.common.MemoryManageable;
+import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.TvCommonUtils;
 import com.android.tv.common.TvContentRatingCache;
 import com.android.tv.common.WeakHandler;
 import com.android.tv.common.feature.CommonFeatures;
+import com.android.tv.common.ui.setup.OnActionClickListener;
 import com.android.tv.data.Channel;
 import com.android.tv.data.ChannelDataManager;
 import com.android.tv.data.OnCurrentProgramUpdatedListener;
@@ -84,12 +88,16 @@ import com.android.tv.data.Program;
 import com.android.tv.data.ProgramDataManager;
 import com.android.tv.data.StreamInfo;
 import com.android.tv.data.WatchedHistoryManager;
+import com.android.tv.data.epg.EpgFetcher;
+import com.android.tv.dialog.HalfSizedDialogFragment;
 import com.android.tv.dialog.PinDialogFragment;
 import com.android.tv.dialog.SafeDismissDialogFragment;
-import com.android.tv.dvr.DvrDataManager;
 import com.android.tv.dvr.DvrManager;
-import com.android.tv.dvr.DvrPlayActivity;
-import com.android.tv.dvr.Recording;
+import com.android.tv.dvr.data.ScheduledRecording;
+import com.android.tv.dvr.recorder.ConflictChecker;
+import com.android.tv.dvr.ui.DvrStopRecordingFragment;
+import com.android.tv.dvr.ui.DvrUiHelper;
+import com.android.tv.experiments.Experiments;
 import com.android.tv.menu.Menu;
 import com.android.tv.onboarding.OnboardingActivity;
 import com.android.tv.parental.ContentRatingsManager;
@@ -97,41 +105,46 @@ import com.android.tv.parental.ParentalControlSettings;
 import com.android.tv.receiver.AudioCapabilitiesReceiver;
 import com.android.tv.recommendation.NotificationService;
 import com.android.tv.search.ProgramGuideSearchFragment;
+import com.android.tv.tuner.TunerInputController;
+import com.android.tv.tuner.TunerPreferences;
+import com.android.tv.tuner.setup.TunerSetupActivity;
+import com.android.tv.tuner.tvinput.TunerTvInputService;
+import com.android.tv.tuner.util.PostalCodeUtils;
 import com.android.tv.ui.AppLayerTvView;
 import com.android.tv.ui.ChannelBannerView;
 import com.android.tv.ui.InputBannerView;
 import com.android.tv.ui.KeypadChannelSwitchView;
-import com.android.tv.ui.OverlayRootView;
 import com.android.tv.ui.SelectInputView;
 import com.android.tv.ui.SelectInputView.OnInputSelectedCallback;
 import com.android.tv.ui.TunableTvView;
+import com.android.tv.ui.TunableTvView.BlockScreenType;
 import com.android.tv.ui.TunableTvView.OnTuneListener;
+import com.android.tv.ui.TuningBlockView;
 import com.android.tv.ui.TvOverlayManager;
 import com.android.tv.ui.TvViewUiManager;
 import com.android.tv.ui.sidepanel.ClosedCaptionFragment;
 import com.android.tv.ui.sidepanel.CustomizeChannelListFragment;
-import com.android.tv.ui.sidepanel.DebugOptionFragment;
+import com.android.tv.ui.sidepanel.DeveloperOptionFragment;
 import com.android.tv.ui.sidepanel.DisplayModeFragment;
 import com.android.tv.ui.sidepanel.MultiAudioFragment;
 import com.android.tv.ui.sidepanel.SettingsFragment;
 import com.android.tv.ui.sidepanel.SideFragment;
+import com.android.tv.util.AccountHelper;
 import com.android.tv.util.CaptionSettings;
+import com.android.tv.util.Debug;
+import com.android.tv.util.DurationTimer;
 import com.android.tv.util.ImageCache;
 import com.android.tv.util.ImageLoader;
 import com.android.tv.util.OnboardingUtils;
 import com.android.tv.util.PermissionUtils;
-import com.android.tv.util.PipInputManager;
-import com.android.tv.util.PipInputManager.PipInput;
 import com.android.tv.util.RecurringRunner;
-import com.android.tv.util.SearchManagerHelper;
 import com.android.tv.util.SetupUtils;
-import com.android.tv.util.SoftPreconditions;
 import com.android.tv.util.SystemProperties;
 import com.android.tv.util.TvInputManagerHelper;
 import com.android.tv.util.TvSettings;
-import com.android.tv.util.TvSettings.PipSound;
 import com.android.tv.util.TvTrackInfoUtils;
 import com.android.tv.util.Utils;
+import com.android.tv.util.ViewCache;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -146,7 +159,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * The main activity for the Live TV app.
  */
-public class MainActivity extends Activity implements AudioManager.OnAudioFocusChangeListener {
+public class MainActivity extends Activity implements AudioManager.OnAudioFocusChangeListener,
+        OnActionClickListener {
     private static final String TAG = "MainActivity";
     private static final boolean DEBUG = false;
 
@@ -167,16 +181,17 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     private static final float FRAME_RATE_FOR_FILM = 23.976f;
     private static final float FRAME_RATE_EPSILON = 0.1f;
 
-    private static final float MEDIA_SESSION_STOPPED_SPEED = 0.0f;
-    private static final float MEDIA_SESSION_PLAYING_SPEED = 1.0f;
+    private static PlaybackState MEDIA_SESSION_STATE_PLAYING = new PlaybackState.Builder()
+            .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1.0f)
+            .build();
+    private static PlaybackState MEDIA_SESSION_STATE_STOPPED = new PlaybackState.Builder()
+            .setState(PlaybackState.STATE_STOPPED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0.0f)
+            .build();
 
 
     private static final int PERMISSIONS_REQUEST_READ_TV_LISTINGS = 1;
+    private static final int PERMISSIONS_REQUEST_ACCESS_COARSE_LOCATION = 2;
     private static final String PERMISSION_READ_TV_LISTINGS = "android.permission.READ_TV_LISTINGS";
-
-    private static final String USB_TV_TUNER_INPUT_ID =
-            "com.android.tv/com.android.usbtuner.tvinput.UsbTunerTvInputService";
-    private static final String DVR_TEST_INPUT_ID = USB_TV_TUNER_INPUT_ID;
 
     // Tracker screen names.
     public static final String SCREEN_NAME = "Main";
@@ -196,7 +211,9 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         BLACKLIST_KEYCODE_TO_TIS.add(KeyEvent.KEYCODE_VOLUME_MUTE);
         BLACKLIST_KEYCODE_TO_TIS.add(KeyEvent.KEYCODE_MUTE);
         BLACKLIST_KEYCODE_TO_TIS.add(KeyEvent.KEYCODE_SEARCH);
+        BLACKLIST_KEYCODE_TO_TIS.add(KeyEvent.KEYCODE_WINDOW);
     }
+
 
     private static final int REQUEST_CODE_START_SETUP_ACTIVITY = 1;
     private static final int REQUEST_CODE_START_SYSTEM_CAPTIONING_SETTINGS = 2;
@@ -214,18 +231,37 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
 
     private static final int MSG_CHANNEL_DOWN_PRESSED = 1000;
     private static final int MSG_CHANNEL_UP_PRESSED = 1001;
-    private static final int MSG_UPDATE_CHANNEL_BANNER_BY_INFO_UPDATE = 1002;
 
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({UPDATE_CHANNEL_BANNER_REASON_FORCE_SHOW, UPDATE_CHANNEL_BANNER_REASON_TUNE,
         UPDATE_CHANNEL_BANNER_REASON_TUNE_FAST, UPDATE_CHANNEL_BANNER_REASON_UPDATE_INFO,
-        UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK})
+        UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK,
+        UPDATE_CHANNEL_BANNER_REASON_UPDATE_STREAM_INFO})
     private @interface ChannelBannerUpdateReason {}
+    /**
+     * Updates channel banner because the channel banner is forced to show.
+     */
     private static final int UPDATE_CHANNEL_BANNER_REASON_FORCE_SHOW = 1;
+    /**
+     * Updates channel banner because of tuning.
+     */
     private static final int UPDATE_CHANNEL_BANNER_REASON_TUNE = 2;
+    /**
+     * Updates channel banner because of fast tuning.
+     */
     private static final int UPDATE_CHANNEL_BANNER_REASON_TUNE_FAST = 3;
+    /**
+     * Updates channel banner because of info updating.
+     */
     private static final int UPDATE_CHANNEL_BANNER_REASON_UPDATE_INFO = 4;
+    /**
+     * Updates channel banner because the current watched channel is locked or unlocked.
+     */
     private static final int UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK = 5;
+    /**
+     * Updates channel banner because of stream info updating.
+     */
+    private static final int UPDATE_CHANNEL_BANNER_REASON_UPDATE_STREAM_INFO = 6;
 
     private static final int TVVIEW_SET_MAIN_TIMEOUT_MS = 3000;
 
@@ -233,12 +269,13 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     // Delay 1 second in order not to interrupt the first tune.
     private static final long LAZY_INITIALIZATION_DELAY = TimeUnit.SECONDS.toMillis(1);
 
+    private static final int UNDEFINED_TRACK_INDEX = -1;
+
     private AccessibilityManager mAccessibilityManager;
     private ChannelDataManager mChannelDataManager;
     private ProgramDataManager mProgramDataManager;
     private TvInputManagerHelper mTvInputManagerHelper;
     private ChannelTuner mChannelTuner;
-    private PipInputManager mPipInputManager;
     private final TvOptionsManager mTvOptionsManager = new TvOptionsManager(this);
     private TvViewUiManager mTvViewUiManager;
     private TimeShiftManager mTimeShiftManager;
@@ -246,11 +283,10 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     private final DurationTimer mMainDurationTimer = new DurationTimer();
     private final DurationTimer mTuneDurationTimer = new DurationTimer();
     private DvrManager mDvrManager;
-    private DvrDataManager mDvrDataManager;
+    private ConflictChecker mDvrConflictChecker;
 
+    private View mContentView;
     private TunableTvView mTvView;
-    private TunableTvView mPipView;
-    private OverlayRootView mOverlayRootView;
     private Bundle mTuneParams;
     private boolean mChannelBannerHiddenBySideFragment;
     // TODO: Move the scene views into TvTransitionManager or TvOverlayManager.
@@ -268,20 +304,17 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     private MediaSession mMediaSession;
     private int mNowPlayingCardWidth;
     private int mNowPlayingCardHeight;
+    private final MyOnTuneListener mOnTuneListener = new MyOnTuneListener();
 
     private String mInputIdUnderSetup;
     private boolean mIsSetupActivityCalledByPopup;
     private AudioManager mAudioManager;
     private int mAudioFocusStatus;
     private boolean mTunePending;
-    private boolean mPipEnabled;
-    private Channel mPipChannel;
-    private boolean mPipSwap;
-    @PipSound private int mPipSound = TvSettings.PIP_SOUND_MAIN; // Default
     private boolean mDebugNonFullSizeScreen;
     private boolean mActivityResumed;
     private boolean mActivityStarted;
-    private boolean mLaunchedByLauncher;
+    private boolean mShouldTuneToTunerChannel;
     private boolean mUseKeycodeBlacklist;
     private boolean mShowLockedChannelsTemporarily;
     private boolean mBackKeyPressed;
@@ -289,7 +322,8 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     private boolean mVisibleBehind;
     private boolean mAc3PassthroughSupported;
     private boolean mShowNewSourcesFragment = true;
-    private Uri mRecordingUri;
+    private String mTunerInputId;
+    private boolean mOtherActivityLaunched;
 
     private boolean mIsFilmModeSet;
     private float mDefaultRefreshRate;
@@ -301,7 +335,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     private boolean mIsCurrentChannelUnblockedByUser;
     private boolean mWasChannelUnblockedBeforeShrunkenByUser;
     private Channel mChannelBeforeShrunkenTvView;
-    private Channel mPipChannelBeforeShrunkenTvView;
     private boolean mIsCompletingShrunkenTvView;
 
     // TODO: Need to consider the case that TIS explicitly request PIN code while TV view is
@@ -320,10 +353,8 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     private RecurringRunner mSendConfigInfoRecurringRunner;
     private RecurringRunner mChannelStatusRecurringRunner;
 
-    // A caller which started this activity. (e.g. TvSearch)
-    private String mSource;
-
-    private Handler mHandler = new MainActivityHandler(this);
+    private final Handler mHandler = new MainActivityHandler(this);
+    private final Set<OnActionClickListener> mOnActionClickListeners = new ArraySet<>();
 
     private final BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
         @Override
@@ -341,15 +372,13 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 if (!mActivityResumed && mVisibleBehind) {
                     // ACTION_SCREEN_ON is usually called after onResume. But, if media is played
                     // under launcher with requestVisibleBehind(true), onResume will not be called.
-                    // In this case, we need to resume TvView and PipView explicitly.
+                    // In this case, we need to resume TvView explicitly.
                     resumeTvIfNeeded();
-                    resumePipIfNeeded();
                 }
             } else if (intent.getAction().equals(
                     TvInputManager.ACTION_PARENTAL_CONTROLS_ENABLED_CHANGED)) {
                 if (DEBUG) Log.d(TAG, "Received parental control settings change");
-                checkChannelLockNeeded(mTvView);
-                checkChannelLockNeeded(mPipView);
+                checkChannelLockNeeded(mTvView, null);
                 applyParentalControlSettings();
             }
         }
@@ -367,6 +396,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             Channel channel = mTvView.getCurrentChannel();
             if (channel != null && channel.getId() == channelId) {
                 updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_UPDATE_INFO);
+                updateMediaSession();
             }
         }
     };
@@ -375,18 +405,13 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             new ChannelTuner.Listener() {
                 @Override
                 public void onLoadFinished() {
+                    Debug.getTimer(Debug.TAG_START_UP_TIMER).log(
+                            "MainActivity.mChannelTunerListener.onLoadFinished");
                     SetupUtils.getInstance(MainActivity.this).markNewChannelsBrowsable();
                     if (mActivityResumed) {
                         resumeTvIfNeeded();
-                        resumePipIfNeeded();
                     }
                     mKeypadChannelSwitchView.setChannels(mChannelTuner.getBrowsableChannelList());
-                    mHandler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            mOverlayManager.getMenu().setChannelTuner(mChannelTuner);
-                        }
-                    });
                 }
 
                 @Override
@@ -404,78 +429,64 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 }
             };
 
-    private final Runnable mRestoreMainViewRunnable =
-            new Runnable() {
-                @Override
-                public void run() {
-                    restoreMainTvView();
-                }
-            };
+    private final Runnable mRestoreMainViewRunnable = new Runnable() {
+        @Override
+        public void run() {
+            restoreMainTvView();
+        }
+    };
     private ProgramGuideSearchFragment mSearchFragment;
+
+    private final TvInputCallback mTvInputCallback = new TvInputCallback() {
+        @Override
+        public void onInputAdded(String inputId) {
+            if (Features.TUNER.isEnabled(MainActivity.this) && mTunerInputId.equals(inputId)
+                    && TunerPreferences.shouldShowSetupActivity(MainActivity.this)) {
+                Intent intent = TunerSetupActivity.createSetupActivity(MainActivity.this);
+                startActivity(intent);
+                TunerPreferences.setShouldShowSetupActivity(MainActivity.this, false);
+                SetupUtils.getInstance(MainActivity.this).markAsKnownInput(mTunerInputId);
+            }
+        }
+    };
 
     private void applyParentalControlSettings() {
         boolean parentalControlEnabled = mTvInputManagerHelper.getParentalControlSettings()
                 .isParentalControlsEnabled();
         mTvView.onParentalControlChanged(parentalControlEnabled);
-        mPipView.onParentalControlChanged(parentalControlEnabled);
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Restarts the global duration timer to avoid the case that TvApplication starts much
+        // earlier than MainActivity.
+        Debug.getTimer(Debug.TAG_START_UP_TIMER).start();
+        Debug.getTimer(Debug.TAG_START_UP_TIMER).log("MainActivity.onCreate restarts timer");
         if (DEBUG) Log.d(TAG,"onCreate()");
+        TvApplication.setCurrentRunningProcess(this, true);
         super.onCreate(savedInstanceState);
 
-        if (Features.ONBOARDING_EXPERIENCE.isEnabled(this)
-                && OnboardingUtils.needToShowOnboarding(this)
+        boolean isPassthroughInput = TvContract.isChannelUriForPassthroughInput(getIntent()
+                .getData());
+        boolean skipToShowOnboarding = Intent.ACTION_VIEW.equals(getIntent().getAction())
+                && isPassthroughInput;
+        if (OnboardingUtils.needToShowOnboarding(this) && !skipToShowOnboarding
                 && !TvCommonUtils.isRunningInTest()) {
-            // TODO: We turn off the new onboarding for test, because tests are broken by
-            // the new onboarding. We need to enable the feature for tests later.
+            // TODO: The onboarding is turned off in test, because tests are broken by the
+            // onboarding. We need to enable the feature for tests later.
             startActivity(OnboardingActivity.buildIntent(this, getIntent()));
             finish();
             return;
         }
 
-        TvApplication tvApplication = (TvApplication) getApplication();
-        tvApplication.getMainActivityWrapper().onMainActivityCreated(this);
-        if (BuildConfig.ENG && SystemProperties.ALLOW_STRICT_MODE.getValue()) {
-            Toast.makeText(this, "Using Strict Mode for eng builds", Toast.LENGTH_SHORT).show();
-        }
-        mTracker = tvApplication.getTracker();
-        mTvInputManagerHelper = tvApplication.getTvInputManagerHelper();
-        mChannelDataManager = tvApplication.getChannelDataManager();
-        mProgramDataManager = tvApplication.getProgramDataManager();
-        mProgramDataManager.addOnCurrentProgramUpdatedListener(Channel.INVALID_ID,
-                mOnCurrentProgramUpdatedListener);
-        mProgramDataManager.setPrefetchEnabled(true);
-        mChannelTuner = new ChannelTuner(mChannelDataManager, mTvInputManagerHelper);
-        mChannelTuner.addListener(mChannelTunerListener);
-        mChannelTuner.start();
-        mPipInputManager = new PipInputManager(this, mTvInputManagerHelper, mChannelTuner);
-        mPipInputManager.start();
-        mMemoryManageables.add(mProgramDataManager);
-        mMemoryManageables.add(ImageCache.getInstance());
-        mMemoryManageables.add(TvContentRatingCache.getInstance());
-        if(CommonFeatures.DVR.isEnabled(this)) {
-            mDvrManager = tvApplication.getDvrManager();
-            mDvrDataManager = tvApplication.getDvrDataManager();
-        }
-
-        DisplayManager displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
-        Display display = displayManager.getDisplay(Display.DEFAULT_DISPLAY);
-        Point size = new Point();
-        display.getSize(size);
-        int screenWidth = size.x;
-        int screenHeight = size.y;
-        mDefaultRefreshRate = display.getRefreshRate();
-
-        mOverlayRootView = (OverlayRootView) getLayoutInflater().inflate(
-                R.layout.overlay_root_view, null, false);
         setContentView(R.layout.activity_tv);
+        TvApplication tvApplication = (TvApplication) getApplication();
+        mProgramDataManager = tvApplication.getProgramDataManager();
+        mTvInputManagerHelper = tvApplication.getTvInputManagerHelper();
         mTvView = (TunableTvView) findViewById(R.id.main_tunable_tv_view);
-        int shrunkenTvViewHeight = getResources().getDimensionPixelSize(
-                R.dimen.shrunken_tvview_height);
-        mTvView.initialize((AppLayerTvView) findViewById(R.id.main_tv_view), false, screenHeight,
-                shrunkenTvViewHeight);
+        mTvView.initialize((AppLayerTvView) findViewById(R.id.main_tv_view),
+                (TuningBlockView) findViewById(R.id.tuning_block), mProgramDataManager,
+                mTvInputManagerHelper);
         mTvView.setOnUnhandledInputEventListener(new OnUnhandledInputEventListener() {
             @Override
             public boolean onUnhandledInputEvent(InputEvent event) {
@@ -498,10 +509,52 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 return false;
             }
         });
+        long channelId = Utils.getLastWatchedChannelId(this);
+        String inputId = Utils.getLastWatchedTunerInputId(this);
+        if (!isPassthroughInput && inputId != null
+                && channelId != Channel.INVALID_ID) {
+            mTvView.warmUpInput(inputId, TvContract.buildChannelUri(channelId));
+        }
+
+        // Check this permission for the EPG fetch.
+        // TODO: check {@link shouldShowRequestPermissionRationale}.
+        // While testing, no way to allow the permission when the dialog shows up. So we'd better
+        // not show the dialog.
+        if (!TvCommonUtils.isRunningInTest() && Utils.hasInternalTvInputs(this, true)
+                && TextUtils.isEmpty(PostalCodeUtils.getLastPostalCode(this))
+                && checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {android.Manifest.permission.ACCESS_COARSE_LOCATION},
+                    PERMISSIONS_REQUEST_ACCESS_COARSE_LOCATION);
+        }
+
+        tvApplication.getMainActivityWrapper().onMainActivityCreated(this);
+        if (BuildConfig.ENG && SystemProperties.ALLOW_STRICT_MODE.getValue()) {
+            Toast.makeText(this, "Using Strict Mode for eng builds", Toast.LENGTH_SHORT).show();
+        }
+        mTracker = tvApplication.getTracker();
+        if (Features.TUNER.isEnabled(this)) {
+            mTvInputManagerHelper.addCallback(mTvInputCallback);
+        }
+        mTunerInputId = TunerTvInputService.getInputId(this);
+        mChannelDataManager = tvApplication.getChannelDataManager();
+        mProgramDataManager.addOnCurrentProgramUpdatedListener(Channel.INVALID_ID,
+                mOnCurrentProgramUpdatedListener);
+        mProgramDataManager.setPrefetchEnabled(true);
+        mChannelTuner = new ChannelTuner(mChannelDataManager, mTvInputManagerHelper);
+        mChannelTuner.addListener(mChannelTunerListener);
+        mChannelTuner.start();
+        mMemoryManageables.add(mProgramDataManager);
+        mMemoryManageables.add(ImageCache.getInstance());
+        mMemoryManageables.add(TvContentRatingCache.getInstance());
+        if (CommonFeatures.DVR.isEnabled(this)) {
+            mDvrManager = tvApplication.getDvrManager();
+        }
         mTimeShiftManager = new TimeShiftManager(this, mTvView, mProgramDataManager, mTracker,
                 new OnCurrentProgramUpdatedListener() {
                     @Override
                     public void onCurrentProgramUpdated(long channelId, Program program) {
+                        updateMediaSession();
                         switch (mTimeShiftManager.getLastActionId()) {
                             case TimeShiftManager.TIME_SHIFT_ACTION_ID_REWIND:
                             case TimeShiftManager.TIME_SHIFT_ACTION_ID_FAST_FORWARD:
@@ -510,6 +563,8 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                                 updateChannelBannerAndShowIfNeeded(
                                         UPDATE_CHANNEL_BANNER_REASON_FORCE_SHOW);
                                 break;
+                            case TimeShiftManager.TIME_SHIFT_ACTION_ID_PAUSE:
+                            case TimeShiftManager.TIME_SHIFT_ACTION_ID_PLAY:
                             default:
                                 updateChannelBannerAndShowIfNeeded(
                                         UPDATE_CHANNEL_BANNER_REASON_UPDATE_INFO);
@@ -518,9 +573,9 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                     }
                 });
 
-        mPipView = (TunableTvView) findViewById(R.id.pip_tunable_tv_view);
-        mPipView.initialize((AppLayerTvView) findViewById(R.id.pip_tv_view), true, screenHeight,
-                shrunkenTvViewHeight);
+        DisplayManager displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+        Display display = displayManager.getDisplay(Display.DEFAULT_DISPLAY);
+        mDefaultRefreshRate = display.getRefreshRate();
 
         if (!PermissionUtils.hasAccessWatchedHistory(this)) {
             WatchedHistoryManager watchedHistoryManager = new WatchedHistoryManager(
@@ -528,12 +583,10 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             watchedHistoryManager.start();
             mTvView.setWatchedHistoryManager(watchedHistoryManager);
         }
-        mTvViewUiManager = new TvViewUiManager(this, mTvView, mPipView,
+        mTvViewUiManager = new TvViewUiManager(this, mTvView,
                 (FrameLayout) findViewById(android.R.id.content), mTvOptionsManager);
 
-        mPipView.setFixedSurfaceSize(screenWidth / 2, screenHeight / 2);
-        mPipView.setBlockScreenType(TunableTvView.BLOCK_SCREEN_TYPE_SHRUNKEN_TV_VIEW);
-
+        mContentView = findViewById(android.R.id.content);
         ViewGroup sceneContainer = (ViewGroup) findViewById(R.id.scene_container);
         mChannelBannerView = (ChannelBannerView) getLayoutInflater().inflate(
                 R.layout.channel_banner, sceneContainer, false);
@@ -555,7 +608,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             }
 
             @Override
-            public void onPassthroughInputSelected(TvInputInfo input) {
+            public void onPassthroughInputSelected(@NonNull TvInputInfo input) {
                 Channel currentChannel = mChannelTuner.getCurrentChannel();
                 String currentInputId = currentChannel == null ? null : currentChannel.getInputId();
                 if (TextUtils.equals(input.getId(), currentInputId)) {
@@ -575,7 +628,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             }
         });
         mSearchFragment = new ProgramGuideSearchFragment();
-        mOverlayManager = new TvOverlayManager(this, mChannelTuner,
+        mOverlayManager = new TvOverlayManager(this, mChannelTuner, mTvView, mTvOptionsManager,
                 mKeypadChannelSwitchView, mChannelBannerView, inputBannerView,
                 selectInputView, sceneContainer, mSearchFragment);
 
@@ -585,7 +638,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         mMediaSession = new MediaSession(this, MEDIA_SESSION_TAG);
         mMediaSession.setCallback(new MediaSession.Callback() {
             @Override
-            public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
+            public boolean onMediaButtonEvent(@NonNull Intent mediaButtonIntent) {
                 // Consume the media button event here. Should not send it to other apps.
                 return true;
             }
@@ -618,43 +671,56 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         mSendConfigInfoRecurringRunner.start();
         mChannelStatusRecurringRunner = SendChannelStatusRunnable
                 .startChannelStatusRecurringRunner(this, mTracker, mChannelDataManager);
+
+        // To avoid not updating Rating systems when changing language.
+        mTvInputManagerHelper.getContentRatingsManager().update();
+        if (CommonFeatures.DVR.isEnabled(this)
+                && Features.SHOW_UPCOMING_CONFLICT_DIALOG.isEnabled(this)) {
+            mDvrConflictChecker = new ConflictChecker(this);
+        }
         initForTest();
+        Debug.getTimer(Debug.TAG_START_UP_TIMER).log("MainActivity.onCreate end");
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions,
-            int[] grantResults) {
-        if (requestCode == PERMISSIONS_REQUEST_READ_TV_LISTINGS) {
-            if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                // Restart live channels.
-                Intent intent = getIntent();
-                finish();
-                startActivity(intent);
-            } else {
-                Toast.makeText(this, R.string.msg_read_tv_listing_permission_denied,
-                        Toast.LENGTH_LONG).show();
-                finish();
-            }
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        float density = getResources().getDisplayMetrics().density;
+        mTvViewUiManager.onConfigurationChanged((int) (newConfig.screenWidthDp * density),
+                (int) (newConfig.screenHeightDp * density));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+            @NonNull int[] grantResults) {
+        switch (requestCode) {
+            case PERMISSIONS_REQUEST_READ_TV_LISTINGS:
+                if (grantResults.length > 0
+                        && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    // Start reload of dependent data
+                    mChannelDataManager.reload();
+                    mProgramDataManager.reload();
+
+                    // Restart live channels.
+                    Intent intent = getIntent();
+                    finish();
+                    startActivity(intent);
+                } else {
+                    Toast.makeText(this, R.string.msg_read_tv_listing_permission_denied,
+                            Toast.LENGTH_LONG).show();
+                    finish();
+                }
+                break;
+            case PERMISSIONS_REQUEST_ACCESS_COARSE_LOCATION:
+                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED
+                        && Experiments.CLOUD_EPG.get()) {
+                    EpgFetcher.getInstance(this).startImmediately(false);
+                }
+                break;
         }
     }
 
-    @Override
-    public void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        WindowManager.LayoutParams windowParams = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL, 0, PixelFormat.TRANSPARENT);
-        windowParams.token = getWindow().getDecorView().getWindowToken();
-        ((WindowManager) getSystemService(Context.WINDOW_SERVICE)).addView(mOverlayRootView,
-                windowParams);
-    }
-
-    @Override
-    public void onDetachedFromWindow() {
-        super.onDetachedFromWindow();
-        ((WindowManager) getSystemService(Context.WINDOW_SERVICE)).removeView(mOverlayRootView);
-    }
-
-    private int getDesiredBlockScreenType() {
+    @BlockScreenType private int getDesiredBlockScreenType() {
         if (!mActivityResumed) {
             return TunableTvView.BLOCK_SCREEN_TYPE_NO_UI;
         }
@@ -686,6 +752,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
 
     @Override
     protected void onNewIntent(Intent intent) {
+        if (DEBUG) Log.d(TAG,"onNewIntent(): " + intent);
+        if (mOverlayManager == null) {
+            // It's called before onCreate. The intent will be handled at onCreate. b/30725058
+            return;
+        }
         mOverlayManager.getSideFragmentManager().hideAll(false);
         if (!handleIntent(intent) && !mActivityStarted) {
             // If the activity is stopped and not destroyed, finish the activity.
@@ -713,21 +784,19 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         Intent notificationIntent = new Intent(this, NotificationService.class);
         notificationIntent.setAction(NotificationService.ACTION_SHOW_RECOMMENDATION);
         startService(notificationIntent);
+        TunerInputController.executeNetworkTunerDiscoveryAsyncTask(this);
     }
 
     @Override
     protected void onResume() {
+        Debug.getTimer(Debug.TAG_START_UP_TIMER).log("MainActivity.onResume start");
         if (DEBUG) Log.d(TAG, "onResume()");
         super.onResume();
-        if (!PermissionUtils.hasAccessAllEpg(this)) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-                Toast.makeText(this, R.string.msg_not_supported_device, Toast.LENGTH_LONG).show();
-                finish();
-            } else if (checkSelfPermission(PERMISSION_READ_TV_LISTINGS)
+        if (!PermissionUtils.hasAccessAllEpg(this)
+                && checkSelfPermission(PERMISSION_READ_TV_LISTINGS)
                     != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{PERMISSION_READ_TV_LISTINGS},
-                        PERMISSIONS_REQUEST_READ_TV_LISTINGS);
-            }
+            requestPermissions(new String[]{PERMISSION_READ_TV_LISTINGS},
+                    PERMISSIONS_REQUEST_READ_TV_LISTINGS);
         }
         mTracker.sendScreenView(SCREEN_NAME);
 
@@ -735,6 +804,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         mNeedShowBackKeyGuide = true;
         mActivityResumed = true;
         mShowNewSourcesFragment = true;
+        mOtherActivityLaunched = false;
         int result = mAudioManager.requestAudioFocus(MainActivity.this,
                 AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
         mAudioFocusStatus = (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) ?
@@ -746,10 +816,23 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             // visible behind.
             requestVisibleBehind(true);
         }
+        Set<String> failedScheduledRecordingInfoSet =
+                Utils.getFailedScheduledRecordingInfoSet(getApplicationContext());
+        if (Utils.hasRecordingFailedReason(
+                getApplicationContext(), TvInputManager.RECORDING_ERROR_INSUFFICIENT_SPACE)
+                && !failedScheduledRecordingInfoSet.isEmpty()) {
+            runAfterAttachedToWindow(new Runnable() {
+                @Override
+                public void run() {
+                    DvrUiHelper.showDvrInsufficientSpaceErrorDialog(MainActivity.this,
+                            failedScheduledRecordingInfoSet);
+                }
+            });
+        }
+
         if (mChannelTuner.areAllChannelsLoaded()) {
             SetupUtils.getInstance(this).markNewChannelsBrowsable();
             resumeTvIfNeeded();
-            resumePipIfNeeded();
         }
         mOverlayManager.showMenuWithTimeShiftPauseIfNeeded();
 
@@ -784,26 +867,30 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 }
             });
         }
+        if (mDvrConflictChecker != null) {
+            mDvrConflictChecker.start();
+        }
+        Debug.getTimer(Debug.TAG_START_UP_TIMER).log("MainActivity.onResume end");
     }
 
     @Override
     protected void onPause() {
         if (DEBUG) Log.d(TAG, "onPause()");
+        if (mDvrConflictChecker != null) {
+            mDvrConflictChecker.stop();
+        }
         finishChannelChangeIfNeeded();
         mActivityResumed = false;
         mOverlayManager.hideOverlays(TvOverlayManager.FLAG_HIDE_OVERLAYS_DEFAULT);
         mTvView.setBlockScreenType(TunableTvView.BLOCK_SCREEN_TYPE_NO_UI);
-        if (mPipEnabled) {
-            mTvViewUiManager.hidePipForPause();
-        }
         mBackKeyPressed = false;
         mShowLockedChannelsTemporarily = false;
-        mLaunchedByLauncher = false;
+        mShouldTuneToTunerChannel = false;
         if (!mVisibleBehind) {
             mAudioFocusStatus = AudioManager.AUDIOFOCUS_LOSS;
             mAudioManager.abandonAudioFocus(this);
             if (mMediaSession.isActive()) {
-                mMediaSession.setActive(false);
+                setMediaSessionActiveAndPlaybackState(false);
             }
             mTracker.sendScreenView("");
         } else {
@@ -836,7 +923,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     private void resumeTvIfNeeded() {
         if (DEBUG) Log.d(TAG, "resumeTvIfNeeded()");
         if (!mTvView.isPlaying() || mInitChannelUri != null
-                || (mLaunchedByLauncher && mChannelTuner.isCurrentChannelPassthrough())) {
+                || (mShouldTuneToTunerChannel && mChannelTuner.isCurrentChannelPassthrough())) {
             if (TvContract.isChannelUriForPassthroughInput(mInitChannelUri)) {
                 // The target input may not be ready yet, especially, just after screen on.
                 String inputId = mInitChannelUri.getPathSegments().get(1);
@@ -844,7 +931,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 if (input == null) {
                     input = mTvInputManagerHelper.getTvInputInfo(mParentInputIdWhenScreenOff);
                     if (input == null) {
-                        SoftPreconditions.checkState(false, TAG, "Input disappear." + input);
+                        SoftPreconditions.checkState(false, TAG, "Input disappear.");
                         finish();
                     } else {
                         mInitChannelUri =
@@ -862,21 +949,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         mTvView.setBlockScreenType(getDesiredBlockScreenType());
     }
 
-    private void resumePipIfNeeded() {
-        if (mPipEnabled && !(mPipView.isPlaying() && mPipView.isShown())) {
-            if (mPipInputManager.areInSamePipInput(
-                    mChannelTuner.getCurrentChannel(), mPipChannel)) {
-                enablePipView(false, false);
-            } else {
-                if (!mPipView.isPlaying()) {
-                    startPip(false);
-                } else {
-                    mTvViewUiManager.showPipForResume();
-                }
-            }
-        }
-    }
-
     private void startTv(Uri channelUri) {
         if (DEBUG) Log.d(TAG, "startTv Uri=" + channelUri);
         if ((channelUri == null || !TvContract.isChannelUriForPassthroughInput(channelUri))
@@ -891,13 +963,8 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 TAG, "startTV assumes that ChannelDataManager is already loaded.");
         if (mTvView.isPlaying()) {
             // TV has already started.
-            if (channelUri == null) {
+            if (channelUri == null || channelUri.equals(mChannelTuner.getCurrentChannelUri())) {
                 // Simply adjust the volume without tune.
-                setVolumeByAudioFocusStatus();
-                return;
-            }
-            if (channelUri.equals(mChannelTuner.getCurrentChannelUri())) {
-                // The requested channel is already tuned.
                 setVolumeByAudioFocusStatus();
                 return;
             }
@@ -932,14 +999,9 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             }
         }
 
-        mTvView.start(mTvInputManagerHelper);
+        mTvView.start();
         setVolumeByAudioFocusStatus();
-        if (mRecordingUri != null) {
-            playRecording(mRecordingUri);
-            mRecordingUri = null;
-        } else {
-            tune();
-        }
+        tune(true);
     }
 
     @Override
@@ -982,7 +1044,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     private void stopAll(boolean keepVisibleBehind) {
         mOverlayManager.hideOverlays(TvOverlayManager.FLAG_HIDE_OVERLAYS_WITHOUT_ANIMATION);
         stopTv("stopAll()", keepVisibleBehind);
-        stopPip();
     }
 
     public TvInputManagerHelper getTvInputManagerHelper() {
@@ -1055,10 +1116,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         return mProgramDataManager;
     }
 
-    public PipInputManager getPipInputManager() {
-        return mPipInputManager;
-    }
-
     public TvOptionsManager getTvOptionsManager() {
         return mTvOptionsManager;
     }
@@ -1076,6 +1133,14 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
      */
     public TvOverlayManager getOverlayManager() {
         return mOverlayManager;
+    }
+
+    /**
+     * Returns the {@link ConflictChecker}.
+     */
+    @Nullable
+    public ConflictChecker getDvrConflictChecker() {
+        return mDvrConflictChecker;
     }
 
     public Channel getCurrentChannel() {
@@ -1096,10 +1161,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     /**
      * Returns the current program which the user is watching right now.<p>
      *
-     * If the time shifting is available, it can be a past program.
+     * It might be a live program. If the time shifting is available, it can be a past program, too.
      */
     public Program getCurrentProgram() {
-        if (mTimeShiftManager.isAvailable()) {
+        if (!isChannelChangeKeyDownReceived() && mTimeShiftManager.isAvailable()) {
+            // We shouldn't get current program from TimeShiftManager during channel tunning
             return mTimeShiftManager.getCurrentProgram();
         }
         return mProgramDataManager.getCurrentProgram(getCurrentChannelId());
@@ -1118,7 +1184,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         return System.currentTimeMillis();
     }
 
-    public Channel getBrowsableChannel() {
+    private Channel getBrowsableChannel() {
         // TODO: mChannelMap could be dirty for a while when the browsablity of channels
         // are changed. In that case, we shouldn't use the value from mChannelMap.
         Channel curChannel = mChannelTuner.getCurrentChannel();
@@ -1161,7 +1227,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     }
 
     public void showMerchantCollection() {
-        startActivitySafe(OnboardingUtils.PLAY_STORE_INTENT);
+        startActivitySafe(OnboardingUtils.ONLINE_STORE_INTENT);
     }
 
     /**
@@ -1173,19 +1239,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         mChannelBeforeShrunkenTvView = mTvView.getCurrentChannel();
         mWasChannelUnblockedBeforeShrunkenByUser = mIsCurrentChannelUnblockedByUser;
         mAllowedRatingBeforeShrunken = mLastAllowedRatingForCurrentChannel;
-
-        if (willMainViewBeTunerInput && mChannelTuner.isCurrentChannelPassthrough()
-                && mPipEnabled) {
-            mPipChannelBeforeShrunkenTvView = mPipChannel;
-            enablePipView(false, false);
-        } else {
-            mPipChannelBeforeShrunkenTvView = null;
-        }
         mTvViewUiManager.startShrunkenTvView();
 
         if (showLockedChannelsTemporarily) {
             mShowLockedChannelsTemporarily = true;
-            checkChannelLockNeeded(mTvView);
+            checkChannelLockNeeded(mTvView, null);
         }
 
         mTvView.setBlockScreenType(getDesiredBlockScreenType());
@@ -1221,23 +1279,15 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                     mIsCompletingShrunkenTvView = false;
                     mIsCurrentChannelUnblockedByUser = mWasChannelUnblockedBeforeShrunkenByUser;
                     mTvView.setBlockScreenType(getDesiredBlockScreenType());
-                    if (mPipChannelBeforeShrunkenTvView != null) {
-                        enablePipView(true, false);
-                        mPipChannelBeforeShrunkenTvView = null;
-                    }
                 }
             };
             mTvViewUiManager.fadeOutTvView(tuneAction);
             // Will automatically fade-in when video becomes available.
         } else {
-            checkChannelLockNeeded(mTvView);
+            checkChannelLockNeeded(mTvView, null);
             mIsCompletingShrunkenTvView = false;
             mIsCurrentChannelUnblockedByUser = mWasChannelUnblockedBeforeShrunkenByUser;
             mTvView.setBlockScreenType(getDesiredBlockScreenType());
-            if (mPipChannelBeforeShrunkenTvView != null) {
-                enablePipView(true, false);
-                mPipChannelBeforeShrunkenTvView = null;
-            }
         }
     }
 
@@ -1264,7 +1314,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                         mChannelTuner.moveToAdjacentBrowsableChannel(true);
                     }
                     if (mTunePending) {
-                        tune();
+                        tune(true);
                     }
                 } else {
                     mInputIdUnderSetup = null;
@@ -1283,15 +1333,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 Toast.makeText(MainActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
             }
         }
-    }
-
-    @Override
-    public View findViewById(int id) {
-        // In order to locate fragments in non-application window, we should override findViewById.
-        // Internally, Activity.findViewById is called to attach a view of a fragment into its
-        // container. Without the override, we'll get crash during the fragment attachment.
-        View v = mOverlayRootView != null ? mOverlayRootView.findViewById(id) : null;
-        return v == null ? super.findViewById(id) : v;
     }
 
     @Override
@@ -1314,8 +1355,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
 
         // When side panel is closing, it has the focus.
         // Keep the focus, but just don't deliver the key events.
-        if ((mOverlayRootView.hasFocusable()
-                && !mOverlayManager.getSideFragmentManager().isHiding())
+        if ((mContentView.hasFocusable() && !mOverlayManager.getSideFragmentManager().isHiding())
                 || mOverlayManager.getSideFragmentManager().isActive()) {
             return super.dispatchKeyEvent(event);
         }
@@ -1372,7 +1412,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             onKeyUp(keyCode, event);
             return true;
         }
-        mLaunchedByLauncher = intent.getBooleanExtra(Utils.EXTRA_KEY_FROM_LAUNCHER, false);
+        mShouldTuneToTunerChannel = intent.getBooleanExtra(Utils.EXTRA_KEY_FROM_LAUNCHER, false);
         mInitChannelUri = null;
 
         String extraAction = intent.getStringExtra(Utils.EXTRA_KEY_ACTION);
@@ -1387,20 +1427,18 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             }
         }
 
-        if (CommonFeatures.DVR.isEnabled(this)) {
-            mRecordingUri = intent.getParcelableExtra(Utils.EXTRA_KEY_RECORDING_URI);
-            if (mRecordingUri != null) {
-                return true;
-            }
-        }
-
-        if (Intent.ACTION_VIEW.equals(intent.getAction())) {
+        // TODO: remove the checkState once N API is finalized.
+        SoftPreconditions.checkState(TvInputManager.ACTION_SETUP_INPUTS.equals(
+                "android.media.tv.action.SETUP_INPUTS"));
+        if (TvInputManager.ACTION_SETUP_INPUTS.equals(intent.getAction())) {
+            runAfterAttachedToWindow(new Runnable() {
+                @Override
+                public void run() {
+                    mOverlayManager.showSetupFragment();
+                }
+            });
+        } else if (Intent.ACTION_VIEW.equals(intent.getAction())) {
             Uri uri = intent.getData();
-            try {
-                mSource = uri.getQueryParameter(Utils.PARAM_SOURCE);
-            } catch (UnsupportedOperationException e) {
-                // ignore this exception.
-            }
             // When the URI points to the programs (directory, not an individual item), go to the
             // program guide. The intention here is to respond to
             // "content://android.media.tv/program", not "content://android.media.tv/program/XXX".
@@ -1416,6 +1454,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             if (Channels.CONTENT_URI.equals(mInitChannelUri)) {
                 // Tune to default channel.
                 mInitChannelUri = null;
+                mShouldTuneToTunerChannel = true;
                 return true;
             }
             if ((!Utils.isChannelUriForOneChannel(mInitChannelUri)
@@ -1475,25 +1514,17 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     }
 
     private void setVolumeByAudioFocusStatus() {
-        if (mPipSound == TvSettings.PIP_SOUND_MAIN) {
-            setVolumeByAudioFocusStatus(mTvView);
-        } else { // mPipSound == TvSettings.PIP_SOUND_PIP_WINDOW
-            setVolumeByAudioFocusStatus(mPipView);
-        }
-    }
-
-    private void setVolumeByAudioFocusStatus(TunableTvView tvView) {
-        if (tvView.isPlaying()) {
+        if (mTvView.isPlaying()) {
             switch (mAudioFocusStatus) {
                 case AudioManager.AUDIOFOCUS_GAIN:
-                    tvView.setStreamVolume(AUDIO_MAX_VOLUME);
+                    mTvView.setStreamVolume(AUDIO_MAX_VOLUME);
                     break;
                 case AudioManager.AUDIOFOCUS_LOSS:
                 case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
-                    tvView.setStreamVolume(AUDIO_MIN_VOLUME);
+                    mTvView.setStreamVolume(AUDIO_MIN_VOLUME);
                     break;
                 case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
-                    tvView.setStreamVolume(AUDIO_DUCKING_VOLUME);
+                    mTvView.setStreamVolume(AUDIO_DUCKING_VOLUME);
                     break;
             }
         }
@@ -1516,7 +1547,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             }
             mAudioManager.abandonAudioFocus(this);
             if (mMediaSession.isActive()) {
-                mMediaSession.setActive(false);
+                setMediaSessionActiveAndPlaybackState(false);
             }
         }
         TvApplication.getSingletons(this).getMainActivityWrapper()
@@ -1529,99 +1560,15 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         return mTvView.isPlaying() && mTvView.getCurrentChannel() != null;
     }
 
-    private void startPip(final boolean fromUserInteraction) {
-        if (mPipChannel == null) {
-            Log.w(TAG, "PIP channel id is an invalid id.");
-            return;
-        }
-        if (DEBUG) Log.d(TAG, "startPip() " + mPipChannel);
-        mPipView.start(mTvInputManagerHelper);
-        boolean success = mPipView.tuneTo(mPipChannel, null, new OnTuneListener() {
-            @Override
-            public void onUnexpectedStop(Channel channel) {
-                Log.w(TAG, "The PIP is Unexpectedly stopped");
-                enablePipView(false, false);
-            }
-
-            @Override
-            public void onTuneFailed(Channel channel) {
-                Log.w(TAG, "Fail to start the PIP during channel tuning");
-                if (fromUserInteraction) {
-                    Toast.makeText(MainActivity.this, R.string.msg_no_pip_support,
-                            Toast.LENGTH_SHORT).show();
-                    enablePipView(false, false);
-                }
-            }
-
-            @Override
-            public void onStreamInfoChanged(StreamInfo info) {
-                mTvViewUiManager.updatePipView();
-                mHandler.removeCallbacks(mRestoreMainViewRunnable);
-                restoreMainTvView();
-            }
-
-            @Override
-            public void onChannelRetuned(Uri channel) {
-                if (channel == null) {
-                    return;
-                }
-                Channel currentChannel =
-                        mChannelDataManager.getChannel(ContentUris.parseId(channel));
-                if (currentChannel == null) {
-                    Log.e(TAG, "onChannelRetuned is called from PIP input but can't find a channel"
-                            + " with the URI " + channel);
-                    return;
-                }
-                if (isChannelChangeKeyDownReceived()) {
-                    // Ignore this message if the user is changing the channel.
-                    return;
-                }
-                mPipChannel = currentChannel;
-                mPipView.setCurrentChannel(mPipChannel);
-            }
-
-            @Override
-            public void onContentBlocked() {
-                updateMediaSession();
-            }
-
-            @Override
-            public void onContentAllowed() {
-                updateMediaSession();
-            }
-        });
-        if (!success) {
-            Log.w(TAG, "Fail to start the PIP");
-            return;
-        }
-        if (fromUserInteraction) {
-            checkChannelLockNeeded(mPipView);
-        }
-        // Explicitly make the PIP view main to make the selected input an HDMI-CEC active source.
-        mPipView.setMain();
-        scheduleRestoreMainTvView();
-        mTvViewUiManager.onPipStart();
-        mPipView.setStreamVolume(AUDIO_MIN_VOLUME);
-    }
-
     private void scheduleRestoreMainTvView() {
         mHandler.removeCallbacks(mRestoreMainViewRunnable);
         mHandler.postDelayed(mRestoreMainViewRunnable, TVVIEW_SET_MAIN_TIMEOUT_MS);
     }
 
-    private void stopPip() {
-        if (DEBUG) Log.d(TAG, "stopPip");
-        if (mPipView.isPlaying()) {
-            mPipView.stop();
-            mPipSwap = false;
-            mTvViewUiManager.onPipStop();
-        }
-    }
-
     /**
      * Says {@code text} when accessibility is turned on.
      */
-    public void sendAccessibilityText(String text) {
+    private void sendAccessibilityText(String text) {
         if (mAccessibilityManager.isEnabled()) {
             AccessibilityEvent event = AccessibilityEvent.obtain();
             event.setClassName(getClass().getName());
@@ -1632,35 +1579,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         }
     }
 
-    private void playRecording(Uri recordingUri) {
-        String inputId = recordingUri.getQueryParameter(Recording.PARAM_INPUT_ID);
-        SoftPreconditions.checkNotNull(inputId);
-        mTvView.playRecording(inputId, recordingUri, new OnTuneListener() {
-            @Override
-            public void onTuneFailed(Channel channel) { }
-
-            @Override
-            public void onUnexpectedStop(Channel channel) { }
-
-            @Override
-            public void onStreamInfoChanged(StreamInfo info) { }
-
-            @Override
-            public void onChannelRetuned(Uri channel) { }
-
-            @Override
-            public void onContentBlocked() { }
-
-            @Override
-            public void onContentAllowed() { }
-        });
-    }
-
-    private void tune() {
+    private void tune(boolean updateChannelBanner) {
         if (DEBUG) Log.d(TAG, "tune()");
         mTuneDurationTimer.start();
 
-        lazyInitializeIfNeeded(LAZY_INITIALIZATION_DELAY);
+        lazyInitializeIfNeeded();
 
         // Prerequisites to be able to tune.
         if (mInputIdUnderSetup != null) {
@@ -1668,75 +1591,69 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             return;
         }
         mTunePending = false;
-        if (!mChannelTuner.isCurrentChannelPassthrough()
-                && mTvInputManagerHelper.getTunerTvInputSize() == 0) {
-            Toast.makeText(this, R.string.msg_no_input, Toast.LENGTH_SHORT).show();
-            // TODO: Direct the user to a Play Store landing page for TvInputService apps.
-            finish();
-            return;
-        }
-        SetupUtils setupUtils = SetupUtils.getInstance(this);
-        if (!mChannelTuner.isCurrentChannelPassthrough() && setupUtils.isFirstTune()) {
-            if (!mChannelTuner.areAllChannelsLoaded()) {
-                // tune() will be called, once all channels are loaded.
-                stopTv("tune()", false);
+        final Channel channel = mChannelTuner.getCurrentChannel();
+        if (!mChannelTuner.isCurrentChannelPassthrough()) {
+            if (mTvInputManagerHelper.getTunerTvInputSize() == 0) {
+                Toast.makeText(this, R.string.msg_no_input, Toast.LENGTH_SHORT).show();
+                finish();
                 return;
             }
-            if (mChannelDataManager.getChannelCount() > 0) {
-                mOverlayManager.showIntroDialog();
-            } else if (!Features.ONBOARDING_EXPERIENCE.isEnabled(this)) {
+            SetupUtils setupUtils = SetupUtils.getInstance(this);
+            if (setupUtils.isFirstTune()) {
+                if (!mChannelTuner.areAllChannelsLoaded()) {
+                    // tune() will be called, once all channels are loaded.
+                    stopTv("tune()", false);
+                    return;
+                }
+                if (mChannelDataManager.getChannelCount() > 0) {
+                    mOverlayManager.showIntroDialog();
+                }
+            }
+            if (!TvCommonUtils.isRunningInTest() && mShowNewSourcesFragment
+                    && setupUtils.hasUnrecognizedInput(mTvInputManagerHelper)) {
+                // Show new channel sources fragment.
+                runAfterAttachedToWindow(new Runnable() {
+                    @Override
+                    public void run() {
+                        mOverlayManager.runAfterOverlaysAreClosed(new Runnable() {
+                            @Override
+                            public void run() {
+                                mOverlayManager.showNewSourcesFragment();
+                            }
+                        });
+                    }
+                });
+            }
+            mShowNewSourcesFragment = false;
+            if (mChannelTuner.getBrowsableChannelCount() == 0
+                    && mChannelDataManager.getChannelCount() > 0
+                    && !mOverlayManager.getSideFragmentManager().isActive()) {
+                if (!mChannelTuner.areAllChannelsLoaded()) {
+                    return;
+                }
+                if (mTvInputManagerHelper.getTunerTvInputSize() == 1) {
+                    mOverlayManager.getSideFragmentManager().show(
+                            new CustomizeChannelListFragment());
+                } else {
+                    showSettingsFragment();
+                }
+                return;
+            }
+            // TODO: need to refactor the following code to put in startTv.
+            if (channel == null) {
+                // There is no channel to tune to.
+                stopTv("tune()", false);
+                if (!mChannelDataManager.isDbLoadFinished()) {
+                    // Wait until channel data is loaded in order to know the number of channels.
+                    // tune() will be retried, once the channel data is loaded.
+                    return;
+                }
+                if (mOverlayManager.getSideFragmentManager().isActive()) {
+                    return;
+                }
                 mOverlayManager.showSetupFragment();
                 return;
             }
-        }
-        if (!TvCommonUtils.isRunningInTest() && mShowNewSourcesFragment
-                && setupUtils.hasUnrecognizedInput(mTvInputManagerHelper)) {
-            // Show new channel sources fragment.
-            runAfterAttachedToWindow(new Runnable() {
-                @Override
-                public void run() {
-                    mOverlayManager.runAfterOverlaysAreClosed(new Runnable() {
-                        @Override
-                        public void run() {
-                            mOverlayManager.showNewSourcesFragment();
-                        }
-                    });
-                }
-            });
-        }
-        mShowNewSourcesFragment = false;
-        if (!mChannelTuner.isCurrentChannelPassthrough()
-                && mChannelTuner.getBrowsableChannelCount() == 0
-                && mChannelDataManager.getChannelCount() > 0
-                && !mOverlayManager.getSideFragmentManager().isActive()) {
-            if (!mChannelTuner.areAllChannelsLoaded()) {
-                return;
-            }
-            if (mTvInputManagerHelper.getTunerTvInputSize() == 1) {
-                mOverlayManager.getSideFragmentManager().show(new CustomizeChannelListFragment());
-            } else {
-                showSettingsFragment();
-            }
-            return;
-        }
-        // TODO: need to refactor the following code to put in startTv.
-        final Channel channel = mChannelTuner.getCurrentChannel();
-        if (channel == null) {
-            // There is no channel to tune to.
-            stopTv("tune()", false);
-            if (!mChannelDataManager.isDbLoadFinished()) {
-                // Wait until channel data is loaded in order to know the number of channels.
-                // tune() will be retried, once the channel data is loaded.
-                return;
-            }
-            if (mOverlayManager.getSideFragmentManager().isActive()) {
-                return;
-            }
-            mOverlayManager.showSetupFragment();
-            return;
-        }
-
-        if (!channel.isPassthrough()) {
             setupUtils.onTuned();
             if (mTuneParams != null) {
                 Long initChannelId = mTuneParams.getLong(KEY_INIT_CHANNEL_ID);
@@ -1752,127 +1669,15 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         if (!isUnderShrunkenTvView()) {
             mLastAllowedRatingForCurrentChannel = null;
         }
-        final boolean wasUnderShrunkenTvView = isUnderShrunkenTvView();
-        final long streamInfoUpdateTimeThresholdMs =
-                System.currentTimeMillis() + FIRST_STREAM_INFO_UPDATE_DELAY_MILLIS;
-        mHandler.removeMessages(MSG_UPDATE_CHANNEL_BANNER_BY_INFO_UPDATE);
-        if (mAccessibilityManager.isEnabled()) {
-            // For every tune, we need to inform the tuned channel or input to a user,
-            // if Talkback is turned on.
-            AccessibilityEvent event = AccessibilityEvent.obtain();
-            event.setClassName(getClass().getName());
-            event.setPackageName(getPackageName());
-            event.setEventType(AccessibilityEvent.TYPE_ANNOUNCEMENT);
-            if (TvContract.isChannelUriForPassthroughInput(channel.getUri())) {
-                TvInputInfo input = mTvInputManagerHelper.getTvInputInfo(channel.getInputId());
-                event.getText().add(Utils.loadLabel(this, input));
-            } else if (TextUtils.isEmpty(channel.getDisplayName())) {
-                event.getText().add(channel.getDisplayNumber());
-            } else {
-                event.getText().add(channel.getDisplayNumber() + " " + channel.getDisplayName());
-            }
-            mAccessibilityManager.sendAccessibilityEvent(event);
-        }
+        // For every tune, we need to inform the tuned channel or input to a user,
+        // if Talkback is turned on.
+        sendAccessibilityText(!mChannelTuner.isCurrentChannelPassthrough() ?
+                Utils.loadLabel(this, mTvInputManagerHelper.getTvInputInfo(channel.getInputId()))
+                : channel.getDisplayText());
 
-        boolean success = mTvView.tuneTo(channel, mTuneParams, new OnTuneListener() {
-            boolean mUnlockAllowedRatingBeforeShrunken = true;
+        boolean success = mTvView.tuneTo(channel, mTuneParams, mOnTuneListener);
+        mOnTuneListener.onTune(channel, isUnderShrunkenTvView());
 
-            @Override
-            public void onUnexpectedStop(Channel channel) {
-                stopTv();
-                startTv(null);
-            }
-
-            @Override
-            public void onTuneFailed(Channel channel) {
-                Log.w(TAG, "Failed to tune to channel " + channel.getId()
-                        + "@" + channel.getInputId());
-                if (mTvView.isFadedOut()) {
-                    mTvView.removeFadeEffect();
-                }
-                // TODO: show something to user about this error.
-            }
-
-            @Override
-            public void onStreamInfoChanged(StreamInfo info) {
-                if (info.isVideoAvailable() && mTuneDurationTimer.isRunning()) {
-                    mTracker.sendChannelTuneTime(info.getCurrentChannel(),
-                            mTuneDurationTimer.reset());
-                }
-                // If updateChannelBanner() is called without delay, the stream info seems flickering
-                // when the channel is quickly changed.
-                if (!mHandler.hasMessages(MSG_UPDATE_CHANNEL_BANNER_BY_INFO_UPDATE)
-                        && info.isVideoAvailable()) {
-                    if (System.currentTimeMillis() > streamInfoUpdateTimeThresholdMs) {
-                        updateChannelBannerAndShowIfNeeded(
-                                UPDATE_CHANNEL_BANNER_REASON_UPDATE_INFO);
-                    } else {
-                        mHandler.sendMessageDelayed(mHandler.obtainMessage(
-                                MSG_UPDATE_CHANNEL_BANNER_BY_INFO_UPDATE),
-                                streamInfoUpdateTimeThresholdMs - System.currentTimeMillis());
-                    }
-                }
-
-                applyDisplayRefreshRate(info.getVideoFrameRate());
-                mTvViewUiManager.updateTvView();
-                applyMultiAudio();
-                applyClosedCaption();
-                // TODO: Send command to TIS with checking the settings in TV and CaptionManager.
-                mOverlayManager.getMenu().onStreamInfoChanged();
-                if (mTvView.isVideoAvailable()) {
-                    mTvViewUiManager.fadeInTvView();
-                }
-                mHandler.removeCallbacks(mRestoreMainViewRunnable);
-                restoreMainTvView();
-            }
-
-            @Override
-            public void onChannelRetuned(Uri channel) {
-                if (channel == null) {
-                    return;
-                }
-                Channel currentChannel =
-                        mChannelDataManager.getChannel(ContentUris.parseId(channel));
-                if (currentChannel == null) {
-                    Log.e(TAG, "onChannelRetuned is called but can't find a channel with the URI "
-                            + channel);
-                    return;
-                }
-                if (isChannelChangeKeyDownReceived()) {
-                    // Ignore this message if the user is changing the channel.
-                    return;
-                }
-                mChannelTuner.setCurrentChannel(currentChannel);
-                mTvView.setCurrentChannel(currentChannel);
-                updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_TUNE);
-            }
-
-            @Override
-            public void onContentBlocked() {
-                mTuneDurationTimer.reset();
-                TvContentRating rating = mTvView.getBlockedContentRating();
-                // When tuneTo was called while TV view was shrunken, if the channel id is the same
-                // with the channel watched before shrunken, we allow the rating which was allowed
-                // before.
-                if (wasUnderShrunkenTvView && mUnlockAllowedRatingBeforeShrunken
-                        && mChannelBeforeShrunkenTvView.equals(channel)
-                        && rating.equals(mAllowedRatingBeforeShrunken)) {
-                    mUnlockAllowedRatingBeforeShrunken = isUnderShrunkenTvView();
-                    mTvView.requestUnblockContent(rating);
-                }
-
-                updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK);
-                mTvViewUiManager.fadeInTvView();
-            }
-
-            @Override
-            public void onContentAllowed() {
-                if (!isUnderShrunkenTvView()) {
-                    mUnlockAllowedRatingBeforeShrunken = false;
-                }
-                updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK);
-            }
-        });
         mTuneParams = null;
         if (!success) {
             Toast.makeText(this, R.string.msg_tune_failed, Toast.LENGTH_SHORT).show();
@@ -1890,8 +1695,13 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             TvApplication.getSingletons(this).getMainActivityWrapper()
                     .notifyCurrentChannelChange(this, channel);
         }
-        checkChannelLockNeeded(mTvView);
-        updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_TUNE);
+        // We have to provide channel here instead of using TvView's channel, because TvView's
+        // channel might be null when there's tuner conflict. In that case, TvView will resets
+        // its current channel onConnectionFailed().
+        checkChannelLockNeeded(mTvView, channel);
+        if (updateChannelBanner) {
+            updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_TUNE);
+        }
         if (mActivityResumed) {
             // requestVisibleBehind should be called after onResume() is called. But, when
             // launcher is over the TV app and the screen is turned off and on, tune() can
@@ -1901,116 +1711,168 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         updateMediaSession();
     }
 
+    // Runs the runnable after the activity is attached to window to show the fragment transition
+    // animation.
+    // The runnable runs asynchronously to show the animation a little better even when system is
+    // busy at the moment it is called.
+    // If the activity is paused shortly, runnable may not be called because all the fragments
+    // should be closed when the activity is paused.
     private void runAfterAttachedToWindow(final Runnable runnable) {
-        if (mOverlayRootView.isLaidOut()) {
-            runnable.run();
-        } else {
-            mOverlayRootView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-                @Override
-                public void onViewAttachedToWindow(View v) {
-                    mOverlayRootView.removeOnAttachStateChangeListener(this);
+        final Runnable runOnlyIfActivityIsResumed = new Runnable() {
+            @Override
+            public void run() {
+                if (mActivityResumed) {
                     runnable.run();
                 }
+            }
+        };
+        if (mContentView.isAttachedToWindow()) {
+            mHandler.post(runOnlyIfActivityIsResumed);
+        } else {
+            mContentView.getViewTreeObserver().addOnWindowAttachListener(
+                    new ViewTreeObserver.OnWindowAttachListener() {
+                        @Override
+                        public void onWindowAttached() {
+                            mContentView.getViewTreeObserver().removeOnWindowAttachListener(this);
+                            mHandler.post(runOnlyIfActivityIsResumed);
+                        }
 
-                @Override
-                public void onViewDetachedFromWindow(View v) { }
-            });
+                        @Override
+                        public void onWindowDetached() { }
+                    });
         }
     }
 
     private void updateMediaSession() {
         if (getCurrentChannel() == null) {
-            mMediaSession.setActive(false);
+            setMediaSessionActiveAndPlaybackState(false);
             return;
         }
 
         // If the channel is blocked, display a lock and a short text on the Now Playing Card
         if (mTvView.isScreenBlocked() || mTvView.getBlockedContentRating() != null) {
-            setMediaSessionPlaybackState(false);
 
             Bitmap art = BitmapFactory.decodeResource(
                     getResources(), R.drawable.ic_message_lock_preview);
             updateMediaMetadata(
                     getResources().getString(R.string.channel_banner_locked_channel_title), art);
-            mMediaSession.setActive(true);
+            setMediaSessionActiveAndPlaybackState(true);
             return;
         }
 
-        final Program program = getCurrentProgram();
-        String cardTitleText = program == null ? null : program.getTitle();
+        final Program currentProgram = getCurrentProgram();
+        String cardTitleText = null;
+        String posterArtUri = null;
+        if (currentProgram != null) {
+            cardTitleText = currentProgram.getTitle();
+            posterArtUri = currentProgram.getPosterArtUri();
+        }
         if (TextUtils.isEmpty(cardTitleText)) {
-            cardTitleText = getCurrentChannel().getDisplayName();
+            cardTitleText = getCurrentChannelName();
         }
         updateMediaMetadata(cardTitleText, null);
-        setMediaSessionPlaybackState(true);
-
-        if (program != null && program.getPosterArtUri() != null) {
-            program.loadPosterArt(MainActivity.this, mNowPlayingCardWidth, mNowPlayingCardHeight,
-                    createProgramPosterArtCallback(MainActivity.this, program));
-        } else {
-            updateMediaMetadataWithAlternativeArt(program);
+        if (posterArtUri == null) {
+            posterArtUri = TvContract.buildChannelLogoUri(getCurrentChannelId()).toString();
         }
-
-        mMediaSession.setActive(true);
+        updatePosterArt(getCurrentChannel(), currentProgram, cardTitleText, null, posterArtUri);
+        setMediaSessionActiveAndPlaybackState(true);
     }
 
-    private static ImageLoader.ImageLoaderCallback<MainActivity> createProgramPosterArtCallback(
-            MainActivity mainActivity, final Program program) {
-        return new ImageLoader.ImageLoaderCallback<MainActivity>(mainActivity) {
-            @Override
-            public void onBitmapLoaded(MainActivity mainActivity, @Nullable Bitmap posterArt) {
-                if (program != mainActivity.getCurrentProgram()
-                        || mainActivity.getCurrentChannel() == null) {
-                    return;
-                }
-                mainActivity.updateProgramPosterArt(program, posterArt);
-            }
-        };
-    }
-
-    private void updateProgramPosterArt(Program program, @Nullable Bitmap posterArt) {
+    private void updatePosterArt(Channel currentChannel, Program currentProgram,
+            String cardTitleText, @Nullable Bitmap posterArt, @Nullable String posterArtUri) {
         if (posterArt != null) {
-            String cardTitleText = program == null ? null : program.getTitle();
-            if (TextUtils.isEmpty(cardTitleText)) {
-                cardTitleText = getCurrentChannel().getDisplayName();
-            }
             updateMediaMetadata(cardTitleText, posterArt);
+        } else if (posterArtUri != null) {
+            ImageLoader.loadBitmap(this, posterArtUri, mNowPlayingCardWidth, mNowPlayingCardHeight,
+                    new ProgramPosterArtCallback(this, currentChannel,
+                            currentProgram, cardTitleText));
         } else {
-            updateMediaMetadataWithAlternativeArt(program);
+            updateMediaMetadata(cardTitleText, R.drawable.default_now_card);
         }
     }
 
-    private void updateMediaMetadata(String title, Bitmap posterArt) {
-        MediaMetadata.Builder builder = new MediaMetadata.Builder();
-        builder.putString(MediaMetadata.METADATA_KEY_TITLE, title);
-        if (posterArt != null) {
-            builder.putBitmap(MediaMetadata.METADATA_KEY_ART, posterArt);
+    private static class ProgramPosterArtCallback extends
+            ImageLoader.ImageLoaderCallback<MainActivity> {
+        private final Channel mChannel;
+        private final Program mProgram;
+        private final String mCardTitleText;
+
+        public ProgramPosterArtCallback(MainActivity mainActivity, Channel channel, Program program,
+                String cardTitleText) {
+            super(mainActivity);
+            mChannel = channel;
+            mProgram = program;
+            mCardTitleText = cardTitleText;
         }
-        mMediaSession.setMetadata(builder.build());
+
+        @Override
+        public void onBitmapLoaded(MainActivity mainActivity, @Nullable Bitmap posterArt) {
+            if (mainActivity.isNowPlayingProgram(mChannel, mProgram)) {
+                mainActivity.updatePosterArt(mChannel, mProgram, mCardTitleText, posterArt, null);
+            }
+        }
     }
 
-    private void updateMediaMetadataWithAlternativeArt(final Program program) {
+    private boolean isNowPlayingProgram(Channel channel, Program program) {
+        return program == null ? (channel != null && getCurrentProgram() == null
+                && channel.equals(getCurrentChannel())) : program.equals(getCurrentProgram());
+    }
+
+    private void updateMediaMetadata(final String title, final Bitmap posterArt) {
+        new AsyncTask<Void, Void, Void> () {
+            @Override
+            protected Void doInBackground(Void... arg0) {
+                MediaMetadata.Builder builder = new MediaMetadata.Builder();
+                builder.putString(MediaMetadata.METADATA_KEY_TITLE, title);
+                if (posterArt != null) {
+                    builder.putBitmap(MediaMetadata.METADATA_KEY_ART, posterArt);
+                }
+                mMediaSession.setMetadata(builder.build());
+                return null;
+            }
+        }.execute();
+    }
+
+    private void updateMediaMetadata(final String title, final int imageResId) {
+        new AsyncTask<Void, Void, Void> () {
+            @Override
+            protected Void doInBackground(Void... arg0) {
+                MediaMetadata.Builder builder = new MediaMetadata.Builder();
+                builder.putString(MediaMetadata.METADATA_KEY_TITLE, title);
+                Bitmap posterArt = BitmapFactory.decodeResource(getResources(), imageResId);
+                if (posterArt != null) {
+                    builder.putBitmap(MediaMetadata.METADATA_KEY_ART, posterArt);
+                }
+                mMediaSession.setMetadata(builder.build());
+                return null;
+            }
+        }.execute();
+    }
+
+    private String getCurrentChannelName() {
         Channel channel = getCurrentChannel();
-        if (channel == null || program != getCurrentProgram()) {
-            return;
+        if (channel == null) {
+            return "";
         }
-
-        String cardTitleText = program == null ? null : program.getTitle();
-        if (TextUtils.isEmpty(cardTitleText)) {
-            cardTitleText = channel.getDisplayName();
+        if (channel.isPassthrough()) {
+            TvInputInfo input = getTvInputManagerHelper().getTvInputInfo(channel.getInputId());
+            return Utils.loadLabel(this, input);
+        } else {
+            return channel.getDisplayName();
         }
-
-        Bitmap posterArt = BitmapFactory.decodeResource(
-                getResources(), R.drawable.default_now_card);
-        updateMediaMetadata(cardTitleText, posterArt);
     }
 
-    private void setMediaSessionPlaybackState(boolean isPlaying) {
-        PlaybackState.Builder builder = new PlaybackState.Builder();
-        builder.setState(isPlaying ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_STOPPED,
-                PlaybackState.PLAYBACK_POSITION_UNKNOWN,
-                isPlaying ? MEDIA_SESSION_PLAYING_SPEED : MEDIA_SESSION_STOPPED_SPEED);
-        mMediaSession.setPlaybackState(builder.build());
+    private void setMediaSessionActiveAndPlaybackState(boolean isPlaying) {
+        if (isPlaying) {
+            mMediaSession.setActive(true);
+            // setMediaSessionPlaybackState has to be called after calling mMediaSession.setActive
+            // b/31933276
+            mMediaSession.setPlaybackState(MEDIA_SESSION_STATE_PLAYING);
+        } else {
+            mMediaSession.setPlaybackState(MEDIA_SESSION_STATE_STOPPED);
+            mMediaSession.setActive(false);
+        }
+
     }
 
     private void addToRecentChannels(long channelId) {
@@ -2030,33 +1892,27 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         return mRecentChannels;
     }
 
-    private void checkChannelLockNeeded(TunableTvView tvView) {
-        Channel channel = tvView.getCurrentChannel();
-        if (tvView.isPlaying() && channel != null) {
+    private void checkChannelLockNeeded(TunableTvView tvView, Channel currentChannel) {
+        if (currentChannel == null) {
+            currentChannel = tvView.getCurrentChannel();
+        }
+        if (tvView.isPlaying() && currentChannel != null) {
             if (getParentalControlSettings().isParentalControlsEnabled()
-                    && channel.isLocked()
+                    && currentChannel.isLocked()
                     && !mShowLockedChannelsTemporarily
                     && !(isUnderShrunkenTvView()
-                            && channel.equals(mChannelBeforeShrunkenTvView)
+                            && currentChannel.equals(mChannelBeforeShrunkenTvView)
                             && mWasChannelUnblockedBeforeShrunkenByUser)) {
-                if (DEBUG) Log.d(TAG, "Channel " + channel.getId() + " is locked");
-                blockScreen(tvView);
+                if (DEBUG) Log.d(TAG, "Channel " + currentChannel.getId() + " is locked");
+                blockOrUnblockScreen(tvView, true);
             } else {
-                unblockScreen(tvView);
+                blockOrUnblockScreen(tvView, false);
             }
         }
     }
 
-    private void blockScreen(TunableTvView tvView) {
-        tvView.blockScreen();
-        if (tvView == mTvView) {
-            updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK);
-            updateMediaSession();
-        }
-    }
-
-    private void unblockScreen(TunableTvView tvView) {
-        tvView.unblockScreen();
+    private void blockOrUnblockScreen(TunableTvView tvView, boolean blockOrUnblock) {
+        tvView.blockOrUnblockScreen(blockOrUnblock);
         if (tvView == mTvView) {
             updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK);
             updateMediaSession();
@@ -2077,36 +1933,59 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
 
     private void updateChannelBannerAndShowIfNeeded(@ChannelBannerUpdateReason int reason) {
         if(DEBUG) Log.d(TAG, "updateChannelBannerAndShowIfNeeded(reason=" + reason + ")");
+        if (isChannelChangeKeyDownReceived() && reason != UPDATE_CHANNEL_BANNER_REASON_TUNE
+                && reason != UPDATE_CHANNEL_BANNER_REASON_TUNE_FAST) {
+            // Tuning is still ongoing, no need to update banner for other reasons
+            return;
+        }
         if (!mChannelTuner.isCurrentChannelPassthrough()) {
             int lockType = ChannelBannerView.LOCK_NONE;
-            if (mTvView.isScreenBlocked()) {
+            if (reason == UPDATE_CHANNEL_BANNER_REASON_TUNE_FAST) {
+                if (getParentalControlSettings().isParentalControlsEnabled()
+                        && getCurrentChannel().isLocked()) {
+                    lockType = ChannelBannerView.LOCK_CHANNEL_INFO;
+                } else {
+                    // Do not show detailed program information while fast-tuning.
+                    lockType = ChannelBannerView.LOCK_PROGRAM_DETAIL;
+                }
+            } else if (reason == UPDATE_CHANNEL_BANNER_REASON_TUNE) {
+                if (getParentalControlSettings().isParentalControlsEnabled()) {
+                    if (getCurrentChannel().isLocked()) {
+                        lockType = ChannelBannerView.LOCK_CHANNEL_INFO;
+                    } else {
+                        // If parental control is turned on,
+                        // assumes that program is locked by default and waits for onContentAllowed.
+                        lockType = ChannelBannerView.LOCK_PROGRAM_DETAIL;
+                    }
+                }
+            } else if (mTvView.isScreenBlocked()) {
                 lockType = ChannelBannerView.LOCK_CHANNEL_INFO;
             } else if (mTvView.getBlockedContentRating() != null
                     || (getParentalControlSettings().isParentalControlsEnabled()
-                            && !mTvView.isVideoAvailable())) {
+                            && !mTvView.isVideoOrAudioAvailable())) {
                 // If the parental control is enabled, do not show the program detail until the
                 // video becomes available.
                 lockType = ChannelBannerView.LOCK_PROGRAM_DETAIL;
             }
-            if (lockType == ChannelBannerView.LOCK_NONE) {
-                if (reason == UPDATE_CHANNEL_BANNER_REASON_TUNE_FAST) {
-                    // Do not show detailed program information while fast-tuning.
-                    lockType = ChannelBannerView.LOCK_PROGRAM_DETAIL;
-                } else if (reason == UPDATE_CHANNEL_BANNER_REASON_TUNE
-                        && getParentalControlSettings().isParentalControlsEnabled()) {
-                    // If parental control is turned on,
-                    // assumes that program is locked by default and waits for onContentAllowed.
-                    lockType = ChannelBannerView.LOCK_PROGRAM_DETAIL;
-                }
-            }
             // If lock type is not changed, we don't need to update channel banner by parental
             // control.
-            if (!mChannelBannerView.setLockType(lockType)
+            int previousLockType = mChannelBannerView.setLockType(lockType);
+            if (previousLockType == lockType
                     && reason == UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK) {
                 return;
+            } else if (reason == UPDATE_CHANNEL_BANNER_REASON_UPDATE_STREAM_INFO) {
+                mChannelBannerView.updateStreamInfo(mTvView);
+                // If parental control is enabled, we shows program description when the video is
+                // available, instead of tuning. Therefore we need to check it here if the program
+                // description is previously hidden by parental control.
+                if (previousLockType == ChannelBannerView.LOCK_PROGRAM_DETAIL &&
+                        lockType != ChannelBannerView.LOCK_PROGRAM_DETAIL) {
+                    mChannelBannerView.updateViews(false);
+                }
+            } else {
+                mChannelBannerView.updateViews(reason == UPDATE_CHANNEL_BANNER_REASON_TUNE
+                        || reason == UPDATE_CHANNEL_BANNER_REASON_TUNE_FAST);
             }
-
-            mChannelBannerView.updateViews(mTvView);
         }
         boolean needToShowBanner = (reason == UPDATE_CHANNEL_BANNER_REASON_FORCE_SHOW
                 || reason == UPDATE_CHANNEL_BANNER_REASON_TUNE
@@ -2185,7 +2064,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         if (bestTrack != null) {
             String selectedTrack = getSelectedTrack(TvTrackInfo.TYPE_AUDIO);
             if (!bestTrack.getId().equals(selectedTrack)) {
-                selectTrack(TvTrackInfo.TYPE_AUDIO, bestTrack);
+                selectTrack(TvTrackInfo.TYPE_AUDIO, bestTrack, UNDEFINED_TRACK_INDEX);
             } else {
                 mTvOptionsManager.onMultiAudioChanged(
                         Utils.getMultiAudioString(this, bestTrack, false));
@@ -2198,7 +2077,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     private void applyClosedCaption() {
         List<TvTrackInfo> tracks = getTracks(TvTrackInfo.TYPE_SUBTITLE);
         if (tracks == null) {
-            mTvOptionsManager.onClosedCaptionsChanged(null);
+            mTvOptionsManager.onClosedCaptionsChanged(null, UNDEFINED_TRACK_INDEX);
             return;
         }
 
@@ -2207,17 +2086,19 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
 
         String selectedTrackId = getSelectedTrack(TvTrackInfo.TYPE_SUBTITLE);
         TvTrackInfo alternativeTrack = null;
+        int alternativeTrackIndex = UNDEFINED_TRACK_INDEX;
         if (enabled) {
             String language = mCaptionSettings.getLanguage();
             String trackId = mCaptionSettings.getTrackId();
-            for (TvTrackInfo track : tracks) {
+            for (int i = 0; i < tracks.size(); i++) {
+                TvTrackInfo track = tracks.get(i);
                 if (Utils.isEqualLanguage(track.getLanguage(), language)) {
                     if (track.getId().equals(trackId)) {
                         if (!track.getId().equals(selectedTrackId)) {
-                            selectTrack(TvTrackInfo.TYPE_SUBTITLE, track);
+                            selectTrack(TvTrackInfo.TYPE_SUBTITLE, track, i);
                         } else {
                             // Already selected. Update the option string only.
-                            mTvOptionsManager.onClosedCaptionsChanged(track);
+                            mTvOptionsManager.onClosedCaptionsChanged(track, i);
                         }
                         if (DEBUG) {
                             Log.d(TAG, "Subtitle Track Selected {id=" + track.getId()
@@ -2226,14 +2107,16 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                         return;
                     } else if (alternativeTrack == null) {
                         alternativeTrack = track;
+                        alternativeTrackIndex = i;
                     }
                 }
             }
             if (alternativeTrack != null) {
                 if (!alternativeTrack.getId().equals(selectedTrackId)) {
-                    selectTrack(TvTrackInfo.TYPE_SUBTITLE, alternativeTrack);
+                    selectTrack(TvTrackInfo.TYPE_SUBTITLE, alternativeTrack, alternativeTrackIndex);
                 } else {
-                    mTvOptionsManager.onClosedCaptionsChanged(alternativeTrack);
+                    mTvOptionsManager
+                            .onClosedCaptionsChanged(alternativeTrack, alternativeTrackIndex);
                 }
                 if (DEBUG) {
                     Log.d(TAG, "Subtitle Track Selected {id=" + alternativeTrack.getId()
@@ -2243,11 +2126,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             }
         }
         if (selectedTrackId != null) {
-            selectTrack(TvTrackInfo.TYPE_SUBTITLE, null);
+            selectTrack(TvTrackInfo.TYPE_SUBTITLE, null, UNDEFINED_TRACK_INDEX);
             if (DEBUG) Log.d(TAG, "Subtitle Track Unselected");
             return;
         }
-        mTvOptionsManager.onClosedCaptionsChanged(null);
+        mTvOptionsManager.onClosedCaptionsChanged(null, UNDEFINED_TRACK_INDEX);
     }
 
     /**
@@ -2260,12 +2143,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             mOverlayManager.showKeypadChannelSwitch();
             mKeypadChannelSwitchView.onNumberKeyUp(keyCode - KeyEvent.KEYCODE_0);
         }
-    }
-
-    public void showSearchActivity() {
-        // HACK: Once we moved the window layer to TYPE_APPLICATION_SUB_PANEL,
-        // the voice button doesn't work. So we directly call the voice action.
-        SearchManagerHelper.getInstance(this).launchAssistAction();
     }
 
     public void showProgramGuideSearchFragment() {
@@ -2283,6 +2160,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     @Override
     protected void onDestroy() {
         if (DEBUG) Log.d(TAG, "onDestroy()");
+        SideFragment.releaseRecycledViewPool();
+        ViewCache.getInstance().clear();
+        if (mTvView != null) {
+            mTvView.release();
+        }
         if (mChannelTuner != null) {
             mChannelTuner.removeListener(mChannelTunerListener);
             mChannelTuner.stop();
@@ -2294,9 +2176,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             if (application.getMainActivityWrapper().isCurrent(this)) {
                 mProgramDataManager.setPrefetchEnabled(false);
             }
-        }
-        if (mPipInputManager != null) {
-            mPipInputManager.stop();
         }
         if (mOverlayManager != null) {
             mOverlayManager.release();
@@ -2320,6 +2199,12 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         if (mChannelStatusRecurringRunner != null) {
             mChannelStatusRecurringRunner.stop();
             mChannelStatusRecurringRunner = null;
+        }
+        if (mTvInputManagerHelper != null) {
+            mTvInputManagerHelper.clearTvInputLabels();
+            if (Features.TUNER.isEnabled(this)) {
+                mTvInputManagerHelper.removeCallback(mTvInputCallback);
+            }
         }
         super.onDestroy();
     }
@@ -2352,9 +2237,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 case KeyEvent.KEYCODE_DPAD_UP:
                     if (event.getRepeatCount() == 0
                             && mChannelTuner.getBrowsableChannelCount() > 0) {
-                        moveToAdjacentChannel(true, false);
+                        // message sending should be done before moving channel, because we use the
+                        // existence of message to decide if users are switching channel.
                         mHandler.sendMessageDelayed(mHandler.obtainMessage(MSG_CHANNEL_UP_PRESSED,
                                 System.currentTimeMillis()), CHANNEL_CHANGE_INITIAL_DELAY_MILLIS);
+                        moveToAdjacentChannel(true, false);
                         mTracker.sendChannelUp();
                     }
                     return true;
@@ -2362,9 +2249,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 case KeyEvent.KEYCODE_DPAD_DOWN:
                     if (event.getRepeatCount() == 0
                             && mChannelTuner.getBrowsableChannelCount() > 0) {
-                        moveToAdjacentChannel(false, false);
+                        // message sending should be done before moving channel, because we use the
+                        // existence of message to decide if users are switching channel.
                         mHandler.sendMessageDelayed(mHandler.obtainMessage(MSG_CHANNEL_DOWN_PRESSED,
                                 System.currentTimeMillis()), CHANNEL_CHANGE_INITIAL_DELAY_MILLIS);
+                        moveToAdjacentChannel(false, false);
                         mTracker.sendChannelDown();
                     }
                     return true;
@@ -2381,14 +2270,12 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
          *  A KEYCODE_MEDIA_AUDIO_TRACK
          *  D debug: show debug options
          *  E updateChannelBannerAndShowIfNeeded
+         *  G debug: refresh cloud epg
          *  I KEYCODE_TV_INPUT
          *  O debug: show display mode option
-         *  P debug: togglePipView
          *  S KEYCODE_CAPTIONS: select subtitle
          *  W debug: toggle screen size
          *  V KEYCODE_MEDIA_RECORD debug: record the current channel for 30 sec
-         *  X KEYCODE_BUTTON_X KEYCODE_PROG_BLUE debug: record current channel for a few minutes
-         *  Y KEYCODE_BUTTON_Y KEYCODE_PROG_GREEN debug: Play a recording
          */
         if (SystemProperties.LOG_KEYEVENT.getValue()) {
             Log.d(TAG, "onKeyUp(" + keyCode + ", " + event + ")");
@@ -2397,8 +2284,9 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         finishChannelChangeIfNeeded();
 
         if (event.getKeyCode() == KeyEvent.KEYCODE_SEARCH) {
-            showSearchActivity();
-            return true;
+            // Prevent MainActivity from being closed by onVisibleBehindCanceled()
+            mOtherActivityLaunched = true;
+            return false;
         }
         switch (mOverlayManager.onKeyUp(keyCode, event)) {
             case KEY_EVENT_HANDLER_RESULT_DISPATCH_TO_OVERLAY:
@@ -2447,6 +2335,13 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             }
             switch (keyCode) {
                 case KeyEvent.KEYCODE_DPAD_RIGHT:
+                    if (!mTvView.isVideoOrAudioAvailable()
+                            && mTvView.getVideoUnavailableReason()
+                            == TunableTvView.VIDEO_UNAVAILABLE_REASON_NO_RESOURCE) {
+                        DvrUiHelper.startSchedulesActivityForTuneConflict(this,
+                                mChannelTuner.getCurrentChannel());
+                        return true;
+                    }
                     if (!PermissionUtils.hasModifyParentalControls(this)) {
                         // TODO: support this feature for non-system LC app. b/23939816
                         return true;
@@ -2459,7 +2354,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                                     @Override
                                     public void done(boolean success) {
                                         if (success) {
-                                            unblockScreen(mTvView);
+                                            blockOrUnblockScreen(mTvView, false);
                                             mIsCurrentChannelUnblockedByUser = true;
                                         }
                                     }
@@ -2473,7 +2368,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                                     public void done(boolean success) {
                                         if (success) {
                                             mLastAllowedRatingForCurrentChannel = rating;
-                                            mTvView.requestUnblockContent(rating);
+                                            mTvView.unblockContent(rating);
                                         }
                                     }
                                 });
@@ -2483,7 +2378,9 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                                 false);
                     }
                     return true;
-
+                case KeyEvent.KEYCODE_WINDOW:
+                    enterPictureInPictureMode();
+                    return true;
                 case KeyEvent.KEYCODE_ENTER:
                 case KeyEvent.KEYCODE_NUMPAD_ENTER:
                 case KeyEvent.KEYCODE_E:
@@ -2533,9 +2430,57 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                     mOverlayManager.showBanner();
                     return true;
                 }
+                case KeyEvent.KEYCODE_MEDIA_RECORD:
+                case KeyEvent.KEYCODE_V: {
+                    Channel currentChannel = getCurrentChannel();
+                    if (currentChannel != null && mDvrManager != null) {
+                        boolean isRecording =
+                                mDvrManager.getCurrentRecording(currentChannel.getId()) != null;
+                        if (!isRecording) {
+                            if (!mDvrManager.isChannelRecordable(currentChannel)) {
+                                Toast.makeText(this, R.string.dvr_msg_cannot_record_program,
+                                        Toast.LENGTH_SHORT).show();
+                            } else {
+                                Program program = mProgramDataManager
+                                        .getCurrentProgram(currentChannel.getId());
+                                DvrUiHelper.checkStorageStatusAndShowErrorMessage(this,
+                                        currentChannel.getInputId(), new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                DvrUiHelper.requestRecordingCurrentProgram(
+                                                        MainActivity.this,
+                                                        currentChannel, program, false);
+                                            }
+                                        });
+                            }
+                        } else {
+                            DvrUiHelper.showStopRecordingDialog(this, currentChannel.getId(),
+                                    DvrStopRecordingFragment.REASON_USER_STOP,
+                                    new HalfSizedDialogFragment.OnActionClickListener() {
+                                        @Override
+                                        public void onActionClick(long actionId) {
+                                            if (actionId == DvrStopRecordingFragment.ACTION_STOP) {
+                                                ScheduledRecording currentRecording =
+                                                        mDvrManager.getCurrentRecording(
+                                                                currentChannel.getId());
+                                                if (currentRecording != null) {
+                                                    mDvrManager.stopRecording(currentRecording);
+                                                }
+                                            }
+                                        }
+                                    });
+                        }
+                    }
+                    return true;
+                }
             }
         }
-        if (SystemProperties.USE_DEBUG_KEYS.getValue()) {
+        if (keyCode == KeyEvent.KEYCODE_WINDOW) {
+            // Consumes the PIP button to prevent entering PIP mode
+            // in case that TV isn't showing properly (e.g. no browsable channel)
+            return true;
+        }
+        if (SystemProperties.USE_DEBUG_KEYS.getValue() || BuildConfig.ENG) {
             switch (keyCode) {
                 case KeyEvent.KEYCODE_W: {
                     mDebugNonFullSizeScreen = !mDebugNonFullSizeScreen;
@@ -2556,10 +2501,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                     }
                     return true;
                 }
-                case KeyEvent.KEYCODE_P: {
-                    togglePipView();
-                    return true;
-                }
                 case KeyEvent.KEYCODE_CTRL_LEFT:
                 case KeyEvent.KEYCODE_CTRL_RIGHT: {
                     mUseKeycodeBlacklist = !mUseKeycodeBlacklist;
@@ -2569,56 +2510,9 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                     mOverlayManager.getSideFragmentManager().show(new DisplayModeFragment());
                     return true;
                 }
-
                 case KeyEvent.KEYCODE_D:
-                    mOverlayManager.getSideFragmentManager().show(new DebugOptionFragment());
+                    mOverlayManager.getSideFragmentManager().show(new DeveloperOptionFragment());
                     return true;
-
-                case KeyEvent.KEYCODE_MEDIA_RECORD: // TODO(DVR) handle with debug_keys set
-                case KeyEvent.KEYCODE_V: {
-                    DvrManager dvrManager = TvApplication.getSingletons(this).getDvrManager();
-                    long startTime = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(5);
-                    long endTime = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(35);
-                    dvrManager.addSchedule(getCurrentChannel(), startTime, endTime);
-                    return true;
-                }
-                case KeyEvent.KEYCODE_PROG_BLUE:
-                case KeyEvent.KEYCODE_BUTTON_X:
-                case KeyEvent.KEYCODE_X: {
-                    if (CommonFeatures.DVR.isEnabled(this)) {
-                        Channel channel = mTvView.getCurrentChannel();
-                        long channelId = channel.getId();
-                        Program p = mProgramDataManager.getCurrentProgram(channelId);
-                        if (p == null) {
-                            long now = System.currentTimeMillis();
-                            mDvrManager
-                                    .addSchedule(channel, now, now + TimeUnit.MINUTES.toMillis(1));
-                        } else {
-                            mDvrManager.addSchedule(p,
-                                    mDvrManager.getScheduledRecordingsThatConflict(p));
-                        }
-                        return true;
-                    }
-                }
-                case KeyEvent.KEYCODE_PROG_YELLOW:
-                case KeyEvent.KEYCODE_BUTTON_Y:
-                case KeyEvent.KEYCODE_Y: {
-                    if (CommonFeatures.DVR.isEnabled(this)) {
-                        // TODO(DVR) only get finished recordings.
-                        List<Recording> recordings = mDvrDataManager.getRecordings();
-                        Log.d(TAG, "Found " + recordings.size() + "  recordings");
-                        if (recordings.isEmpty()) {
-                            Toast.makeText(this, "No finished recording to play", Toast.LENGTH_LONG)
-                                    .show();
-                        } else {
-                            Recording r = recordings.get(0);
-                            Intent intent = new Intent(this, DvrPlayActivity.class);
-                            intent.putExtra(Recording.RECORDING_ID_EXTRA, r.getId());
-                            startActivity(intent);
-                        }
-                        return true;
-                    }
-                }
             }
         }
         return super.onKeyUp(keyCode, event);
@@ -2641,22 +2535,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     }
 
     @Override
-    public void onBackPressed() {
-        // The activity should be returned to the caller of this activity
-        // when the mSource is not null.
-        if (!mOverlayManager.getSideFragmentManager().isActive() && isPlaying()
-                && mSource == null) {
-            // If back key would exit TV app,
-            // show McLauncher instead so we can get benefit of McLauncher's shyMode.
-            Intent startMain = new Intent(Intent.ACTION_MAIN);
-            startMain.addCategory(Intent.CATEGORY_HOME);
-            startActivity(startMain);
-        } else {
-            super.onBackPressed();
-        }
-    }
-
-    @Override
     public void onUserInteraction() {
         super.onUserInteraction();
         if (mOverlayManager != null) {
@@ -2664,63 +2542,24 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         }
     }
 
-    public void togglePipView() {
-        enablePipView(!mPipEnabled, true);
-        mOverlayManager.getMenu().update();
+    @Override
+    public void enterPictureInPictureMode() {
+        // We need to hide overlay first, before moving the activity to PIP. If not, UI will
+        // be shown during PIP stack resizing, because UI and its animation is stuck during
+        // PIP resizing.
+        mOverlayManager.hideOverlays(TvOverlayManager.FLAG_HIDE_OVERLAYS_WITHOUT_ANIMATION);
+        mHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                MainActivity.super.enterPictureInPictureMode();
+            }
+        });
     }
 
-    public boolean isPipEnabled() {
-        return mPipEnabled;
-    }
-
-    public void tuneToChannelForPip(Channel channel) {
-        if (!mPipEnabled) {
-            throw new IllegalStateException("tuneToChannelForPip is called when PIP is off");
-        }
-        if (mPipChannel.equals(channel)) {
-            return;
-        }
-        mPipChannel = channel;
-        startPip(true);
-    }
-
-    public void enablePipView(boolean enable, boolean fromUserInteraction) {
-        if (enable == mPipEnabled) {
-            return;
-        }
-        if (enable) {
-            List<PipInput> pipAvailableInputs = mPipInputManager.getPipInputList(true);
-            if (pipAvailableInputs.isEmpty()) {
-                Toast.makeText(this, R.string.msg_no_available_input_by_pip, Toast.LENGTH_SHORT)
-                        .show();
-                return;
-            }
-            // TODO: choose the last pip input.
-            Channel pipChannel = pipAvailableInputs.get(0).getChannel();
-            if (pipChannel != null) {
-                mPipEnabled = true;
-                mPipChannel = pipChannel;
-                startPip(fromUserInteraction);
-                mTvViewUiManager.restorePipSize();
-                mTvViewUiManager.restorePipLayout();
-                mTvOptionsManager.onPipChanged(mPipEnabled);
-            } else {
-                Toast.makeText(this, R.string.msg_no_available_input_by_pip, Toast.LENGTH_SHORT)
-                        .show();
-            }
-        } else {
-            mPipEnabled = false;
-            mPipChannel = null;
-            // Recover the stream volume of the main TV view, if needed.
-            if (mPipSound == TvSettings.PIP_SOUND_PIP_WINDOW) {
-                setVolumeByAudioFocusStatus(mTvView);
-                mPipView.setStreamVolume(AUDIO_MIN_VOLUME);
-                mPipSound = TvSettings.PIP_SOUND_MAIN;
-                mTvOptionsManager.onPipSoundChanged(mPipSound);
-            }
-            stopPip();
-            mTvViewUiManager.restoreDisplayMode(false);
-            mTvOptionsManager.onPipChanged(mPipEnabled);
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        if (!hasFocus) {
+            finishChannelChangeIfNeeded();
         }
     }
 
@@ -2751,10 +2590,6 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         if (SystemProperties.LOG_KEYEVENT.getValue()) {
             Log.d(TAG, "dispatchKeyEventToSession(" + event + ")");
         }
-        if (mPipEnabled && mChannelTuner.isCurrentChannelPassthrough()) {
-            // If PIP is enabled, key events will be used by UI.
-            return false;
-        }
         boolean handled = false;
         if (mTvView != null) {
             handled = mTvView.dispatchKeyEvent(event);
@@ -2772,20 +2607,14 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     }
 
     private boolean isKeyEventBlocked() {
-        // If the current channel is passthrough channel without a PIP view,
-        // we always don't handle the key events in TV activity. Instead, the key event will
-        // be handled by the passthrough TV input.
-        return mChannelTuner.isCurrentChannelPassthrough() && !mPipEnabled;
+        // If the current channel is a passthrough channel, we don't handle the key events in TV
+        // activity. Instead, the key event will be handled by the passthrough TV input.
+        return mChannelTuner.isCurrentChannelPassthrough();
     }
 
-    public void tuneToLastWatchedChannelForTunerInput() {
+    private void tuneToLastWatchedChannelForTunerInput() {
         if (!mChannelTuner.isCurrentChannelPassthrough()) {
             return;
-        }
-        if (mPipEnabled) {
-            if (!mPipChannel.isPassthrough()) {
-                enablePipView(false, true);
-            }
         }
         stopTv();
         startTv(null);
@@ -2797,16 +2626,16 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 mTvView.reset();
             }
         } else {
-            if (mPipEnabled && mPipInputManager.areInSamePipInput(channel, mPipChannel)) {
-                enablePipView(false, true);
-            }
             if (!mTvView.isPlaying()) {
                 startTv(channel.getUri());
             } else if (channel.equals(mTvView.getCurrentChannel())) {
                 updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_TUNE);
+            } else if (channel == mChannelTuner.getCurrentChannel()) {
+                // Channel banner is already updated in moveToAdjacentChannel
+                tune(false);
             } else if (mChannelTuner.moveToChannel(channel)) {
                 // Channel banner would be updated inside of tune.
-                tune();
+                tune(true);
             } else {
                 showSettingsFragment();
             }
@@ -2828,94 +2657,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         }
     }
 
-    public Channel getPipChannel() {
-        return mPipChannel;
-    }
-
-    /**
-     * Swap the main and the sub screens while in the PIP mode.
-     */
-    public void swapPip() {
-        if (!mPipEnabled || mTvView == null || mPipView == null) {
-            Log.e(TAG, "swapPip() - not in PIP");
-            mPipSwap = false;
-            return;
-        }
-
-        Channel channel = mTvView.getCurrentChannel();
-        boolean tvViewBlocked = mTvView.isScreenBlocked();
-        boolean pipViewBlocked = mPipView.isScreenBlocked();
-        if (channel == null || !mTvView.isPlaying()) {
-            // If the TV view is not currently playing or its current channel is null, swapping here
-            // basically means disabling the PIP mode and getting back to the full screen since
-            // there's no point of keeping a blank PIP screen at the bottom which is not tune-able.
-            enablePipView(false, true);
-            mOverlayManager.hideOverlays(TvOverlayManager.FLAG_HIDE_OVERLAYS_DEFAULT);
-            mPipSwap = false;
-            return;
-        }
-
-        // Reset the TV view and tune the PIP view to the previous channel of the TV view.
-        mTvView.reset();
-        mPipView.reset();
-        Channel oldPipChannel = mPipChannel;
-        tuneToChannelForPip(channel);
-        if (tvViewBlocked) {
-            mPipView.blockScreen();
-        } else {
-            mPipView.unblockScreen();
-        }
-
-        if (oldPipChannel != null) {
-            // Tune the TV view to the previous PIP channel.
-            tuneToChannel(oldPipChannel);
-        }
-        if (pipViewBlocked) {
-            mTvView.blockScreen();
-        } else {
-            mTvView.unblockScreen();
-        }
-        if (mPipSound == TvSettings.PIP_SOUND_MAIN) {
-            setVolumeByAudioFocusStatus(mTvView);
-            mPipView.setStreamVolume(AUDIO_MIN_VOLUME);
-        } else { // mPipSound == TvSettings.PIP_SOUND_PIP_WINDOW
-            setVolumeByAudioFocusStatus(mPipView);
-            mTvView.setStreamVolume(AUDIO_MIN_VOLUME);
-        }
-        mPipSwap = !mPipSwap;
-        mTvOptionsManager.onPipSwapChanged(mPipSwap);
-    }
-
-    /**
-     * Toggle where the sound is coming from when the user is watching the PIP.
-     */
-    public void togglePipSoundMode() {
-        if (!mPipEnabled || mTvView == null || mPipView == null) {
-            Log.e(TAG, "togglePipSoundMode() - not in PIP");
-            return;
-        }
-        if (mPipSound == TvSettings.PIP_SOUND_MAIN) {
-            setVolumeByAudioFocusStatus(mPipView);
-            mTvView.setStreamVolume(AUDIO_MIN_VOLUME);
-            mPipSound = TvSettings.PIP_SOUND_PIP_WINDOW;
-        } else { // mPipSound == TvSettings.PIP_SOUND_PIP_WINDOW
-            setVolumeByAudioFocusStatus(mTvView);
-            mPipView.setStreamVolume(AUDIO_MIN_VOLUME);
-            mPipSound = TvSettings.PIP_SOUND_MAIN;
-        }
-        restoreMainTvView();
-        mTvOptionsManager.onPipSoundChanged(mPipSound);
-    }
-
     /**
      * Set the main TV view which holds HDMI-CEC active source based on the sound mode
      */
     private void restoreMainTvView() {
-        if (mPipSound == TvSettings.PIP_SOUND_MAIN) {
-            mTvView.setMain();
-        } else { // mPipSound == TvSettings.PIP_SOUND_PIP_WINDOW
-            mPipView.setMain();
-        }
+        mTvView.setMain();
     }
 
     @Override
@@ -2925,11 +2671,26 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         mAudioFocusStatus = AudioManager.AUDIOFOCUS_LOSS;
         mAudioManager.abandonAudioFocus(this);
         if (mMediaSession.isActive()) {
-            mMediaSession.setActive(false);
+            setMediaSessionActiveAndPlaybackState(false);
         }
-        stopPip();
         mVisibleBehind = false;
+        if (!mOtherActivityLaunched && Build.VERSION.SDK_INT == Build.VERSION_CODES.M) {
+            // Workaround: in M, onStop is not called, even though it should be called after
+            // onVisibleBehindCanceled is called. As a workaround, we call finish().
+            finish();
+        }
         super.onVisibleBehindCanceled();
+    }
+
+    @Override
+    public void startActivityForResult(Intent intent, int requestCode) {
+        mOtherActivityLaunched = true;
+        if (intent.getCategories() == null
+                || !intent.getCategories().contains(Intent.CATEGORY_HOME)) {
+            // Workaround b/30150267
+            requestVisibleBehind(false);
+        }
+        super.startActivityForResult(intent, requestCode);
     }
 
     public List<TvTrackInfo> getTracks(int type) {
@@ -2940,13 +2701,13 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         return mTvView.getSelectedTrack(type);
     }
 
-    public void selectTrack(int type, TvTrackInfo track) {
+    private void selectTrack(int type, TvTrackInfo track, int trackIndex) {
         mTvView.selectTrack(type, track == null ? null : track.getId());
         if (type == TvTrackInfo.TYPE_AUDIO) {
             mTvOptionsManager.onMultiAudioChanged(track == null ? null :
                     Utils.getMultiAudioString(this, track, false));
         } else if (type == TvTrackInfo.TYPE_SUBTITLE) {
-            mTvOptionsManager.onClosedCaptionsChanged(track);
+            mTvOptionsManager.onClosedCaptionsChanged(track, trackIndex);
         }
     }
 
@@ -3012,13 +2773,12 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         int stringId;
         switch (info.getVideoUnavailableReason()) {
             case TunableTvView.VIDEO_UNAVAILABLE_REASON_NOT_TUNED:
+            case TunableTvView.VIDEO_UNAVAILABLE_REASON_NO_RESOURCE:
             case TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING:
             case TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING:
             case TvInputManager.VIDEO_UNAVAILABLE_REASON_AUDIO_ONLY:
-                return;
             case TvInputManager.VIDEO_UNAVAILABLE_REASON_WEAK_SIGNAL:
-                stringId = R.string.msg_channel_unavailable_weak_signal;
-                break;
+                return;
             case TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN:
             default:
                 stringId = R.string.msg_channel_unavailable_unknown;
@@ -3043,6 +2803,31 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         return mCaptionSettings;
     }
 
+    /**
+     * Adds the {@link OnActionClickListener}.
+     */
+    public void addOnActionClickListener(OnActionClickListener listener) {
+        mOnActionClickListeners.add(listener);
+    }
+
+    /**
+     * Removes the {@link OnActionClickListener}.
+     */
+    public void removeOnActionClickListener(OnActionClickListener listener) {
+        mOnActionClickListeners.remove(listener);
+    }
+
+    @Override
+    public boolean onActionClick(String category, int actionId, Bundle params) {
+        // There should be only one action listener per an action.
+        for (OnActionClickListener l : mOnActionClickListeners) {
+            if (l.onActionClick(category, actionId, params)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Initialize TV app for test. The setup process should be finished before the Live TV app is
     // started. We only enable all the channels here.
     private void initForTest() {
@@ -3054,7 +2839,7 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     }
 
     // Lazy initialization
-    private void lazyInitializeIfNeeded(long delay) {
+    private void lazyInitializeIfNeeded() {
         // Already initialized.
         if (mLazyInitialized) {
             return;
@@ -3064,10 +2849,13 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
         mHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                initAnimations();
-                initSideFragments();
+                if (mActivityStarted) {
+                    initAnimations();
+                    initSideFragments();
+                    initMenuItemViews();
+                }
             }
-        }, delay);
+        }, LAZY_INITIALIZATION_DELAY);
     }
 
     private void initAnimations() {
@@ -3076,7 +2864,11 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
     }
 
     private void initSideFragments() {
-        SideFragment.preloadRecycledViews(this);
+        SideFragment.preloadItemViews(this);
+    }
+
+    private void initMenuItemViews() {
+        mOverlayManager.getMenu().preloadItemViews();
     }
 
     @Override
@@ -3097,17 +2889,17 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
             switch (msg.what) {
                 case MSG_CHANNEL_DOWN_PRESSED:
                     long startTime = (Long) msg.obj;
-                    mainActivity.moveToAdjacentChannel(false, true);
+                    // message re-sending should be done before moving channel, because we use the
+                    // existence of message to decide if users are switching channel.
                     sendMessageDelayed(Message.obtain(msg), getDelay(startTime));
+                    mainActivity.moveToAdjacentChannel(false, true);
                     break;
                 case MSG_CHANNEL_UP_PRESSED:
                     startTime = (Long) msg.obj;
-                    mainActivity.moveToAdjacentChannel(true, true);
+                    // message re-sending should be done before moving channel, because we use the
+                    // existence of message to decide if users are switching channel.
                     sendMessageDelayed(Message.obtain(msg), getDelay(startTime));
-                    break;
-                case MSG_UPDATE_CHANNEL_BANNER_BY_INFO_UPDATE:
-                    mainActivity.updateChannelBannerAndShowIfNeeded(
-                            UPDATE_CHANNEL_BANNER_REASON_UPDATE_INFO);
+                    mainActivity.moveToAdjacentChannel(true, true);
                     break;
             }
         }
@@ -3117,6 +2909,112 @@ public class MainActivity extends Activity implements AudioManager.OnAudioFocusC
                 return CHANNEL_CHANGE_DELAY_MS_IN_MAX_SPEED;
             }
             return CHANNEL_CHANGE_DELAY_MS_IN_NORMAL_SPEED;
+        }
+    }
+
+    private class MyOnTuneListener implements OnTuneListener {
+        boolean mUnlockAllowedRatingBeforeShrunken = true;
+        boolean mWasUnderShrunkenTvView;
+        Channel mChannel;
+
+        public MyOnTuneListener() { }
+
+        private void onTune(Channel channel, boolean wasUnderShrukenTvView) {
+            Debug.getTimer(Debug.TAG_START_UP_TIMER).log("MainActivity.MyOnTuneListener.onTune");
+            mChannel = channel;
+            mWasUnderShrunkenTvView = wasUnderShrukenTvView;
+        }
+
+        @Override
+        public void onUnexpectedStop(Channel channel) {
+            stopTv();
+            startTv(null);
+        }
+
+        @Override
+        public void onTuneFailed(Channel channel) {
+            Log.w(TAG, "onTuneFailed(" + channel + ")");
+            if (mTvView.isFadedOut()) {
+                mTvView.removeFadeEffect();
+            }
+            // TODO: show something to user about this error.
+        }
+
+        @Override
+        public void onStreamInfoChanged(StreamInfo info) {
+            if (info.isVideoAvailable() && mTuneDurationTimer.isRunning()) {
+                mTracker.sendChannelTuneTime(info.getCurrentChannel(),
+                        mTuneDurationTimer.reset());
+            }
+            if (info.isVideoOrAudioAvailable() && mChannel == getCurrentChannel()) {
+                updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_UPDATE_STREAM_INFO);
+            }
+            applyDisplayRefreshRate(info.getVideoFrameRate());
+            mTvViewUiManager.updateTvView();
+            applyMultiAudio();
+            applyClosedCaption();
+            // TODO: Send command to TIS with checking the settings in TV and CaptionManager.
+            mOverlayManager.getMenu().onStreamInfoChanged();
+            if (mTvView.isVideoAvailable()) {
+                mTvViewUiManager.fadeInTvView();
+            }
+            mHandler.removeCallbacks(mRestoreMainViewRunnable);
+            restoreMainTvView();
+        }
+
+        @Override
+        public void onChannelRetuned(Uri channel) {
+            if (channel == null) {
+                return;
+            }
+            Channel currentChannel =
+                    mChannelDataManager.getChannel(ContentUris.parseId(channel));
+            if (currentChannel == null) {
+                Log.e(TAG, "onChannelRetuned is called but can't find a channel with the URI "
+                        + channel);
+                return;
+            }
+            if (isChannelChangeKeyDownReceived()) {
+                // Ignore this message if the user is changing the channel.
+                return;
+            }
+            mChannelTuner.setCurrentChannel(currentChannel);
+            mTvView.setCurrentChannel(currentChannel);
+            updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_TUNE);
+        }
+
+        @Override
+        public void onContentBlocked() {
+            Debug.getTimer(Debug.TAG_START_UP_TIMER).log(
+                    "MainActivity.MyOnTuneListener.onContentBlocked removes timer");
+            Debug.removeTimer(Debug.TAG_START_UP_TIMER);
+            mTuneDurationTimer.reset();
+            TvContentRating rating = mTvView.getBlockedContentRating();
+            // When tuneTo was called while TV view was shrunken, if the channel id is the same
+            // with the channel watched before shrunken, we allow the rating which was allowed
+            // before.
+            if (mWasUnderShrunkenTvView && mUnlockAllowedRatingBeforeShrunken
+                    && mChannelBeforeShrunkenTvView.equals(mChannel)
+                    && rating.equals(mAllowedRatingBeforeShrunken)) {
+                mUnlockAllowedRatingBeforeShrunken = isUnderShrunkenTvView();
+                mTvView.unblockContent(rating);
+            }
+            if (!isChannelChangeKeyDownReceived()) {
+                mChannelBannerView.setBlockingContentRating(rating);
+                updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK);
+            }
+            mTvViewUiManager.fadeInTvView();
+        }
+
+        @Override
+        public void onContentAllowed() {
+            if (!isUnderShrunkenTvView()) {
+                mUnlockAllowedRatingBeforeShrunken = false;
+            }
+            if (!isChannelChangeKeyDownReceived()) {
+                mChannelBannerView.setBlockingContentRating(null);
+                updateChannelBannerAndShowIfNeeded(UPDATE_CHANNEL_BANNER_REASON_LOCK_OR_UNLOCK);
+            }
         }
     }
 }

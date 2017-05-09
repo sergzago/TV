@@ -35,7 +35,7 @@ import android.view.ViewGroup.MarginLayoutParams;
 import android.widget.TextView;
 
 import com.android.tv.R;
-import com.android.tv.util.SoftPreconditions;
+import com.android.tv.common.SoftPreconditions;
 import com.android.tv.util.Utils;
 
 import java.util.ArrayList;
@@ -219,8 +219,8 @@ public class MenuLayoutManager {
      * @param bottom The bottom coordinate of the menu view.
      */
     private List<Rect> getViewLayouts(int left, int top, int right, int bottom) {
-        return getViewLayouts(left, top, right, bottom, Collections.<Integer>emptyList(),
-                Collections.<Integer>emptyList());
+        return getViewLayouts(left, top, right, bottom, Collections.emptyList(),
+                Collections.emptyList());
     }
 
     /**
@@ -318,6 +318,11 @@ public class MenuLayoutManager {
         if (!indexValid) {
             return;
         }
+        MenuRow row = mMenuRows.get(position);
+        if (!row.isVisible()) {
+            Log.e(TAG, "Selecting invisible row: " + position);
+            return;
+        }
         if (Utils.isIndexValid(mMenuRowViews, mSelectedPosition)) {
             mMenuRowViews.get(mSelectedPosition).onDeselected();
         }
@@ -360,6 +365,11 @@ public class MenuLayoutManager {
         if (!newIndexValid) {
             return;
         }
+        MenuRow row = mMenuRows.get(position);
+        if (!row.isVisible()) {
+            Log.e(TAG, "Moving to the invisible row: " + position);
+            return;
+        }
         if (mAnimatorSet != null) {
             // Do not cancel the animation here. The property values should be set to the end values
             // when the animation finishes.
@@ -374,10 +384,15 @@ public class MenuLayoutManager {
         mSelectedPosition = position;
         if (DEBUG) dumpChildren("startRowAnimation()");
 
-        MenuRowView currentView = mMenuRowViews.get(position);
         // Show the children of the next row.
-        currentView.getTitleView().setVisibility(View.VISIBLE);
-        currentView.getContentsView().setVisibility(View.VISIBLE);
+        final MenuRowView currentView = mMenuRowViews.get(position);
+        TextView currentTitleView = currentView.getTitleView();
+        View currentContentsView = currentView.getContentsView();
+        currentTitleView.setVisibility(View.VISIBLE);
+        currentContentsView.setVisibility(View.VISIBLE);
+        if (currentView instanceof PlayControlsRowView) {
+            ((PlayControlsRowView) currentView).onPreselected();
+        }
         // Request focus after the new contents view shows up.
         mMenuView.requestFocus();
         if (mTempTitleViewForOld == null) {
@@ -397,7 +412,7 @@ public class MenuLayoutManager {
 
         // Old row.
         MenuRow oldRow = mMenuRows.get(oldPosition);
-        MenuRowView oldView = mMenuRowViews.get(oldPosition);
+        final MenuRowView oldView = mMenuRowViews.get(oldPosition);
         View oldContentsView = oldView.getContentsView();
         // Old contents view.
         animators.add(createAlphaAnimator(oldContentsView, 1.0f, 0.0f, 1.0f, mLinearOutSlowIn)
@@ -458,8 +473,6 @@ public class MenuLayoutManager {
         }
         // Current row.
         Rect currentLayoutRect = new Rect(layouts.get(position));
-        TextView currentTitleView = currentView.getTitleView();
-        View currentContentsView = currentView.getContentsView();
         currentContentsView.setAlpha(0.0f);
         if (scrollDown) {
             // Current title view.
@@ -562,9 +575,8 @@ public class MenuLayoutManager {
                 for (ViewPropertyValueHolder holder : propertyValuesAfterAnimation) {
                     holder.property.set(holder.view, holder.value);
                 }
-                oldTitleView.setVisibility(View.VISIBLE);
-                mMenuRowViews.get(oldPosition).onDeselected();
-                mMenuRowViews.get(position).onSelected(true);
+                oldView.onDeselected();
+                currentView.onSelected(true);
                 mTempTitleViewForOld.setVisibility(View.GONE);
                 mTempTitleViewForCurrent.setVisibility(View.GONE);
                 layout(mMenuView.getLeft(), mMenuView.getTop(), mMenuView.getRight(),
@@ -787,9 +799,9 @@ public class MenuLayoutManager {
     }
 
     private static final class ViewPropertyValueHolder {
-        public Property<View, Float> property;
-        public View view;
-        public float value;
+        public final Property<View, Float> property;
+        public final View view;
+        public final float value;
 
         public ViewPropertyValueHolder(Property<View, Float> property, View view, float value) {
             this.property = property;

@@ -53,7 +53,8 @@
     <dimen name="play_controls_button_background_height">90dp</dimen>
     <dimen name="play_controls_button_width">90dp</dimen>
     <dimen name="play_controls_button_height">64dp</dimen>
-    <dimen name="play_controls_button_start_margin">6dp</dimen>
+    <dimen name="play_controls_button_normal_margin">3dp</dimen>
+    <dimen name="play_controls_button_compact_margin">-3dp</dimen>
     <dimen name="play_controls_time_width">80dp</dimen>
     <dimen name="play_controls_time_text_size">12sp</dimen>
     <!-- The margin is different from the redlines due to the descenders.
@@ -166,14 +167,16 @@
     <dimen name="program_guide_table_margin_top">27dp</dimen>
     <dimen name="program_guide_table_margin_bottom">27dp</dimen>
     <dimen name="program_guide_table_margin_start">56dp</dimen>
-    <dimen name="program_guide_table_header_column_width">204dp</dimen>
+    <dimen name="program_guide_table_header_column_width">232dp</dimen>
     <dimen name="program_guide_table_header_column_padding_start">16dp</dimen>
     <dimen name="program_guide_table_header_column_padding_end">16dp</dimen>
     <dimen name="program_guide_table_header_column_channel_number_width">84dp</dimen>
     <dimen name="program_guide_table_header_column_channel_number_large_font_size">32sp</dimen>
     <dimen name="program_guide_table_header_column_channel_number_small_font_size">24sp</dimen>
+    <dimen name="program_guide_table_header_column_channel_number_margin_start">28dp</dimen>
     <dimen name="program_guide_table_header_column_channel_name_width">88dp</dimen>
     <dimen name="program_guide_table_header_column_channel_name_font_size">14sp</dimen>
+    <dimen name="program_guide_table_header_column_channel_name_margin_start">112dp</dimen>
     <dimen name="program_guide_table_header_column_channel_logo_width">70dp</dimen>
     <dimen name="program_guide_table_header_column_channel_logo_height">40dp</dimen>
     <dimen name="program_guide_table_header_column_channel_logo_margin_top">12dp</dimen>
@@ -183,12 +186,17 @@
         @dimen/program_guide_table_header_column_channel_logo_height</dimen>
     <dimen name="program_guide_table_header_column_channel_block_margin_top">
         @dimen/program_guide_table_header_column_channel_logo_margin_top</dimen>
+    <dimen name="program_guide_table_header_column_input_logo_width">18dp</dimen>
+    <dimen name="program_guide_table_header_column_input_logo_height">
+        @dimen/program_guide_table_header_column_input_logo_width</dimen>
+    <dimen name="program_guide_table_header_column_input_logo_margin_top">23dp</dimen>
     <dimen name="program_guide_table_header_row_height">40dp</dimen>
     <dimen name="program_guide_table_header_row_font_size">16sp</dimen>
     <dimen name="program_guide_table_header_row_fade_length">24dp</dimen>
-    <dimen name="program_guide_table_header_row_overlap">-52dp</dimen>
+    <dimen name="program_guide_table_header_row_overlap">-72dp</dimen>
     <dimen name="program_guide_table_item_row_height">64dp</dimen>
     <dimen name="program_guide_table_item_padding">16dp</dimen>
+    <dimen name="program_guide_table_item_compound_drawable_padding">8dp</dimen>
     <dimen name="program_guide_table_item_program_title_font_size">14sp</dimen>
     <dimen name="program_guide_table_item_program_episode_title_font_size">12sp</dimen>
     <dimen name="program_guide_table_item_visible_threshold">48dp</dimen>
@@ -207,8 +215,20 @@
     <dimen name="program_guide_table_detail_episode_title_text_size">16sp</dimen>
     <dimen name="program_guide_table_detail_time_margin_top">22dp</dimen>
     <dimen name="program_guide_table_detail_time_text_size">12sp</dimen>
-    <dimen name="program_guide_table_detail_meta_margin_start">12dp</dimen>
-    <dimen name="program_guide_table_detail_meta_margin_bottom">4sp</dimen>
+    <dimen name="program_guide_table_detail_meta_margin_start">20dp</dimen>
+    <dimen name="program_guide_table_detail_meta_margin_bottom">2dp</dimen>
+    <dimen name="program_guide_table_detail_dvr_text_size">12sp</dimen>
+    <dimen name="program_guide_table_detail_dvr_margin_start">16dp</dimen>
+    <dimen name="program_guide_table_detail_dvr_margin_start_without_track">0dp</dimen>
+    <dimen name="program_guide_table_detail_dvr_icon_margin_top">0.5dp</dimen>
+    <dimen name="program_guide_table_detail_dvr_drawable_padding">4dp</dimen>
+    <dimen name="program_guide_table_detail_critic_scores_margin_start">6dp</dimen>
+    <dimen name="program_guide_table_detail_critic_score_margin_start">6dp</dimen>
+    <dimen name="program_guide_table_detail_critic_score_logo_dimen">10dp</dimen>
+    <dimen name="program_guide_table_detail_critic_score_logo_margin_start">6dp</dimen>
+    <dimen name="program_guide_table_detail_critic_score_score_margin_start">6dp</dimen>
+    <dimen name="program_guide_table_critic_score_source_text_size">12dp</dimen>
+    <dimen name="program_guide_table_critic_score_score_text_size">12dp</dimen>
     <dimen name="program_guide_table_detail_desc_margin_top">46dp</dimen>
     <dimen name="program_guide_table_detail_desc_text_size">12sp</dimen>
     <dimen name="program_guide_table_width_per_hour">384dp</dimen>
@@ -217,29 +237,16 @@
     <!-- TV view -->
     <dimen name="tvview_block_icon_width">200dp</dimen>
     <dimen name="tvview_block_icon_height">120dp</dimen>
-    <dimen name="tvview_block_text_padding_top">15dp</dimen>
+    <dimen name="tvview_block_vertical_spacing">15dp</dimen>
     <dimen name="tvview_block_text_size">16sp</dimen>
+    <dimen name="tvview_block_line_spacing_extra">4sp</dimen>
     <dimen name="shrunken_tvview_block_icon_width">60dp</dimen>
     <dimen name="shrunken_tvview_block_icon_height">60dp</dimen>
-    <dimen name="shrunken_tvview_block_text_padding_top">24dp</dimen>
-
-    <!-- PIP view -->
-    <dimen name="pipview_margin_horizontal">56dp</dimen>
-    <dimen name="pipview_margin_top">27dp</dimen>
-    <dimen name="pipview_margin_bottom">27dp</dimen>
-    <dimen name="pipview_small_size_width">240dp</dimen>
-    <dimen name="pipview_small_size_height">135dp</dimen>
-    <dimen name="pipview_large_size_width">384dp</dimen>
-    <dimen name="pipview_large_size_height">216dp</dimen>
-
-    <!-- PAP View -->
-    <dimen name="papview_margin_horizontal">20dp</dimen>
-    <dimen name="papview_spacing">24dp</dimen>
+    <dimen name="shrunken_tvview_block_vertical_spacing">24dp</dimen>
 
     <!-- Edit channels -->
     <dimen name="shrunken_tvview_margin_start">56dp</dimen>
     <dimen name="shrunken_tvview_margin_end">32dp</dimen>
-    <dimen name="shrunken_tvview_height">288dp</dimen>
 
     <!-- Channel banner -->
     <dimen name="channel_banner_width">696dp</dimen>
@@ -253,7 +260,7 @@
     <dimen name="channel_banner_channel_logo_height">44dp</dimen>
     <dimen name="channel_banner_channel_logo_margin_start">8dp</dimen>
     <dimen name="channel_banner_input_logo_size">16dp</dimen>
-    <dimen name="channel_banner_program_description_width">536dp</dimen>
+    <dimen name="channel_banner_program_description_width">456dp</dimen>
     <dimen name="channel_banner_program_large_text_size">28sp</dimen>
     <dimen name="channel_banner_program_medium_text_size">20sp</dimen>
     <dimen name="channel_banner_program_large_margin_top">-10sp</dimen>
@@ -265,9 +272,11 @@
     <dimen name="channel_banner_track_meta_text_size">8sp</dimen>
     <dimen name="channel_banner_enter_offset_y">16dp</dimen>
     <dimen name="channel_banner_exit_offset_y">16dp</dimen>
+    <dimen name="channel_banner_recording_icon_padding">4sp</dimen>
 
     <!-- Input banner -->
     <dimen name="input_banner_item_height">48dp</dimen>
+    <dimen name="input_banner_item_label_max_width">324dp</dimen>
 
     <!-- Keypad channel switch -->
     <dimen name="keypad_channel_switch_channel_number_text_size">
@@ -311,4 +320,71 @@
          + lb_onboarding_welcome_shadow_margin_top(16dp)
          + margin from tv_container(70dp) -->
     <dimen name="onboarding_welcome_arrow_margin_bottom">243dp</dimen>
+
+    <!-- DVR screens -->
+    <eat-comment />
+    <!-- DVR schedules list -->
+    <dimen name="dvr_schedules_layout_padding">132dp</dimen>
+    <dimen name="dvr_schedules_row_divider_height">1dp</dimen>
+    <dimen name="dvr_schedules_item_width">960dp</dimen>
+    <dimen name="dvr_schedules_header_selector_radius">2dp</dimen>
+    <dimen name="dvr_schedules_selector_radius">39dp</dimen>
+    <dimen name="dvr_schedules_item_time_width">219dp</dimen>
+    <dimen name="dvr_series_schedules_item_time_width">286dp</dimen>
+    <dimen name="dvr_schedules_item_time_start_padding">32dp</dimen>
+    <dimen name="dvr_schedules_item_time_margin">14dp</dimen>
+    <dimen name="dvr_schedules_item_info_top_margin">15dp</dimen>
+    <dimen name="dvr_schedules_item_conflict_info_bottom_margin">15dp</dimen>
+    <dimen name="dvr_schedules_item_delete_width">46dp</dimen>
+    <dimen name="dvr_schedules_item_section_margin">32dp</dimen>
+    <dimen name="dvr_schedules_item_icon_size">18dp</dimen>
+    <dimen name="dvr_schedules_item_focus_translation_delta">2dp</dimen>
+    <dimen name="dvr_schedules_item_focus_width_delta">10dp</dimen>
+    <dimen name="dvr_schedules_header_margin_top">32dp</dimen>
+    <dimen name="dvr_schedules_header_margin_bottom">24dp</dimen>
+    <dimen name="dvr_schedules_header_subtitle_margin_top">5dp</dimen>
+    <dimen name="dvr_schedules_header_icon_container_width">143dp</dimen>
+    <dimen name="dvr_schedules_header_icon_horizontal_margin">12dp</dimen>
+    <dimen name="dvr_schedules_warning_icon_padding">4dp</dimen>
+
+    <!-- DVR Library -->
+    <dimen name="dvr_library_expanded_row_height">175dp</dimen>
+    <dimen name="dvr_library_card_image_layout_width">144dp</dimen>
+    <dimen name="dvr_library_card_image_layout_height">108dp</dimen>
+    <dimen name="dvr_library_card_progress_height">2dp</dimen>
+    <dimen name="dvr_library_card_folded_title_height">20dp</dimen>
+    <dimen name="dvr_library_card_expanded_title_height">36.5dp</dimen>
+
+    <!-- DVR playback fragment -->
+    <dimen name="dvr_related_recordings_width">108dp</dimen>
+    <dimen name="dvr_related_recordings_height">81dp</dimen>
+    <!-- This value is used to adjust position of DVR playback controls row when there is no
+         program description -->
+    <dimen name="dvr_playback_controls_extra_padding_top">27.5dp</dimen>
+    <!-- This value is used to adjust position of DVR playback overlay fragment when there is no
+         related recordings -->
+    <dimen name="dvr_playback_overlay_padding_top_no_related_row">48dp</dimen>
+    <!-- This value is used to adjust position of DVR playback overlay fragment when there is
+         secondary controls row -->
+    <dimen name="dvr_playback_overlay_padding_top_no_secondary_row">36dp</dimen>
+
+    <!-- details fragment -->
+    <dimen name="dvr_details_poster_width">219dp</dimen>
+    <dimen name="dvr_details_poster_height">123dp</dimen>
+    <item name="dvr_conflict_guidedstep_keyline" format="float" type="string">30.0</item>
+    <dimen name="dvr_deletion_check_mark_size">32dp</dimen>
+    <dimen name="dvr_deletion_check_mark_margin">20dp</dimen>
+    <dimen name="dvr_details_overview_description_margin_start">12dp</dimen>
+    <dimen name="dvr_details_overview_description_margin_end">12dp</dimen>
+    <!-- Below values are used to avoid detail titles' layout changing with two-line titles -->
+    <dimen name="dvr_details_description_title_resized_text_size">34sp</dimen>
+    <dimen name="dvr_details_description_title_padding_adjust_top">0dp</dimen>
+    <dimen name="dvr_details_description_title_padding_adjust_bottom">0dp</dimen>
+
+    <!--  DVR settings -->
+    <dimen name="dvr_settings_one_line_action_container_height">49dp</dimen>
+    <!-- actions list width = 352dp (fixed weight = 1)
+         button actions list width = 138dp (weight = 0.39) -->
+    <item name="dvr_settings_button_actions_list_width_weight" format="float" type="dimen">0.39</item>
+    <item name="dvr_settings_guidedactions_width_weight" format="float" type="string">1.15</item>
 </resources>

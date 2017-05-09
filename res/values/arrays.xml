@@ -27,7 +27,7 @@
     </string-array>
 
     <!-- The category strings to be displayed in the channel guide.
-         The show_only_label should be synced with src/com/android/tv/data/ShowOnlyItems.java -->
+         This list should be synced the data in src/com/android/tv/data/GenreItems.java -->
     <eat-comment />
     <!-- Genre list [CHAR LIMIT=20] -->
     <string-array name="genre_labels" translatable="true">

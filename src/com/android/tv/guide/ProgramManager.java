@@ -17,14 +17,19 @@
 package com.android.tv.guide;
 
 import android.support.annotation.MainThread;
+import android.support.annotation.Nullable;
+import android.util.ArraySet;
 import android.util.Log;
 
-import com.android.tv.common.CollectionUtils;
 import com.android.tv.data.Channel;
 import com.android.tv.data.ChannelDataManager;
 import com.android.tv.data.GenreItems;
 import com.android.tv.data.Program;
 import com.android.tv.data.ProgramDataManager;
+import com.android.tv.dvr.DvrDataManager;
+import com.android.tv.dvr.DvrScheduleManager;
+import com.android.tv.dvr.DvrScheduleManager.OnConflictStateChangeListener;
+import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.util.TvInputManagerHelper;
 import com.android.tv.util.Utils;
 
@@ -55,12 +60,13 @@ public class ProgramManager {
     private final TvInputManagerHelper mTvInputManagerHelper;
     private final ChannelDataManager mChannelDataManager;
     private final ProgramDataManager mProgramDataManager;
+    private final DvrDataManager mDvrDataManager;  // Only set if DVR is enabled
+    private final DvrScheduleManager mDvrScheduleManager;
 
     private long mStartUtcMillis;
     private long mEndUtcMillis;
     private long mFromUtcMillis;
     private long mToUtcMillis;
-    private Program mSelectedProgram;
 
     /**
      * Entry for program guide table. An "entry" can be either an actual program or a gap between
@@ -74,6 +80,8 @@ public class ProgramManager {
         /** Program corresponding to the entry. {@code null} means that this entry is a gap. */
         public final Program program;
 
+        public final ScheduledRecording scheduledRecording;
+
         /** Start time of entry in UTC milliseconds. */
         public final long entryStartUtcMillis;
 
@@ -82,31 +90,36 @@ public class ProgramManager {
 
         private final boolean mIsBlocked;
 
-        private TableEntry(long startUtcMillis, long endUtcMillis) {
-            this(INVALID_ID, null, startUtcMillis, endUtcMillis, false);
-        }
-
         private TableEntry(long channelId, long startUtcMillis, long endUtcMillis) {
             this(channelId, null, startUtcMillis, endUtcMillis, false);
         }
 
         private TableEntry(long channelId, long startUtcMillis, long endUtcMillis,
                 boolean blocked) {
-            this(channelId, null, startUtcMillis, endUtcMillis, blocked);
+            this(channelId, null, null, startUtcMillis, endUtcMillis, blocked);
         }
 
-        private TableEntry(long channelId, Program program,
-                long entryStartUtcMillis, long entryEndUtcMillis) {
-            this(channelId, program, entryStartUtcMillis, entryEndUtcMillis, false);
+        private TableEntry(long channelId, Program program, long entryStartUtcMillis,
+                long entryEndUtcMillis, boolean isBlocked) {
+            this(channelId, program, null, entryStartUtcMillis, entryEndUtcMillis, isBlocked);
         }
 
-        private TableEntry(long channelId, Program program,
+        private TableEntry(long channelId, Program program, ScheduledRecording scheduledRecording,
                 long entryStartUtcMillis, long entryEndUtcMillis, boolean isBlocked) {
             this.channelId = channelId;
             this.program = program;
+            this.scheduledRecording = scheduledRecording;
             this.entryStartUtcMillis = entryStartUtcMillis;
             this.entryEndUtcMillis = entryEndUtcMillis;
             mIsBlocked = isBlocked;
+        }
+
+        /**
+         * A stable id useful for {@link android.support.v7.widget.RecyclerView.Adapter}.
+         */
+        public long getId() {
+            // using a negative entryEndUtcMillis keeps it from conflicting with program Id
+            return program != null ? program.getId() : -entryEndUtcMillis;
         }
 
         /**
@@ -166,26 +179,42 @@ public class ProgramManager {
     // Channel list after applying genre filter.
     // Should be matched with mSelectedGenreId always.
     private List<Channel> mFilteredChannels = mChannels;
+    private boolean mChannelDataLoaded;
 
-    private final Set<Listener> mListeners = CollectionUtils.createSmallSet();
-    private final Set<TableEntriesUpdatedListener> mTableEntriesUpdatedListeners = CollectionUtils
-            .createSmallSet();
+    private final Set<Listener> mListeners = new ArraySet<>();
+    private final Set<TableEntriesUpdatedListener> mTableEntriesUpdatedListeners = new ArraySet<>();
+
+    private final Set<TableEntryChangedListener> mTableEntryChangedListeners = new ArraySet<>();
+
+    private final DvrDataManager.OnDvrScheduleLoadFinishedListener mDvrLoadedListener =
+            new DvrDataManager.OnDvrScheduleLoadFinishedListener() {
+                @Override
+                public void onDvrScheduleLoadFinished() {
+                    if (mChannelDataLoaded) {
+                        for (ScheduledRecording r : mDvrDataManager.getAllScheduledRecordings()) {
+                            mScheduledRecordingListener.onScheduledRecordingAdded(r);
+                        }
+                    }
+                    mDvrDataManager.removeDvrScheduleLoadFinishedListener(this);
+                }
+            };
 
     private final ChannelDataManager.Listener mChannelDataManagerListener =
             new ChannelDataManager.Listener() {
                 @Override
                 public void onLoadFinished() {
-                    updateChannels(true, false);
+                    mChannelDataLoaded = true;
+                    updateChannels(false);
                 }
 
                 @Override
                 public void onChannelListUpdated() {
-                    updateChannels(true, false);
+                    updateChannels(false);
                 }
 
                 @Override
                 public void onChannelBrowsableChanged() {
-                    updateChannels(true, false);
+                    updateChannels(false);
                 }
             };
 
@@ -193,16 +222,75 @@ public class ProgramManager {
             new ProgramDataManager.Listener() {
                 @Override
                 public void onProgramUpdated() {
-                    updateTableEntries(true, true);
+                    updateTableEntries(true);
+                }
+            };
+
+    private final DvrDataManager.ScheduledRecordingListener mScheduledRecordingListener =
+            new DvrDataManager.ScheduledRecordingListener() {
+        @Override
+        public void onScheduledRecordingAdded(ScheduledRecording... scheduledRecordings) {
+            for (ScheduledRecording schedule : scheduledRecordings) {
+                TableEntry oldEntry = getTableEntry(schedule);
+                if (oldEntry != null) {
+                    TableEntry newEntry = new TableEntry(oldEntry.channelId, oldEntry.program,
+                            schedule, oldEntry.entryStartUtcMillis,
+                            oldEntry.entryEndUtcMillis, oldEntry.isBlocked());
+                    updateEntry(oldEntry, newEntry);
+                }
+            }
+        }
+
+        @Override
+        public void onScheduledRecordingRemoved(ScheduledRecording... scheduledRecordings) {
+            for (ScheduledRecording schedule : scheduledRecordings) {
+                TableEntry oldEntry = getTableEntry(schedule);
+                if (oldEntry != null) {
+                    TableEntry newEntry = new TableEntry(oldEntry.channelId, oldEntry.program, null,
+                            oldEntry.entryStartUtcMillis, oldEntry.entryEndUtcMillis,
+                            oldEntry.isBlocked());
+                    updateEntry(oldEntry, newEntry);
+                }
+            }
+        }
+
+        @Override
+        public void onScheduledRecordingStatusChanged(ScheduledRecording... scheduledRecordings) {
+            for (ScheduledRecording schedule : scheduledRecordings) {
+                TableEntry oldEntry = getTableEntry(schedule);
+                if (oldEntry != null) {
+                    TableEntry newEntry = new TableEntry(oldEntry.channelId, oldEntry.program,
+                            schedule, oldEntry.entryStartUtcMillis,
+                            oldEntry.entryEndUtcMillis, oldEntry.isBlocked());
+                    updateEntry(oldEntry, newEntry);
+                }
+            }
+        }
+    };
+
+    private final OnConflictStateChangeListener mOnConflictStateChangeListener =
+            new OnConflictStateChangeListener() {
+                @Override
+                public void onConflictStateChange(boolean conflict,
+                        ScheduledRecording... schedules) {
+                    for (ScheduledRecording schedule : schedules) {
+                        TableEntry entry = getTableEntry(schedule);
+                        if (entry != null) {
+                            notifyTableEntryUpdated(entry);
+                        }
+                    }
                 }
             };
 
     public ProgramManager(TvInputManagerHelper tvInputManagerHelper,
-            ChannelDataManager channelDataManager,
-            ProgramDataManager programDataManager) {
+            ChannelDataManager channelDataManager, ProgramDataManager programDataManager,
+            @Nullable DvrDataManager dvrDataManager,
+            @Nullable DvrScheduleManager dvrScheduleManager) {
         mTvInputManagerHelper = tvInputManagerHelper;
         mChannelDataManager = channelDataManager;
         mProgramDataManager = programDataManager;
+        mDvrDataManager = dvrDataManager;
+        mDvrScheduleManager = dvrScheduleManager;
     }
 
     public void programGuideVisibilityChanged(boolean visible) {
@@ -210,38 +298,70 @@ public class ProgramManager {
         if (visible) {
             mChannelDataManager.addListener(mChannelDataManagerListener);
             mProgramDataManager.addListener(mProgramDataManagerListener);
+            if (mDvrDataManager != null) {
+                if (!mDvrDataManager.isDvrScheduleLoadFinished()) {
+                    mDvrDataManager.addDvrScheduleLoadFinishedListener(mDvrLoadedListener);
+                }
+                mDvrDataManager.addScheduledRecordingListener(mScheduledRecordingListener);
+            }
+            if (mDvrScheduleManager != null) {
+                mDvrScheduleManager.addOnConflictStateChangeListener(
+                        mOnConflictStateChangeListener);
+            }
         } else {
             mChannelDataManager.removeListener(mChannelDataManagerListener);
             mProgramDataManager.removeListener(mProgramDataManagerListener);
+            if (mDvrDataManager != null) {
+                mDvrDataManager.removeDvrScheduleLoadFinishedListener(mDvrLoadedListener);
+                mDvrDataManager.removeScheduledRecordingListener(mScheduledRecordingListener);
+            }
+            if (mDvrScheduleManager != null) {
+                mDvrScheduleManager.removeOnConflictStateChangeListener(
+                        mOnConflictStateChangeListener);
+            }
         }
     }
 
     /**
-     * Add a {@link Listener}.
+     * Adds a {@link Listener}.
      */
     public void addListener(Listener listener) {
         mListeners.add(listener);
     }
 
     /**
-     * Register a listener to be invoked when table entries are updated.
+     * Registers a listener to be invoked when table entries are updated.
      */
     public void addTableEntriesUpdatedListener(TableEntriesUpdatedListener listener) {
         mTableEntriesUpdatedListeners.add(listener);
     }
 
     /**
-     * Remove a {@link Listener}.
+     * Registers a listener to be invoked when a table entry is changed.
+     */
+    public void addTableEntryChangedListener(TableEntryChangedListener listener) {
+        mTableEntryChangedListeners.add(listener);
+    }
+
+    /**
+     * Removes a {@link Listener}.
      */
     public void removeListener(Listener listener) {
         mListeners.remove(listener);
     }
 
     /**
-     * Remove a previously installed table entries update listener.
+     * Removes a previously installed table entries update listener.
      */
     public void removeTableEntriesUpdatedListener(TableEntriesUpdatedListener listener) {
         mTableEntriesUpdatedListeners.remove(listener);
+    }
+
+    /**
+     * Removes a previously installed table entry changed listener.
+     */
+    public void removeTableEntryChangedListener(TableEntryChangedListener listener) {
+        mTableEntryChangedListeners.remove(listener);
     }
 
     /**
@@ -256,7 +376,7 @@ public class ProgramManager {
 
         mGenreChannelList.clear();
         for (int i = 0; i < GenreItems.getGenreCount(); i++) {
-            mGenreChannelList.add(new ArrayList<Channel>());
+            mGenreChannelList.add(new ArrayList<>());
         }
         for (Channel channel : mChannels) {
             // TODO: Use programs in visible area instead of using current programs only.
@@ -314,18 +434,29 @@ public class ProgramManager {
 
     // Note that This can be happens only if program guide isn't shown
     // because an user has to select channels as browsable through UI.
-    private void updateChannels(boolean notify, boolean clearPreviousTableEntries) {
+    private void updateChannels(boolean clearPreviousTableEntries) {
         if (DEBUG) Log.d(TAG, "updateChannels");
         mChannels = mChannelDataManager.getBrowsableChannelList();
         mSelectedGenreId = GenreItems.ID_ALL_CHANNELS;
         mFilteredChannels = mChannels;
-        if (notify) {
-            notifyChannelsUpdated();
-        }
-        updateTableEntries(notify, clearPreviousTableEntries);
+        updateTableEntriesWithoutNotification(clearPreviousTableEntries);
+        // Channel update notification should be called after updating table entries, so that
+        // the listener can get the entries.
+        notifyChannelsUpdated();
+        notifyTableEntriesUpdated();
+        buildGenreFilters();
     }
 
-    private void updateTableEntries(boolean notify, boolean clear) {
+    private void updateTableEntries(boolean clear) {
+        updateTableEntriesWithoutNotification(clear);
+        notifyTableEntriesUpdated();
+        buildGenreFilters();
+    }
+
+    /**
+     * Updates the table entries without notifying the change.
+     */
+    private void updateTableEntriesWithoutNotification(boolean clear) {
         if (clear) {
             mChannelIdEntriesMap.clear();
         }
@@ -366,17 +497,13 @@ public class ProgramManager {
                     } else if (lastEntry.entryEndUtcMillis == Long.MAX_VALUE) {
                         entries.remove(entries.size() - 1);
                         entries.add(new TableEntry(lastEntry.channelId, lastEntry.program,
+                                lastEntry.scheduledRecording,
                                 lastEntry.entryStartUtcMillis, mEndUtcMillis,
                                 lastEntry.mIsBlocked));
                     }
                 }
             }
         }
-
-        if (notify) {
-            notifyTableEntriesUpdated();
-        }
-        buildGenreFilters();
     }
 
     private void notifyGenresUpdated() {
@@ -403,6 +530,37 @@ public class ProgramManager {
         }
     }
 
+    private void notifyTableEntryUpdated(TableEntry entry) {
+        for (TableEntryChangedListener listener : mTableEntryChangedListeners) {
+            listener.onTableEntryChanged(entry);
+        }
+    }
+
+    private void updateEntry(TableEntry old, TableEntry newEntry) {
+        List<TableEntry> entries = mChannelIdEntriesMap.get(old.channelId);
+        int index = entries.indexOf(old);
+        entries.set(index, newEntry);
+        notifyTableEntryUpdated(newEntry);
+    }
+
+    @Nullable
+    private TableEntry getTableEntry(ScheduledRecording scheduledRecording) {
+        return getTableEntry(scheduledRecording.getChannelId(), scheduledRecording.getProgramId());
+    }
+
+    @Nullable
+    private TableEntry getTableEntry(long channelId, long entryId) {
+        List<TableEntry> entries = mChannelIdEntriesMap.get(channelId);
+        if (entries != null) {
+            for (TableEntry entry : entries) {
+                if (entry.getId() == entryId) {
+                    return entry;
+                }
+            }
+        }
+        return null;
+    }
+
     /**
      * Returns the start time of currently managed time range, in UTC millisecond.
      */
@@ -427,7 +585,7 @@ public class ProgramManager {
         }
 
         mProgramDataManager.setPrefetchTimeRange(mStartUtcMillis);
-        updateChannels(true, true);
+        updateChannels(true);
         setTimeRange(startUtcMillis, endUtcMillis);
     }
 
@@ -471,6 +629,14 @@ public class ProgramManager {
     }
 
     /**
+     * Returns the index of channel with  {@code channelId} within the currently managed channels.
+     * Returns -1 if such a channel is not found.
+     */
+    public int getChannelIndex(long channelId) {
+        return getChannelIndex(mChannelDataManager.getChannel(channelId));
+    }
+
+    /**
      * Returns the number of "entries", which lies within the currently managed time range, for a
      * given {@code channelId}.
      */
@@ -511,8 +677,10 @@ public class ProgramManager {
                     lastProgramEndTime = programStartTime;
                 }
                 if (programEndTime > lastProgramEndTime) {
-                    entries.add(new TableEntry(channelId, program, lastProgramEndTime,
-                            programEndTime));
+                    ScheduledRecording scheduledRecording = mDvrDataManager == null ? null
+                            : mDvrDataManager.getScheduledRecordingForProgramId(program.getId());
+                    entries.add(new TableEntry(channelId, program, scheduledRecording,
+                            lastProgramEndTime, programEndTime, false));
                     lastProgramEndTime = programEndTime;
                 }
             }
@@ -525,24 +693,11 @@ public class ProgramManager {
                 // the first entry from UI perspective. So we clip it out.
                 entries.remove(0);
                 entries.set(0, new TableEntry(secondEntry.channelId, secondEntry.program,
-                        mStartUtcMillis, secondEntry.entryEndUtcMillis));
+                        secondEntry.scheduledRecording, mStartUtcMillis,
+                        secondEntry.entryEndUtcMillis, secondEntry.mIsBlocked));
             }
         }
         return entries;
-    }
-
-    /**
-     * Get the currently selected channel.
-     */
-    public Channel getSelectedChannel() {
-        return mChannelDataManager.getChannel(mSelectedProgram.getChannelId());
-    }
-
-    /**
-     * Get the currently selected program.
-     */
-    public Program getSelectedProgram() {
-        return mSelectedProgram;
     }
 
     public interface Listener {
@@ -553,6 +708,10 @@ public class ProgramManager {
 
     public interface TableEntriesUpdatedListener {
         void onTableEntriesUpdated();
+    }
+
+    public interface TableEntryChangedListener {
+        void onTableEntryChanged(TableEntry entry);
     }
 
     public static class ListenerAdapter implements Listener {
@@ -598,9 +757,24 @@ public class ProgramManager {
     }
 
     /**
-     * Returns the program index of the program at {@code time}.
+     * Returns the program index of the program with {@code entryId} or -1 if not found.
      */
-    public int getProgramIndex(long channelId, long time) {
+    public int getProgramIdIndex(long channelId, long entryId) {
+        List<TableEntry> entries = mChannelIdEntriesMap.get(channelId);
+        if (entries != null) {
+            for (int i = 0; i < entries.size(); i++) {
+                if (entries.get(i).getId() == entryId) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Returns the program index of the program at {@code time} or -1 if not found.
+     */
+    public int getProgramIndexAtTime(long channelId, long time) {
         List<TableEntry> entries = mChannelIdEntriesMap.get(channelId);
         for (int i = 0; i < entries.size(); ++i) {
             TableEntry entry = entries.get(i);

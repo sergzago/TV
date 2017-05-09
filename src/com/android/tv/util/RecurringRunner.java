@@ -24,6 +24,7 @@ import android.support.annotation.WorkerThread;
 import android.util.Log;
 
 import com.android.tv.common.SharedPreferencesUtils;
+import com.android.tv.common.SoftPreconditions;
 
 import java.util.Date;
 
@@ -51,17 +52,20 @@ public final class RecurringRunner {
         mRunnable = runnable;
         mOnStopRunnable = onStopRunnable;
         mIntervalMs = intervalMs;
-        if (DEBUG) Log.i(TAG, "Delaying " + (intervalMs / 1000.0) + " seconds");
         mName = runnable.getClass().getCanonicalName();
+        if (DEBUG) Log.i(TAG, " Delaying " + mName + " " + (intervalMs / 1000.0) + " seconds");
         mHandler = new Handler(mContext.getMainLooper());
     }
 
-    public void start() {
-        SoftPreconditions.checkState(!mRunning, TAG, "start is called twice.");
+    public void start(boolean restNextRunTime) {
+        SoftPreconditions.checkState(!mRunning, TAG, mName + " start is called twice.");
         if (mRunning) {
             return;
         }
         mRunning = true;
+        if (restNextRunTime) {
+            resetNextRunTime();
+        }
         new AsyncTask<Void, Void, Long>() {
             @Override
             protected Long doInBackground(Void... params) {
@@ -73,6 +77,10 @@ public final class RecurringRunner {
                 postAt(nextRunTime);
             }
         }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+    }
+
+    public void start() {
+        start(false);
     }
 
     public void stop() {
@@ -106,7 +114,7 @@ public final class RecurringRunner {
         if (!posted) {
             Log.w(TAG, "Scheduling a future run of " + mName + " at " + new Date(next) + "failed");
         }
-        if (DEBUG) Log.i(TAG, "Actual delay is " + (delay / 1000.0) + " seconds.");
+        if (DEBUG) Log.i(TAG, "Actual delay of " + mName + " is " + (delay / 1000.0) + " seconds.");
     }
 
     private SharedPreferences getSharedPreferences() {

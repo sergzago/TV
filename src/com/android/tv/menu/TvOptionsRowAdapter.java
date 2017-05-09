@@ -21,15 +21,14 @@ import android.media.tv.TvTrackInfo;
 import android.support.annotation.VisibleForTesting;
 
 import com.android.tv.Features;
-import com.android.tv.R;
 import com.android.tv.TvOptionsManager;
 import com.android.tv.customization.CustomAction;
 import com.android.tv.data.DisplayMode;
 import com.android.tv.ui.TvViewUiManager;
 import com.android.tv.ui.sidepanel.ClosedCaptionFragment;
+import com.android.tv.ui.sidepanel.DeveloperOptionFragment;
 import com.android.tv.ui.sidepanel.DisplayModeFragment;
 import com.android.tv.ui.sidepanel.MultiAudioFragment;
-import com.android.tv.util.PipInputManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,9 +37,6 @@ import java.util.List;
  * An adapter of options.
  */
 public class TvOptionsRowAdapter extends CustomizableOptionsRowAdapter {
-    private int mPositionPipAction;
-    private boolean mHasPipAction = true;
-
     public TvOptionsRowAdapter(Context context, List<CustomAction> customActions) {
         super(context, customActions);
     }
@@ -49,139 +45,88 @@ public class TvOptionsRowAdapter extends CustomizableOptionsRowAdapter {
     protected List<MenuAction> createBaseActions() {
         List<MenuAction> actionList = new ArrayList<>();
         actionList.add(MenuAction.SELECT_CLOSED_CAPTION_ACTION);
-        setOptionChangedListener(MenuAction.SELECT_CLOSED_CAPTION_ACTION);
         actionList.add(MenuAction.SELECT_DISPLAY_MODE_ACTION);
-        setOptionChangedListener(MenuAction.SELECT_DISPLAY_MODE_ACTION);
-        actionList.add(MenuAction.PIP_ACTION);
-        setOptionChangedListener(MenuAction.PIP_ACTION);
-        mPositionPipAction = actionList.size() - 1;
+        if (Features.PICTURE_IN_PICTURE.isEnabled(getMainActivity())) {
+            actionList.add(MenuAction.SYSTEMWIDE_PIP_ACTION);
+        }
         actionList.add(MenuAction.SELECT_AUDIO_LANGUAGE_ACTION);
-        setOptionChangedListener(MenuAction.SELECT_AUDIO_LANGUAGE_ACTION);
-        if (Features.ONBOARDING_PLAY_STORE.isEnabled(getMainActivity())) {
-            actionList.add(MenuAction.MORE_CHANNELS_ACTION);
+        actionList.add(MenuAction.MORE_CHANNELS_ACTION);
+        if (DeveloperOptionFragment.shouldShow()) {
+            actionList.add(MenuAction.DEV_ACTION);
         }
         actionList.add(MenuAction.SETTINGS_ACTION);
 
-        if (getCustomActions() != null) {
-            // Adjust Pip action position which will be changed by applying custom actions.
-            for (CustomAction customAction : getCustomActions()) {
-                if (customAction.isFront()) {
-                    mPositionPipAction++;
-                }
-            }
-        }
-
+        updateClosedCaptionAction();
+        updateMultiAudioAction();
+        updateDisplayModeAction();
         return actionList;
     }
 
     @Override
-    protected boolean updateActions() {
-        boolean changed = false;
-        if (updatePipAction()) {
-            changed = true;
+    protected void updateActions() {
+        if (updateClosedCaptionAction()) {
+            notifyItemChanged(getItemPosition(MenuAction.SELECT_CLOSED_CAPTION_ACTION));
         }
         if (updateMultiAudioAction()) {
-            changed = true;
+            notifyItemChanged(getItemPosition(MenuAction.SELECT_AUDIO_LANGUAGE_ACTION));
         }
         if (updateDisplayModeAction()) {
-            changed = true;
+            notifyItemChanged(getItemPosition(MenuAction.SELECT_DISPLAY_MODE_ACTION));
         }
-        return changed;
     }
 
-    private boolean updatePipAction() {
-        // There are four states.
-        // Case 1. The device doesn't even have any input for PIP. (e.g. OTT box without HDMI input)
-        //    => Remove the icon.
-        // Case 2. The device has one or more inputs for PIP but none of them are currently
-        // available.
-        //    => Show the icon but disable it.
-        // Case 3. The device has one or more available PIP inputs and now it's tuned off.
-        //    => Show the icon with "Off".
-        // Case 4. The device has one or more available PIP inputs but it's already turned on.
-        //    => Show the icon with "On".
-
-        boolean changed = false;
-
-        // Case 1
-        PipInputManager pipInputManager = getMainActivity().getPipInputManager();
-        if (pipInputManager.getPipInputSize(false) < 2) {
-            if (mHasPipAction) {
-                removeAction(mPositionPipAction);
-                mHasPipAction = false;
-                return true;
-            }
-        } else {
-            if (!mHasPipAction) {
-                addAction(mPositionPipAction, MenuAction.PIP_ACTION);
-                mHasPipAction = true;
-                changed = true;
-            }
-        }
-
-        // Case 2
-        boolean isPipEnabled = getMainActivity().isPipEnabled();
-        boolean oldEnabled = MenuAction.PIP_ACTION.isEnabled();
-        boolean newEnabled = pipInputManager.getPipInputSize(true) > 0;
-        if (oldEnabled != newEnabled) {
-            // Should not disable the item if the PIP is already turned on so that the user can
-            // force exit it.
-            if (newEnabled || !isPipEnabled) {
-                MenuAction.PIP_ACTION.setEnabled(newEnabled);
-                changed = true;
-            }
-        }
-
-        // Case 3 & 4 - we just need to update the icon.
-        MenuAction.PIP_ACTION.setDrawableResId(
-                isPipEnabled ? R.drawable.ic_tvoption_pip : R.drawable.ic_tvoption_pip_off);
-        return changed;
+    @VisibleForTesting
+    private boolean updateClosedCaptionAction() {
+        return updateActionDescription(MenuAction.SELECT_CLOSED_CAPTION_ACTION);
     }
 
     @VisibleForTesting
     boolean updateMultiAudioAction() {
         List<TvTrackInfo> audioTracks = getMainActivity().getTracks(TvTrackInfo.TYPE_AUDIO);
-        boolean oldEnabled = MenuAction.SELECT_AUDIO_LANGUAGE_ACTION.isEnabled();
-        boolean newEnabled = audioTracks != null && audioTracks.size() > 1;
-        if (oldEnabled != newEnabled) {
-            MenuAction.SELECT_AUDIO_LANGUAGE_ACTION.setEnabled(newEnabled);
-            return true;
-        }
-        return false;
+        boolean enabled = audioTracks != null && audioTracks.size() > 1;
+        // Use "|" operator for non-short-circuit evaluation.
+        return MenuAction.setEnabled(MenuAction.SELECT_AUDIO_LANGUAGE_ACTION, enabled)
+                | updateActionDescription(MenuAction.SELECT_AUDIO_LANGUAGE_ACTION);
     }
 
     private boolean updateDisplayModeAction() {
         TvViewUiManager uiManager = getMainActivity().getTvViewUiManager();
-        boolean oldEnabled = MenuAction.SELECT_DISPLAY_MODE_ACTION.isEnabled();
-        boolean newEnabled = uiManager.isDisplayModeAvailable(DisplayMode.MODE_FULL)
+        boolean enabled = uiManager.isDisplayModeAvailable(DisplayMode.MODE_FULL)
                 || uiManager.isDisplayModeAvailable(DisplayMode.MODE_ZOOM);
-        if (oldEnabled != newEnabled) {
-            MenuAction.SELECT_DISPLAY_MODE_ACTION.setEnabled(newEnabled);
-            return true;
-        }
-        return false;
+        // Use "|" operator for non-short-circuit evaluation.
+        return MenuAction.setEnabled(MenuAction.SELECT_DISPLAY_MODE_ACTION, enabled)
+                | updateActionDescription(MenuAction.SELECT_DISPLAY_MODE_ACTION);
+    }
+
+    private boolean updateActionDescription(MenuAction action) {
+        return MenuAction.setActionDescription(action,
+                getMainActivity().getTvOptionsManager().getOptionString(action.getType()));
     }
 
     @Override
     protected void executeBaseAction(int type) {
         switch (type) {
             case TvOptionsManager.OPTION_CLOSED_CAPTIONS:
-                getMainActivity().getOverlayManager().getSideFragmentManager().show(
-                        new ClosedCaptionFragment());
+                getMainActivity().getOverlayManager().getSideFragmentManager()
+                        .show(new ClosedCaptionFragment());
                 break;
             case TvOptionsManager.OPTION_DISPLAY_MODE:
-                getMainActivity().getOverlayManager().getSideFragmentManager().show(
-                        new DisplayModeFragment());
+                getMainActivity().getOverlayManager().getSideFragmentManager()
+                        .show(new DisplayModeFragment());
                 break;
-            case TvOptionsManager.OPTION_PIP:
-                getMainActivity().togglePipView();
+            case TvOptionsManager.OPTION_SYSTEMWIDE_PIP:
+                getMainActivity().enterPictureInPictureMode();
                 break;
             case TvOptionsManager.OPTION_MULTI_AUDIO:
-                getMainActivity().getOverlayManager().getSideFragmentManager().show(
-                        new MultiAudioFragment());
+                getMainActivity().getOverlayManager().getSideFragmentManager()
+                        .show(new MultiAudioFragment());
                 break;
             case TvOptionsManager.OPTION_MORE_CHANNELS:
                 getMainActivity().showMerchantCollection();
+                break;
+            case TvOptionsManager.OPTION_DEVELOPER:
+                getMainActivity().getOverlayManager().getSideFragmentManager()
+                        .show(new DeveloperOptionFragment());
                 break;
             case TvOptionsManager.OPTION_SETTINGS:
                 getMainActivity().showSettingsFragment();

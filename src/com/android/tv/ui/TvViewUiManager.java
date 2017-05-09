@@ -25,12 +25,14 @@ import android.animation.TypeEvaluator;
 import android.animation.ValueAnimator;
 import android.animation.ValueAnimator.AnimatorUpdateListener;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Point;
 import android.hardware.display.DisplayManager;
 import android.os.Handler;
+import android.os.Message;
 import android.preference.PreferenceManager;
 import android.util.Log;
 import android.util.Property;
@@ -43,43 +45,58 @@ import android.view.ViewGroup.MarginLayoutParams;
 import android.view.animation.AnimationUtils;
 import android.widget.FrameLayout;
 
+import com.android.tv.Features;
 import com.android.tv.R;
 import com.android.tv.TvOptionsManager;
 import com.android.tv.data.DisplayMode;
 import com.android.tv.util.TvSettings;
-import com.android.tv.util.Utils;
 
 /**
- * The TvViewUiManager is responsible for handling UI layouting and animation of main and PIP
- * TvViews. It also control the settings regarding TvView UI such as display mode, PIP layout,
- * and PIP size.
+ * The TvViewUiManager is responsible for handling UI layouting and animation of main TvView.
+ * It also control the settings regarding TvView UI such as display mode.
  */
 public class TvViewUiManager {
     private static final String TAG = "TvViewManager";
     private static final boolean DEBUG = false;
 
     private static final float DISPLAY_MODE_EPSILON = 0.001f;
+    private static final float DISPLAY_ASPECT_RATIO_EPSILON = 0.01f;
+
+    private static final int MSG_SET_LAYOUT_PARAMS = 1000;
 
     private final Context mContext;
     private final Resources mResources;
     private final FrameLayout mContentView;
     private final TunableTvView mTvView;
-    private final TunableTvView mPipView;
     private final TvOptionsManager mTvOptionsManager;
-    private final int mTvViewPapWidth;
     private final int mTvViewShrunkenStartMargin;
     private final int mTvViewShrunkenEndMargin;
-    private final int mTvViewPapStartMargin;
-    private final int mTvViewPapEndMargin;
-    private final int mScreenWidth;
-    private final int mScreenHeight;
-    private final int mPipViewHorizontalMargin;
-    private final int mPipViewTopMargin;
-    private final int mPipViewBottomMargin;
+    private int mWindowWidth;
+    private int mWindowHeight;
     private final SharedPreferences mSharedPreferences;
     private final TimeInterpolator mLinearOutSlowIn;
     private final TimeInterpolator mFastOutLinearIn;
-    private final Handler mHandler = new Handler();
+    private final Handler mHandler = new Handler() {
+        @Override
+        public void handleMessage(Message msg) {
+            switch(msg.what) {
+                case MSG_SET_LAYOUT_PARAMS:
+                    FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) msg.obj;
+                    if (DEBUG) {
+                        Log.d(TAG, "setFixedSize: w=" + layoutParams.width + " h="
+                                + layoutParams.height);
+                    }
+                    mTvView.setLayoutParams(layoutParams);
+                    // Smooth PIP size change, we don't change surface size when
+                    // isInPictureInPictureMode is true.
+                    if (!Features.PICTURE_IN_PICTURE.isEnabled(mContext)
+                            || !((Activity) mContext).isInPictureInPictureMode()) {
+                        mTvView.setFixedSurfaceSize(layoutParams.width, layoutParams.height);
+                    }
+                    break;
+            }
+        }
+    };
     private int mDisplayMode;
     // Used to restore the previous state from ShrunkenTvView state.
     private int mTvViewStartMarginBeforeShrunken;
@@ -88,9 +105,6 @@ public class TvViewUiManager {
     private boolean mIsUnderShrunkenTvView;
     private int mTvViewStartMargin;
     private int mTvViewEndMargin;
-    private int mPipLayout;
-    private int mPipSize;
-    private boolean mPipStarted;
     private ObjectAnimator mTvViewAnimator;
     private FrameLayout.LayoutParams mTvViewLayoutParams;
     // TV view's position when the display mode is FULL. It is used to compute PIP location relative
@@ -101,39 +115,32 @@ public class TvViewUiManager {
     private ObjectAnimator mBackgroundAnimator;
     private int mBackgroundColor;
     private int mAppliedDisplayedMode = DisplayMode.MODE_NOT_DEFINED;
-    private int mAppliedVideoWidth;
-    private int mAppliedVideoHeight;
     private int mAppliedTvViewStartMargin;
     private int mAppliedTvViewEndMargin;
+    private float mAppliedVideoDisplayAspectRatio;
 
-    public TvViewUiManager(Context context, TunableTvView tvView, TunableTvView pipView,
+    public TvViewUiManager(Context context, TunableTvView tvView,
             FrameLayout contentView, TvOptionsManager tvOptionManager) {
         mContext = context;
-        mResources = context.getResources();
+        mResources = mContext.getResources();
         mTvView = tvView;
-        mPipView = pipView;
         mContentView = contentView;
         mTvOptionsManager = tvOptionManager;
 
-        DisplayManager displayManager = (DisplayManager) context
+        DisplayManager displayManager = (DisplayManager) mContext
                 .getSystemService(Context.DISPLAY_SERVICE);
         Display display = displayManager.getDisplay(Display.DEFAULT_DISPLAY);
         Point size = new Point();
         display.getSize(size);
-        mScreenWidth = size.x;
-        mScreenHeight = size.y;
+        mWindowWidth = size.x;
+        mWindowHeight = size.y;
 
+        // Have an assumption that TvView Shrinking happens only in full screen.
         mTvViewShrunkenStartMargin = mResources
                 .getDimensionPixelOffset(R.dimen.shrunken_tvview_margin_start);
         mTvViewShrunkenEndMargin =
                 mResources.getDimensionPixelOffset(R.dimen.shrunken_tvview_margin_end)
                         + mResources.getDimensionPixelSize(R.dimen.side_panel_width);
-        int papMarginHorizontal = mResources
-                .getDimensionPixelOffset(R.dimen.papview_margin_horizontal);
-        int papSpacing = mResources.getDimensionPixelOffset(R.dimen.papview_spacing);
-        mTvViewPapWidth = (mScreenWidth - papSpacing) / 2 - papMarginHorizontal;
-        mTvViewPapStartMargin = papMarginHorizontal + mTvViewPapWidth + papSpacing;
-        mTvViewPapEndMargin = papMarginHorizontal;
         mTvViewFrame = createMarginLayoutParams(0, 0, 0, 0);
 
         mSharedPreferences = PreferenceManager.getDefaultSharedPreferences(mContext);
@@ -142,11 +149,16 @@ public class TvViewUiManager {
                 .loadInterpolator(mContext, android.R.interpolator.linear_out_slow_in);
         mFastOutLinearIn = AnimationUtils
                 .loadInterpolator(mContext, android.R.interpolator.fast_out_linear_in);
+    }
 
-        mPipViewHorizontalMargin = mResources
-                .getDimensionPixelOffset(R.dimen.pipview_margin_horizontal);
-        mPipViewTopMargin = mResources.getDimensionPixelOffset(R.dimen.pipview_margin_top);
-        mPipViewBottomMargin = mResources.getDimensionPixelOffset(R.dimen.pipview_margin_bottom);
+    public void onConfigurationChanged(final int windowWidth, final int windowHeight) {
+        if (windowWidth > 0 && windowHeight > 0) {
+            if (mWindowWidth != windowWidth || mWindowHeight != windowHeight) {
+                mWindowWidth = windowWidth;
+                mWindowHeight = windowHeight;
+                applyDisplayMode(mTvView.getVideoDisplayAspectRatio(), false, true);
+            }
+        }
     }
 
     /**
@@ -165,18 +177,11 @@ public class TvViewUiManager {
      */
     public void startShrunkenTvView() {
         mIsUnderShrunkenTvView = true;
+        mTvView.setIsUnderShrunken(true);
 
         mTvViewStartMarginBeforeShrunken = mTvViewStartMargin;
         mTvViewEndMarginBeforeShrunken = mTvViewEndMargin;
-        if (mPipStarted && getPipLayout() == TvSettings.PIP_LAYOUT_SIDE_BY_SIDE) {
-            float sidePanelWidth = mResources.getDimensionPixelOffset(R.dimen.side_panel_width);
-            float factor = 1.0f - sidePanelWidth / mScreenWidth;
-            int startMargin = (int) (mTvViewPapStartMargin * factor);
-            int endMargin = (int) (mTvViewPapEndMargin * factor + sidePanelWidth);
-            setTvViewMargin(startMargin, endMargin);
-        } else {
-            setTvViewMargin(mTvViewShrunkenStartMargin, mTvViewShrunkenEndMargin);
-        }
+        setTvViewMargin(mTvViewShrunkenStartMargin, mTvViewShrunkenEndMargin);
         mDisplayModeBeforeShrunken = setDisplayMode(DisplayMode.MODE_NORMAL, false, true);
     }
 
@@ -186,6 +191,7 @@ public class TvViewUiManager {
      */
     public void endShrunkenTvView() {
         mIsUnderShrunkenTvView = false;
+        mTvView.setIsUnderShrunken(false);
         setTvViewMargin(mTvViewStartMarginBeforeShrunken, mTvViewEndMarginBeforeShrunken);
         setDisplayMode(mDisplayModeBeforeShrunken, false, true);
     }
@@ -209,25 +215,21 @@ public class TvViewUiManager {
         int viewWidth = mContentView.getWidth();
         int viewHeight = mContentView.getHeight();
 
-        int videoWidth = mTvView.getVideoWidth();
-        int videoHeight = mTvView.getVideoHeight();
-
-        if (viewWidth <= 0 || viewHeight <= 0 || videoWidth <= 0 || videoHeight <= 0) {
+        float videoDisplayAspectRatio = mTvView.getVideoDisplayAspectRatio();
+        if (viewWidth <= 0 || viewHeight <= 0 || videoDisplayAspectRatio <= 0f) {
             Log.w(TAG, "Video size is currently unavailable");
             if (DEBUG) {
                 Log.d(TAG, "isDisplayModeAvailable: "
                         + "viewWidth=" + viewWidth
                         + ", viewHeight=" + viewHeight
-                        + ", videoWidth=" + videoWidth
-                        + ", videoHeight="+ videoHeight
+                        + ", videoDisplayAspectRatio=" + videoDisplayAspectRatio
                 );
             }
             return false;
         }
 
         float viewRatio = viewWidth / (float) viewHeight;
-        float videoRatio = videoWidth / (float) videoHeight;
-        return Math.abs(viewRatio - videoRatio) >= DISPLAY_MODE_EPSILON;
+        return Math.abs(viewRatio - videoDisplayAspectRatio) >= DISPLAY_MODE_EPSILON;
     }
 
     /**
@@ -251,7 +253,7 @@ public class TvViewUiManager {
         if (storeInPreference) {
             mSharedPreferences.edit().putInt(TvSettings.PREF_DISPLAY_MODE, displayMode).apply();
         }
-        applyDisplayMode(mTvView.getVideoWidth(), mTvView.getVideoHeight(), animate);
+        applyDisplayMode(mTvView.getVideoDisplayAspectRatio(), animate, false);
         return prev;
     }
 
@@ -268,7 +270,7 @@ public class TvViewUiManager {
      * Updates TvView. It is called when video resolution is updated.
      */
     public void updateTvView() {
-        applyDisplayMode(mTvView.getVideoWidth(), mTvView.getVideoHeight(), false);
+        applyDisplayMode(mTvView.getVideoDisplayAspectRatio(), false, false);
         if (mTvView.isVideoAvailable() && mTvView.isFadedOut()) {
             mTvView.fadeIn(mResources.getInteger(R.integer.tvview_fade_in_duration),
                     mFastOutLinearIn, null);
@@ -293,120 +295,6 @@ public class TvViewUiManager {
             mTvView.fadeOut(mResources.getInteger(R.integer.tvview_fade_out_duration),
                     mLinearOutSlowIn, postAction);
         }
-    }
-
-    /**
-     * Returns the current PIP layout. The layout should be one of
-     * {@link TvSettings#PIP_LAYOUT_BOTTOM_RIGHT}, {@link TvSettings#PIP_LAYOUT_TOP_RIGHT},
-     * {@link TvSettings#PIP_LAYOUT_TOP_LEFT}, {@link TvSettings#PIP_LAYOUT_BOTTOM_LEFT} and
-     * {@link TvSettings#PIP_LAYOUT_SIDE_BY_SIDE}.
-     */
-    public int getPipLayout() {
-        return mPipLayout;
-    }
-
-    /**
-     * Sets the PIP layout. The layout should be one of
-     * {@link TvSettings#PIP_LAYOUT_BOTTOM_RIGHT}, {@link TvSettings#PIP_LAYOUT_TOP_RIGHT},
-     * {@link TvSettings#PIP_LAYOUT_TOP_LEFT}, {@link TvSettings#PIP_LAYOUT_BOTTOM_LEFT} and
-     * {@link TvSettings#PIP_LAYOUT_SIDE_BY_SIDE}.
-     *
-     * @param storeInPreference if true, the stored value will be restored by
-     *                          {@link #restorePipLayout()}.
-     */
-    public void setPipLayout(int pipLayout, boolean storeInPreference) {
-        mPipLayout = pipLayout;
-        if (storeInPreference) {
-            TvSettings.setPipLayout(mContext, pipLayout);
-        }
-        updatePipView(mTvViewFrame);
-        if (mPipLayout == TvSettings.PIP_LAYOUT_SIDE_BY_SIDE) {
-            setTvViewMargin(mTvViewPapStartMargin, mTvViewPapEndMargin);
-            setDisplayMode(DisplayMode.MODE_NORMAL, false, false);
-        } else {
-            setTvViewMargin(0, 0);
-            restoreDisplayMode(false);
-        }
-        mTvOptionsManager.onPipLayoutChanged(pipLayout);
-    }
-
-    /**
-     * Restores the PIP layout which {@link #setPipLayout} lastly stores.
-     */
-    public void restorePipLayout() {
-        setPipLayout(TvSettings.getPipLayout(mContext), false);
-    }
-
-    /**
-     * Called when PIP is started.
-     */
-    public void onPipStart() {
-        mPipStarted = true;
-        updatePipView();
-        mPipView.setVisibility(View.VISIBLE);
-    }
-
-    /**
-     * Called when PIP is stopped.
-     */
-    public void onPipStop() {
-        setTvViewMargin(0, 0);
-        mPipView.setVisibility(View.GONE);
-        mPipStarted = false;
-    }
-
-    /**
-     * Called when PIP is resumed.
-     */
-    public void showPipForResume() {
-        mPipView.setVisibility(View.VISIBLE);
-    }
-
-    /**
-     * Called when PIP is paused.
-     */
-    public void hidePipForPause() {
-        if (mPipLayout != TvSettings.PIP_LAYOUT_SIDE_BY_SIDE) {
-            mPipView.setVisibility(View.GONE);
-        }
-    }
-
-    /**
-     * Updates PIP view. It is usually called, when video resolution in PIP is updated.
-     */
-    public void updatePipView() {
-        updatePipView(mTvViewFrame);
-    }
-
-    /**
-     * Returns the size of the PIP view.
-     */
-    public int getPipSize() {
-        return mPipSize;
-    }
-
-    /**
-     * Sets PIP size and applies it immediately.
-     *
-     * @param pipSize           PIP size. The value should be one of {@link TvSettings#PIP_SIZE_BIG}
-     *                          and {@link TvSettings#PIP_SIZE_SMALL}.
-     * @param storeInPreference if true, the stored value will be restored by
-     *                          {@link #restorePipSize()}.
-     */
-    public void setPipSize(int pipSize, boolean storeInPreference) {
-        mPipSize = pipSize;
-        if (storeInPreference) {
-            TvSettings.setPipSize(mContext, pipSize);
-        }
-        updatePipView(mTvViewFrame);
-        mTvOptionsManager.onPipSizeChanged(pipSize);
-    }
-
-    /**
-     * Restores the PIP size which {@link #setPipSize} lastly stores.
-     */
-    public void restorePipSize() {
-        setPipSize(TvSettings.getPipSize(mContext), false);
     }
 
     /**
@@ -502,130 +390,13 @@ public class TvViewUiManager {
             // This block is also called when animation ends.
             if (isTvViewFullScreen()) {
                 // When this layout is for full screen, fix the surface size after layout to make
-                // resize animation smooth.
-                mTvView.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (DEBUG) {
-                            Log.d(TAG, "setFixedSize: w=" + mTvView.getWidth() + " h=" + mTvView
-                                    .getHeight());
-                        }
-                        mTvView.setLayoutParams(layoutParams);
-                        mTvView.setFixedSurfaceSize(mTvView.getWidth(), mTvView.getHeight());
-                    }
-                });
+                // resize animation smooth. During PIP size change, the multiple messages can be
+                // queued, if we don't remove MSG_SET_LAYOUT_PARAMS.
+                mHandler.removeMessages(MSG_SET_LAYOUT_PARAMS);
+                mHandler.obtainMessage(MSG_SET_LAYOUT_PARAMS, layoutParams).sendToTarget();
             } else {
                 mTvView.setLayoutParams(layoutParams);
             }
-            updatePipView(mTvViewFrame);
-        }
-    }
-
-    /**
-     * The redlines assume that the ratio of the TV screen is 16:9. If the radio is not 16:9, the
-     * layout of PAP can be broken.
-     */
-    @SuppressLint("RtlHardcoded")
-    private void updatePipView(MarginLayoutParams tvViewFrame) {
-        if (!mPipStarted) {
-            return;
-        }
-        int width;
-        int height;
-        int startMargin;
-        int endMargin;
-        int topMargin;
-        int bottomMargin;
-        int gravity;
-
-        if (mPipLayout == TvSettings.PIP_LAYOUT_SIDE_BY_SIDE) {
-            gravity = Gravity.CENTER_VERTICAL | Gravity.START;
-            height = tvViewFrame.height;
-            int pipVideoWidth = mPipView.getVideoWidth();
-            int pipVideoHeight = mPipView.getVideoHeight();
-            if (pipVideoWidth > 0 && pipVideoHeight > 0) {
-                width = height * pipVideoWidth / pipVideoHeight;
-                if (width > tvViewFrame.width) {
-                    width = tvViewFrame.width;
-                }
-            } else {
-                width = tvViewFrame.width;
-            }
-            startMargin = mResources.getDimensionPixelOffset(R.dimen.papview_margin_horizontal)
-                    * tvViewFrame.width / mTvViewPapWidth + (tvViewFrame.width - width) / 2;
-            endMargin = 0;
-            topMargin = 0;
-            bottomMargin = 0;
-        } else {
-            int tvViewWidth = tvViewFrame.width;
-            int tvViewHeight = tvViewFrame.height;
-            int tvStartMargin = tvViewFrame.getMarginStart();
-            int tvEndMargin = tvViewFrame.getMarginEnd();
-            int tvTopMargin = tvViewFrame.topMargin;
-            int tvBottomMargin = tvViewFrame.bottomMargin;
-            float horizontalScaleFactor = (float) tvViewWidth / mScreenWidth;
-            float verticalScaleFactor = (float) tvViewHeight / mScreenHeight;
-
-            int maxWidth;
-            if (mPipSize == TvSettings.PIP_SIZE_SMALL) {
-                maxWidth = (int) (mResources.getDimensionPixelSize(R.dimen.pipview_small_size_width)
-                        * horizontalScaleFactor);
-                height = (int) (mResources.getDimensionPixelSize(R.dimen.pipview_small_size_height)
-                        * verticalScaleFactor);
-            } else if (mPipSize == TvSettings.PIP_SIZE_BIG) {
-                maxWidth = (int) (mResources.getDimensionPixelSize(R.dimen.pipview_large_size_width)
-                        * horizontalScaleFactor);
-                height = (int) (mResources.getDimensionPixelSize(R.dimen.pipview_large_size_height)
-                        * verticalScaleFactor);
-            } else {
-                throw new IllegalArgumentException("Invalid PIP size: " + mPipSize);
-            }
-            int pipVideoWidth = mPipView.getVideoWidth();
-            int pipVideoHeight = mPipView.getVideoHeight();
-            if (pipVideoWidth > 0 && pipVideoHeight > 0) {
-                width = height * pipVideoWidth / pipVideoHeight;
-                if (width > maxWidth) {
-                    width = maxWidth;
-                }
-            } else {
-                width = maxWidth;
-            }
-
-            startMargin = tvStartMargin + (int) (mPipViewHorizontalMargin * horizontalScaleFactor);
-            endMargin = tvEndMargin + (int) (mPipViewHorizontalMargin * horizontalScaleFactor);
-            topMargin = tvTopMargin + (int) (mPipViewTopMargin * verticalScaleFactor);
-            bottomMargin = tvBottomMargin + (int) (mPipViewBottomMargin * verticalScaleFactor);
-
-            switch (mPipLayout) {
-                case TvSettings.PIP_LAYOUT_TOP_LEFT:
-                    gravity = Gravity.TOP | Gravity.LEFT;
-                    break;
-                case TvSettings.PIP_LAYOUT_TOP_RIGHT:
-                    gravity = Gravity.TOP | Gravity.RIGHT;
-                    break;
-                case TvSettings.PIP_LAYOUT_BOTTOM_LEFT:
-                    gravity = Gravity.BOTTOM | Gravity.LEFT;
-                    break;
-                case TvSettings.PIP_LAYOUT_BOTTOM_RIGHT:
-                    gravity = Gravity.BOTTOM | Gravity.RIGHT;
-                    break;
-                default:
-                    throw new IllegalArgumentException("Invalid PIP location: " + mPipLayout);
-            }
-        }
-
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) mPipView.getLayoutParams();
-        if (lp.width != width || lp.height != height || lp.getMarginStart() != startMargin
-                || lp.getMarginEnd() != endMargin || lp.topMargin != topMargin
-                || lp.bottomMargin != bottomMargin || lp.gravity != gravity) {
-            lp.width = width;
-            lp.height = height;
-            lp.setMarginStart(startMargin);
-            lp.setMarginEnd(endMargin);
-            lp.topMargin = topMargin;
-            lp.bottomMargin = bottomMargin;
-            lp.gravity = gravity;
-            mPipView.setLayoutParams(lp);
         }
     }
 
@@ -675,7 +446,6 @@ public class TvViewUiManager {
                 mLastAnimatedTvViewFrame = new MarginLayoutParams(0, 0);
                 interpolateMarginsRelative(mLastAnimatedTvViewFrame,
                         mOldTvViewFrame, mTvViewFrame, fraction);
-                updatePipView(mLastAnimatedTvViewFrame);
             }
         });
     }
@@ -703,31 +473,32 @@ public class TvViewUiManager {
         });
     }
 
-    private void applyDisplayMode(int videoWidth, int videoHeight, boolean animate) {
+    private void applyDisplayMode(float videoDisplayAspectRatio, boolean animate,
+            boolean forceUpdate) {
+        if (videoDisplayAspectRatio <= 0f) {
+            videoDisplayAspectRatio = (float) mWindowWidth / mWindowHeight;
+        }
         if (mAppliedDisplayedMode == mDisplayMode
-                && mAppliedVideoWidth == videoWidth
-                && mAppliedVideoHeight == videoHeight
                 && mAppliedTvViewStartMargin == mTvViewStartMargin
-                && mAppliedTvViewEndMargin == mTvViewEndMargin) {
-            return;
+                && mAppliedTvViewEndMargin == mTvViewEndMargin
+                && Math.abs(mAppliedVideoDisplayAspectRatio - videoDisplayAspectRatio) <
+                        DISPLAY_ASPECT_RATIO_EPSILON) {
+            if (!forceUpdate) {
+                return;
+            }
         } else {
             mAppliedDisplayedMode = mDisplayMode;
-            mAppliedVideoHeight = videoHeight;
-            mAppliedVideoWidth = videoWidth;
             mAppliedTvViewStartMargin = mTvViewStartMargin;
             mAppliedTvViewEndMargin = mTvViewEndMargin;
+            mAppliedVideoDisplayAspectRatio = videoDisplayAspectRatio;
         }
-        int availableAreaWidth = mScreenWidth - mTvViewStartMargin - mTvViewEndMargin;
-        int availableAreaHeight = availableAreaWidth * mScreenHeight / mScreenWidth;
+        int availableAreaWidth = mWindowWidth - mTvViewStartMargin - mTvViewEndMargin;
+        int availableAreaHeight = availableAreaWidth * mWindowHeight / mWindowWidth;
         FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(0, 0,
                 ((FrameLayout.LayoutParams) mTvView.getLayoutParams()).gravity);
         int displayMode = mDisplayMode;
         double availableAreaRatio = 0;
         double videoRatio = 0;
-        if (videoWidth <= 0 || videoHeight <= 0) {
-            videoWidth = mScreenWidth;
-            videoHeight = mScreenHeight;
-        }
         if (availableAreaWidth <= 0 || availableAreaHeight <= 0) {
             displayMode = DisplayMode.MODE_FULL;
             Log.w(TAG, "Some resolution info is missing during applyDisplayMode. ("
@@ -735,10 +506,10 @@ public class TvViewUiManager {
                     + availableAreaHeight + ")");
         } else {
             availableAreaRatio = (double) availableAreaWidth / availableAreaHeight;
-            videoRatio = (double) videoWidth / videoHeight;
+            videoRatio = videoDisplayAspectRatio;
         }
 
-        int tvViewFrameTop = (mScreenHeight - availableAreaHeight) / 2;
+        int tvViewFrameTop = (mWindowHeight - availableAreaHeight) / 2;
         MarginLayoutParams tvViewFrame = createMarginLayoutParams(
                 mTvViewStartMargin, mTvViewEndMargin, tvViewFrameTop, tvViewFrameTop);
         layoutParams.width = availableAreaWidth;
@@ -752,22 +523,22 @@ public class TvViewUiManager {
                 if (videoRatio < availableAreaRatio) {
                     // Y axis will be clipped.
                     layoutParams.width = availableAreaWidth;
-                    layoutParams.height = (int) (availableAreaWidth / videoRatio);
+                    layoutParams.height = (int) Math.round(availableAreaWidth / videoRatio);
                 } else {
                     // X axis will be clipped.
-                    layoutParams.width = (int) (availableAreaHeight * videoRatio);
+                    layoutParams.width = (int) Math.round(availableAreaHeight * videoRatio);
                     layoutParams.height = availableAreaHeight;
                 }
                 break;
             case DisplayMode.MODE_NORMAL:
                 if (videoRatio < availableAreaRatio) {
                     // X axis has black area.
-                    layoutParams.width = (int) (availableAreaHeight * videoRatio);
+                    layoutParams.width = (int) Math.round(availableAreaHeight * videoRatio);
                     layoutParams.height = availableAreaHeight;
                 } else {
                     // Y axis has black area.
                     layoutParams.width = availableAreaWidth;
-                    layoutParams.height = (int) (availableAreaWidth / videoRatio);
+                    layoutParams.height = (int) Math.round(availableAreaWidth / videoRatio);
                 }
                 break;
         }
@@ -777,11 +548,11 @@ public class TvViewUiManager {
         int marginStart = mTvViewStartMargin + (availableAreaWidth - layoutParams.width) / 2;
         layoutParams.setMarginStart(marginStart);
         // Set marginEnd as well because setTvViewPosition uses both start/end margin.
-        layoutParams.setMarginEnd(mScreenWidth - layoutParams.width - marginStart);
+        layoutParams.setMarginEnd(mWindowWidth - layoutParams.width - marginStart);
 
-        setBackgroundColor(Utils.getColor(mResources, isTvViewFullScreen()
-                ? R.color.tvactivity_background : R.color.tvactivity_background_on_shrunken_tvview),
-                layoutParams, animate);
+        setBackgroundColor(mResources.getColor(isTvViewFullScreen()
+                ? R.color.tvactivity_background : R.color.tvactivity_background_on_shrunken_tvview,
+                        null), layoutParams, animate);
         setTvViewPosition(layoutParams, tvViewFrame, animate);
 
         // Update the current display mode.
@@ -810,8 +581,8 @@ public class TvViewUiManager {
         lp.setMarginEnd(endMargin);
         lp.topMargin = topMargin;
         lp.bottomMargin = bottomMargin;
-        lp.width = mScreenWidth - startMargin - endMargin;
-        lp.height = mScreenHeight - topMargin - bottomMargin;
+        lp.width = mWindowWidth - startMargin - endMargin;
+        lp.height = mWindowHeight - topMargin - bottomMargin;
         return lp;
     }
 }

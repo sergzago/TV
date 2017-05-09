@@ -16,10 +16,14 @@
 
 package com.android.tv.ui;
 
-import com.android.tv.common.recording.PlaybackTvView;
-
 import android.content.Context;
+import android.media.tv.TvView;
 import android.util.AttributeSet;
+import android.view.SurfaceView;
+import android.view.View;
+
+import com.android.tv.util.Debug;
+import com.android.tv.experiments.Experiments;
 
 /**
  * A TvView class for application layer when multiple windows are being used in the app.
@@ -30,7 +34,7 @@ import android.util.AttributeSet;
  * TODO: remove this class once the TvView.setMain() is revisited.
  * </p>
  */
-public class AppLayerTvView extends PlaybackTvView {
+public class AppLayerTvView extends TvView {
     public AppLayerTvView(Context context) {
         super(context);
     }
@@ -46,5 +50,23 @@ public class AppLayerTvView extends PlaybackTvView {
     @Override
     public boolean hasWindowFocus() {
         return true;
+    }
+
+    @Override
+    public void onViewAdded(View child) {
+        if (child instanceof SurfaceView) {
+            // Note: See b/29118070 for detail.
+            ((SurfaceView) child).setSecure(!Experiments.ENABLE_DEVELOPER_FEATURES.get());
+        }
+        super.onViewAdded(child);
+    }
+
+    @Override
+    public void getLocationOnScreen(int[] outLocation) {
+        super.getLocationOnScreen(outLocation);
+
+        // The TvView.MySessionCallback.onSessionCreated() will call this method indirectly.
+        Debug.getTimer(Debug.TAG_START_UP_TIMER).log(
+                "AppLayerTvView.getLocationOnScreen, session created");
     }
 }

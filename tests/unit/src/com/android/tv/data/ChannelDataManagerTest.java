@@ -25,13 +25,13 @@ import android.database.Cursor;
 import android.media.tv.TvContract;
 import android.media.tv.TvContract.Channels;
 import android.net.Uri;
+import android.support.test.filters.SmallTest;
 import android.test.AndroidTestCase;
 import android.test.MoreAsserts;
 import android.test.UiThreadTest;
 import android.test.mock.MockContentProvider;
 import android.test.mock.MockContentResolver;
 import android.test.mock.MockCursor;
-import android.test.suitebuilder.annotation.SmallTest;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.SparseArray;
@@ -107,11 +107,7 @@ public class ChannelDataManagerTest extends AndroidTestCase {
 
     private void startAndWaitForComplete() throws Exception {
         mChannelDataManager.start();
-        try {
-            assertTrue(mListener.loadFinishedLatch.await(WAIT_TIME_OUT_MS, TimeUnit.MILLISECONDS));
-        } catch (InterruptedException e) {
-            throw e;
-        }
+        assertTrue(mListener.loadFinishedLatch.await(WAIT_TIME_OUT_MS, TimeUnit.MILLISECONDS));
     }
 
     private void restart() throws Exception {
@@ -206,6 +202,8 @@ public class ChannelDataManagerTest extends AndroidTestCase {
         channelListener.reset();
 
         // Test {@link ChannelDataManager#applyUpdatedValuesToDb}
+        // Disable the update notification to avoid the unwanted call of "onLoadFinished".
+        mContentResolver.mNotifyDisabled = true;
         mChannelDataManager.applyUpdatedValuesToDb();
         restart();
         browsableChannelList = mChannelDataManager.getBrowsableChannelList();
@@ -240,6 +238,8 @@ public class ChannelDataManagerTest extends AndroidTestCase {
         assertFalse(browsableChannelList.contains(channel2));
 
         // Test {@link ChannelDataManager#applyUpdatedValuesToDb}
+        // Disable the update notification to avoid the unwanted call of "onLoadFinished".
+        mContentResolver.mNotifyDisabled = true;
         mChannelDataManager.applyUpdatedValuesToDb();
         restart();
         browsableChannelList = mChannelDataManager.getBrowsableChannelList();
@@ -270,6 +270,8 @@ public class ChannelDataManagerTest extends AndroidTestCase {
         assertTrue(mChannelDataManager.getChannel(channel.getId()).isLocked());
 
         // Test {@link ChannelDataManager#applyUpdatedValuesToDb}.
+        // Disable the update notification to avoid the unwanted call of "onLoadFinished".
+        mContentResolver.mNotifyDisabled = true;
         mChannelDataManager.applyUpdatedValuesToDb();
         restart();
         assertTrue(mChannelDataManager.getChannel(channel.getId()).isLocked());
@@ -343,11 +345,17 @@ public class ChannelDataManagerTest extends AndroidTestCase {
     }
 
     private class FakeContentResolver extends MockContentResolver {
+        boolean mNotifyDisabled;
+
         @Override
         public void notifyChange(Uri uri, ContentObserver observer, boolean syncToNetwork) {
             super.notifyChange(uri, observer, syncToNetwork);
             if (DEBUG) {
-                Log.d(TAG, "onChanged(uri=" + uri + ", observer=" + observer + ")");
+                Log.d(TAG, "onChanged(uri=" + uri + ", observer=" + observer + ") - Notification "
+                        + (mNotifyDisabled ? "disabled" : "enabled"));
+            }
+            if (mNotifyDisabled) {
+                return;
             }
             // Do not call {@link ContentObserver#onChange} directly to run it on the correct
             // thread.

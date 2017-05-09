@@ -16,41 +16,53 @@
 
 package com.android.tv;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.Application;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.media.tv.TvInputManager.TvInputCallback;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.StrictMode;
-import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
-import android.support.annotation.UiThread;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.KeyEvent;
 
 import com.android.tv.analytics.Analytics;
+import com.android.tv.util.Debug;
 import com.android.tv.analytics.StubAnalytics;
 import com.android.tv.analytics.StubAnalytics;
 import com.android.tv.analytics.Tracker;
 import com.android.tv.common.BuildConfig;
 import com.android.tv.common.SharedPreferencesUtils;
+import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.TvCommonUtils;
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.common.ui.setup.animation.SetupAnimationHelper;
+import com.android.tv.config.DefaultConfigManager;
+import com.android.tv.config.RemoteConfig;
 import com.android.tv.data.ChannelDataManager;
 import com.android.tv.data.ProgramDataManager;
 import com.android.tv.dvr.DvrDataManager;
 import com.android.tv.dvr.DvrDataManagerImpl;
-import com.android.tv.dvr.DvrDataManagerInMemoryImpl;
 import com.android.tv.dvr.DvrManager;
-import com.android.tv.dvr.DvrRecordingService;
-import com.android.tv.dvr.DvrSessionManager;
+import com.android.tv.dvr.DvrScheduleManager;
+import com.android.tv.dvr.DvrStorageStatusManager;
+import com.android.tv.dvr.DvrWatchedPositionManager;
+import com.android.tv.dvr.recorder.DvrRecordingService;
+import com.android.tv.tuner.TunerPreferences;
+import com.android.tv.tuner.tvinput.TunerTvInputService;
+import com.android.tv.tuner.util.TunerInputInfoUtils;
+import com.android.tv.util.AccountHelper;
+import com.android.tv.util.Clock;
 import com.android.tv.util.SetupUtils;
 import com.android.tv.util.SystemProperties;
 import com.android.tv.util.TvInputManagerHelper;
@@ -61,13 +73,17 @@ import java.util.List;
 public class TvApplication extends Application implements ApplicationSingletons {
     private static final String TAG = "TvApplication";
     private static final boolean DEBUG = false;
+    private RemoteConfig mRemoteConfig;
 
     /**
-     * Returns the @{@link ApplicationSingletons} using the application context.
+     * Broadcast Action: The user has updated LC to a new version that supports tuner input.
+     * {@link TunerInputController} will recevice this intent to check the existence of tuner
+     * input when the new version is first launched.
      */
-    public static ApplicationSingletons getSingletons(Context context) {
-        return (ApplicationSingletons) context.getApplicationContext();
-    }
+    public static final String ACTION_APPLICATION_FIRST_LAUNCHED =
+            "com.android.tv.action.APPLICATION_FIRST_LAUNCHED";
+    private static final String PREFERENCE_IS_FIRST_LAUNCH = "is_first_launch";
+
     private String mVersionName = "";
 
     private final MainActivityWrapper mMainActivityWrapper = new MainActivityWrapper();
@@ -79,14 +95,32 @@ public class TvApplication extends Application implements ApplicationSingletons 
     private ChannelDataManager mChannelDataManager;
     private ProgramDataManager mProgramDataManager;
     private DvrManager mDvrManager;
+    private DvrScheduleManager mDvrScheduleManager;
     private DvrDataManager mDvrDataManager;
+    private DvrStorageStatusManager mDvrStorageStatusManager;
+    private DvrWatchedPositionManager mDvrWatchedPositionManager;
     @Nullable
-    private DvrSessionManager mDvrSessionManager;
+    private InputSessionManager mInputSessionManager;
+    private AccountHelper mAccountHelper;
+    // When this variable is null, we don't know in which process TvApplication runs.
+    private Boolean mRunningInMainProcess;
 
     @Override
     public void onCreate() {
+        Debug.getTimer(Debug.TAG_START_UP_TIMER).start();
+        Debug.getTimer(Debug.TAG_START_UP_TIMER).log("TvApplication.onCreate start");
         super.onCreate();
-        SharedPreferencesUtils.initialize(this);
+        SharedPreferencesUtils.initialize(this, new Runnable() {
+            @Override
+            public void run() {
+                if (mRunningInMainProcess != null && mRunningInMainProcess) {
+                    checkTunerServiceOnFirstLaunch();
+                }
+            }
+        });
+        // TunerPreferences is used to enable/disable the tuner input even when TUNER feature is
+        // disabled.
+        TunerPreferences.initialize(this);
         try {
             PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
             mVersionName = pInfo.versionName;
@@ -95,17 +129,21 @@ public class TvApplication extends Application implements ApplicationSingletons 
             mVersionName = "";
         }
         Log.i(TAG, "Starting Live TV " + getVersionName());
+
+
         // Only set StrictMode for ENG builds because the build server only produces userdebug
         // builds.
         if (BuildConfig.ENG && SystemProperties.ALLOW_STRICT_MODE.getValue()) {
-            StrictMode.setThreadPolicy(
-                    new StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build());
-            StrictMode.VmPolicy.Builder vmPolicyBuilder = new StrictMode.VmPolicy.Builder()
-                    .detectAll().penaltyLog();
-            if (BuildConfig.ENG && SystemProperties.ALLOW_DEATH_PENALTY.getValue() &&
-                    !TvCommonUtils.isRunningInTest()) {
-                // TODO turn on death penalty for tests when they stop leaking MainActivity
+            StrictMode.ThreadPolicy.Builder threadPolicyBuilder =
+                    new StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog();
+            StrictMode.VmPolicy.Builder vmPolicyBuilder =
+                    new StrictMode.VmPolicy.Builder().detectAll().penaltyLog();
+            if (!TvCommonUtils.isRunningInTest()) {
+                threadPolicyBuilder.penaltyDialog();
+                // Turn off death penalty for tests b/23355898
+                vmPolicyBuilder.penaltyDeath();
             }
+            StrictMode.setThreadPolicy(threadPolicyBuilder.build());
             StrictMode.setVmPolicy(vmPolicyBuilder.build());
         }
         if (BuildConfig.ENG && !SystemProperties.ALLOW_ANALYTICS_IN_ENG.getValue()) {
@@ -114,29 +152,67 @@ public class TvApplication extends Application implements ApplicationSingletons 
             mAnalytics = StubAnalytics.getInstance(this);
         }
         mTracker = mAnalytics.getDefaultTracker();
-        mTvInputManagerHelper = new TvInputManagerHelper(this);
-        mTvInputManagerHelper.start();
-        mTvInputManagerHelper.addCallback(new TvInputCallback() {
-            @Override
-            public void onInputAdded(String inputId) {
-                handleInputCountChanged();
-            }
-
-            @Override
-            public void onInputRemoved(String inputId) {
-                handleInputCountChanged();
-            }
-        });
-        if (CommonFeatures.DVR.isEnabled(this)) {
-            mDvrManager = new DvrManager(this);
-            //NOTE: DvrRecordingService just keeps running.
-            DvrRecordingService.startService(this);
-        }
+        getTvInputManagerHelper();
         // In SetupFragment, transitions are set in the constructor. Because the fragment can be
         // created in Activity.onCreate() by the framework, SetupAnimationHelper should be
         // initialized here before Activity.onCreate() is called.
         SetupAnimationHelper.initialize(this);
-        if (DEBUG) Log.i(TAG, "Started Live TV " + mVersionName);
+        Log.i(TAG, "Started Live TV " + mVersionName);
+        Debug.getTimer(Debug.TAG_START_UP_TIMER).log("TvApplication.onCreate end");
+    }
+
+    private void setCurrentRunningProcess(boolean isMainProcess) {
+        if (mRunningInMainProcess != null) {
+            SoftPreconditions.checkState(isMainProcess == mRunningInMainProcess);
+            return;
+        }
+        mRunningInMainProcess = isMainProcess;
+        if (CommonFeatures.DVR.isEnabled(this)) {
+            mDvrStorageStatusManager = new DvrStorageStatusManager(this, mRunningInMainProcess);
+        }
+        // Fetch remote config
+        getSingletons(this).getRemoteConfig().fetch(null);
+        if (mRunningInMainProcess) {
+            getTvInputManagerHelper().addCallback(new TvInputCallback() {
+                @Override
+                public void onInputAdded(String inputId) {
+                    if (Features.TUNER.isEnabled(TvApplication.this) && TextUtils.equals(inputId,
+                            TunerTvInputService.getInputId(TvApplication.this))) {
+                        TunerInputInfoUtils.updateTunerInputInfo(TvApplication.this);
+                    }
+                    handleInputCountChanged();
+                }
+
+                @Override
+                public void onInputRemoved(String inputId) {
+                    handleInputCountChanged();
+                }
+            });
+            if (Features.TUNER.isEnabled(this)) {
+                // If the tuner input service is added before the app is started, we need to
+                // handle it here.
+                TunerInputInfoUtils.updateTunerInputInfo(this);
+            }
+            if (CommonFeatures.DVR.isEnabled(this)) {
+                mDvrScheduleManager = new DvrScheduleManager(this);
+                mDvrManager = new DvrManager(this);
+                //NOTE: DvrRecordingService just keeps running.
+                DvrRecordingService.startService(this);
+            }
+        }
+    }
+
+    private void checkTunerServiceOnFirstLaunch() {
+        SharedPreferences sharedPreferences = this.getSharedPreferences(
+                SharedPreferencesUtils.SHARED_PREF_FEATURES, Context.MODE_PRIVATE);
+        boolean isFirstLaunch = sharedPreferences.getBoolean(PREFERENCE_IS_FIRST_LAUNCH, true);
+        if (isFirstLaunch) {
+            if (DEBUG) Log.d(TAG, "Congratulations, it's the first launch!");
+            sendBroadcast(new Intent(ACTION_APPLICATION_FIRST_LAUNCHED));
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putBoolean(PREFERENCE_IS_FIRST_LAUNCH, false);
+            editor.apply();
+        }
     }
 
     /**
@@ -147,12 +223,32 @@ public class TvApplication extends Application implements ApplicationSingletons 
         return mDvrManager;
     }
 
+    /**
+     * Returns the {@link DvrScheduleManager}.
+     */
     @Override
-    public DvrSessionManager getDvrSessionManger() {
-        if (mDvrSessionManager == null) {
-            mDvrSessionManager = new DvrSessionManager(this);
+    public DvrScheduleManager getDvrScheduleManager() {
+        return mDvrScheduleManager;
+    }
+
+    /**
+     * Returns the {@link DvrWatchedPositionManager}.
+     */
+    @Override
+    public DvrWatchedPositionManager getDvrWatchedPositionManager() {
+        if (mDvrWatchedPositionManager == null) {
+            mDvrWatchedPositionManager = new DvrWatchedPositionManager(this);
         }
-        return mDvrSessionManager;
+        return mDvrWatchedPositionManager;
+    }
+
+    @Override
+    @TargetApi(Build.VERSION_CODES.N)
+    public InputSessionManager getInputSessionManager() {
+        if (mInputSessionManager == null) {
+            mInputSessionManager = new InputSessionManager(this);
+        }
+        return mInputSessionManager;
     }
 
     /**
@@ -171,14 +267,13 @@ public class TvApplication extends Application implements ApplicationSingletons 
         return mTracker;
     }
 
-
     /**
      * Returns {@link ChannelDataManager}.
      */
     @Override
     public ChannelDataManager getChannelDataManager() {
         if (mChannelDataManager == null) {
-            mChannelDataManager = new ChannelDataManager(this, mTvInputManagerHelper);
+            mChannelDataManager = new ChannelDataManager(this, getTvInputManagerHelper());
             mChannelDataManager.start();
         }
         return mChannelDataManager;
@@ -199,18 +294,24 @@ public class TvApplication extends Application implements ApplicationSingletons 
     /**
      * Returns {@link DvrDataManager}.
      */
+    @TargetApi(Build.VERSION_CODES.N)
     @Override
     public DvrDataManager getDvrDataManager() {
         if (mDvrDataManager == null) {
-            if(SystemProperties.USE_IN_MEMORY_DVR_DB.getValue()){
-                mDvrDataManager = new DvrDataManagerInMemoryImpl(this);
-            } else {
-                DvrDataManagerImpl dvrDataManager = new DvrDataManagerImpl(this);
-                mDvrDataManager = dvrDataManager;
-                dvrDataManager.start();
-            }
+            DvrDataManagerImpl dvrDataManager = new DvrDataManagerImpl(this, Clock.SYSTEM);
+            mDvrDataManager = dvrDataManager;
+            dvrDataManager.start();
         }
         return mDvrDataManager;
+    }
+
+    /**
+     * Returns {@link DvrStorageStatusManager}.
+     */
+    @TargetApi(Build.VERSION_CODES.N)
+    @Override
+    public DvrStorageStatusManager getDvrStorageStatusManager() {
+        return mDvrStorageStatusManager;
     }
 
     /**
@@ -218,6 +319,10 @@ public class TvApplication extends Application implements ApplicationSingletons 
      */
     @Override
     public TvInputManagerHelper getTvInputManagerHelper() {
+        if (mTvInputManagerHelper == null) {
+            mTvInputManagerHelper = new TvInputManagerHelper(this);
+            mTvInputManagerHelper.start();
+        }
         return mTvInputManagerHelper;
     }
 
@@ -227,6 +332,26 @@ public class TvApplication extends Application implements ApplicationSingletons 
     @Override
     public MainActivityWrapper getMainActivityWrapper() {
         return mMainActivityWrapper;
+    }
+
+    /**
+     * Returns the {@link AccountHelper}.
+     */
+    @Override
+    public AccountHelper getAccountHelper() {
+        if (mAccountHelper == null) {
+            mAccountHelper = new AccountHelper(getApplicationContext());
+        }
+        return mAccountHelper;
+    }
+
+    @Override
+    public RemoteConfig getRemoteConfig() {
+        if (mRemoteConfig == null) {
+            // No need to synchronize this, it does not hurt to create two and throw one away.
+            mRemoteConfig = DefaultConfigManager.createInstance(this).getRemoteConfig();
+        }
+        return mRemoteConfig;
     }
 
     /**
@@ -256,7 +381,9 @@ public class TvApplication extends Application implements ApplicationSingletons 
         boolean hasTunerInput = false;
         for (TvInputInfo input : tvInputs) {
             if (input.isPassthroughInput()) {
-                ++inputCount;
+                if (!input.isHidden(this)) {
+                    ++inputCount;
+                }
             } else if (!hasTunerInput) {
                 hasTunerInput = true;
                 ++inputCount;
@@ -310,17 +437,38 @@ public class TvApplication extends Application implements ApplicationSingletons 
      * {@link SetupUtils}.
      */
     public void handleInputCountChanged() {
+        handleInputCountChanged(false, false, false);
+    }
+
+    /**
+     * Checks the input counts and enable/disable TvActivity. Also updates the input list in
+     * {@link SetupUtils}.
+     *
+     * @param calledByTunerServiceChanged true if it is called when TunerTvInputService
+     *        is enabled or disabled.
+     * @param tunerServiceEnabled it's available only when calledByTunerServiceChanged is true.
+     * @param dontKillApp when TvActivity is enabled or disabled by this method, the app restarts
+     *        by default. But, if dontKillApp is true, the app won't restart.
+     */
+    public void handleInputCountChanged(boolean calledByTunerServiceChanged,
+            boolean tunerServiceEnabled, boolean dontKillApp) {
         TvInputManager inputManager = (TvInputManager) getSystemService(Context.TV_INPUT_SERVICE);
-        boolean enable = false;
-        if (Features.UNHIDE.isEnabled(TvApplication.this)) {
-            enable = true;
-        } else {
+        boolean enable = (calledByTunerServiceChanged && tunerServiceEnabled)
+                || Features.UNHIDE.isEnabled(TvApplication.this);
+        if (!enable) {
             List<TvInputInfo> inputs = inputManager.getTvInputList();
+            boolean skipTunerInputCheck = false;
             // Enable the TvActivity only if there is at least one tuner type input.
-            for (TvInputInfo input : inputs) {
-                if (input.getType() == TvInputInfo.TYPE_TUNER) {
-                    enable = true;
-                    break;
+            if (!skipTunerInputCheck) {
+                for (TvInputInfo input : inputs) {
+                    if (calledByTunerServiceChanged && !tunerServiceEnabled
+                            && TunerTvInputService.getInputId(this).equals(input.getId())) {
+                        continue;
+                    }
+                    if (input.getType() == TvInputInfo.TYPE_TUNER) {
+                        enable = true;
+                        break;
+                    }
                 }
             }
             if (DEBUG) Log.d(TAG, "Enable MainActivity: " + enable);
@@ -330,8 +478,34 @@ public class TvApplication extends Application implements ApplicationSingletons 
         int newState = enable ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED :
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
         if (packageManager.getComponentEnabledSetting(name) != newState) {
-            packageManager.setComponentEnabledSetting(name, newState, 0);
+            packageManager.setComponentEnabledSetting(name, newState,
+                    dontKillApp ? PackageManager.DONT_KILL_APP : 0);
         }
         SetupUtils.getInstance(TvApplication.this).onInputListUpdated(inputManager);
+    }
+
+    /**
+     * Returns the @{@link ApplicationSingletons} using the application context.
+     */
+    public static ApplicationSingletons getSingletons(Context context) {
+        return (ApplicationSingletons) context.getApplicationContext();
+    }
+
+    /**
+     * Sets true, if TvApplication is running on the main process. If TvApplication runs on
+     * tuner process or other process, it sets false.
+     *
+     * Note: it should be called at the beginning of Service.onCreate Activity.onCreate, or
+     * BroadcastReceiver.onCreate. When it is firstly called after launch, it runs process
+     * specific initializations.
+     */
+    public static void setCurrentRunningProcess(Context context, boolean isMainProcess) {
+        if (context.getApplicationContext() instanceof TvApplication) {
+            TvApplication tvApplication = (TvApplication) context.getApplicationContext();
+            tvApplication.setCurrentRunningProcess(isMainProcess);
+        } else {
+            // Application context can be MockTvApplication.
+            Log.w(TAG, "It is not a context of TvApplication");
+        }
     }
 }

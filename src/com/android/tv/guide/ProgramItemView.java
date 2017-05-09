@@ -16,9 +16,8 @@
 
 package com.android.tv.guide;
 
-import android.app.AlertDialog;
+import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
@@ -35,6 +34,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.android.tv.ApplicationSingletons;
 import com.android.tv.MainActivity;
@@ -43,15 +43,14 @@ import com.android.tv.TvApplication;
 import com.android.tv.analytics.Tracker;
 import com.android.tv.common.feature.CommonFeatures;
 import com.android.tv.data.Channel;
-import com.android.tv.data.Program;
 import com.android.tv.dvr.DvrManager;
-import com.android.tv.dvr.Recording;
+import com.android.tv.dvr.data.ScheduledRecording;
+import com.android.tv.dvr.ui.DvrUiHelper;
 import com.android.tv.guide.ProgramManager.TableEntry;
+import com.android.tv.util.ToastUtils;
 import com.android.tv.util.Utils;
 
 import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public class ProgramItemView extends TextView {
@@ -59,9 +58,6 @@ public class ProgramItemView extends TextView {
 
     private static final long FOCUS_UPDATE_FREQUENCY = TimeUnit.SECONDS.toMillis(1);
     private static final int MAX_PROGRESS = 10000; // From android.widget.ProgressBar.MAX_VALUE
-
-    private static final int ACTION_RECORD_PROGRAM = 100;
-    private static final int ACTION_RECORD_SEASON = 101;
 
     // State indicating the focused program is the current program
     private static final int[] STATE_CURRENT_PROGRAM = { R.attr.state_current_program };
@@ -71,11 +67,13 @@ public class ProgramItemView extends TextView {
 
     private static int sVisibleThreshold;
     private static int sItemPadding;
+    private static int sCompoundDrawablePadding;
     private static TextAppearanceSpan sProgramTitleStyle;
     private static TextAppearanceSpan sGrayedOutProgramTitleStyle;
     private static TextAppearanceSpan sEpisodeTitleStyle;
     private static TextAppearanceSpan sGrayedOutEpisodeTitleStyle;
 
+    private DvrManager mDvrManager;
     private TableEntry mTableEntry;
     private int mMaxWidthForRipple;
     private int mTextWidth;
@@ -89,13 +87,16 @@ public class ProgramItemView extends TextView {
         @Override
         public void onClick(final View view) {
             TableEntry entry = ((ProgramItemView) view).mTableEntry;
+            if (entry == null) {
+                //do nothing
+                return;
+            }
             ApplicationSingletons singletons = TvApplication.getSingletons(view.getContext());
             Tracker tracker = singletons.getTracker();
             tracker.sendEpgItemClicked();
+            final MainActivity tvActivity = (MainActivity) view.getContext();
+            final Channel channel = tvActivity.getChannelDataManager().getChannel(entry.channelId);
             if (entry.isCurrentProgram()) {
-                final MainActivity tvActivity = (MainActivity) view.getContext();
-                final Channel channel = tvActivity.getChannelDataManager()
-                        .getChannel(entry.channelId);
                 view.postDelayed(new Runnable() {
                     @Override
                     public void run() {
@@ -105,78 +106,32 @@ public class ProgramItemView extends TextView {
                 }, entry.getWidth() > ((ProgramItemView) view).mMaxWidthForRipple ? 0
                         : view.getResources()
                                 .getInteger(R.integer.program_guide_ripple_anim_duration));
-            } else if (CommonFeatures.DVR.isEnabled(view.getContext())) {
-                final MainActivity tvActivity = (MainActivity) view.getContext();
-                final DvrManager dvrManager = singletons.getDvrManager();
-                final Channel channel = tvActivity.getChannelDataManager()
-                        .getChannel(entry.channelId);
-                if (dvrManager.canRecord(channel.getInputId())) {
-                    showDvrDialog(view, entry, dvrManager);
+            } else if (entry.program != null && CommonFeatures.DVR.isEnabled(view.getContext())) {
+                DvrManager dvrManager = singletons.getDvrManager();
+                if (entry.entryStartUtcMillis > System.currentTimeMillis()
+                        && dvrManager.isProgramRecordable(entry.program)) {
+                    if (entry.scheduledRecording == null) {
+                        DvrUiHelper.checkStorageStatusAndShowErrorMessage(tvActivity,
+                                channel.getInputId(), new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        DvrUiHelper.requestRecordingFutureProgram(tvActivity,
+                                                entry.program, false);
+                                    }
+                                });
+                    } else {
+                        dvrManager.removeScheduledRecording(entry.scheduledRecording);
+                        String msg = view.getResources().getString(
+                                R.string.dvr_schedules_deletion_info, entry.program.getTitle());
+                        ToastUtils.show(view.getContext(), msg, Toast.LENGTH_SHORT);
+                    }
+                } else {
+                    ToastUtils.show(view.getContext(), view.getResources()
+                            .getString(R.string.dvr_msg_cannot_record_program), Toast.LENGTH_SHORT);
                 }
             }
-        }
-
-        private void showDvrDialog(final View view, TableEntry entry, final DvrManager dvrManager) {
-            List<CharSequence> items = new ArrayList<>();
-            final List<Integer> actions = new ArrayList<>();
-            // TODO: the items can be changed by the state of the program. For example,
-            // if the program is already added in scheduler, we need to show an item to
-            // delete the recording schedule.
-            items.add(view.getResources().getString(R.string.epg_dvr_record_program));
-            actions.add(ACTION_RECORD_PROGRAM);
-            items.add(view.getResources().getString(R.string.epg_dvr_record_season));
-            actions.add(ACTION_RECORD_SEASON);
-
-            final Program program = entry.program;
-            final List<Recording> conflicts = dvrManager
-                    .getScheduledRecordingsThatConflict(program);
-            // TODO: it is a tentative UI. Don't publish the UI.
-            DialogInterface.OnClickListener onClickListener
-                    = new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(final DialogInterface dialog, int which) {
-                    if (actions.get(which) == ACTION_RECORD_PROGRAM) {
-                        if (conflicts.isEmpty()) {
-                            dvrManager.addSchedule(program, conflicts);
-                        } else {
-                            showConflictDialog(view, dvrManager, program, conflicts);
-                        }
-                    } else if (actions.get(which) == ACTION_RECORD_SEASON) {
-                        dvrManager.addSeasonSchedule(program);
-                    }
-                    dialog.dismiss();
-                }
-            };
-            new AlertDialog.Builder(view.getContext())
-                    .setItems(items.toArray(new CharSequence[items.size()]), onClickListener)
-                    .create()
-                    .show();
         }
     };
-
-    private static void showConflictDialog(final View view, final DvrManager dvrManager,
-            final Program program, final List<Recording> conflicts) {
-        DialogInterface.OnClickListener conflictClickListener
-                = new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                if (which == AlertDialog.BUTTON_POSITIVE) {
-                    dvrManager.addSchedule(program, conflicts);
-                    dialog.dismiss();
-                }
-            }
-        };
-        StringBuilder sb = new StringBuilder();
-        for (Recording r : conflicts) {
-            sb.append(r.toString()).append('\n');
-        }
-        new AlertDialog.Builder(view.getContext()).setTitle(R.string.dvr_epg_conflict_dialog_title)
-                .setMessage(sb.toString())
-                .setPositiveButton(R.string.dvr_epg_record, conflictClickListener)
-                .setNegativeButton(R.string.dvr_epg_do_not_record, conflictClickListener)
-                .create()
-                .show();
-    }
 
     private static final View.OnFocusChangeListener ON_FOCUS_CHANGED =
             new View.OnFocusChangeListener() {
@@ -198,6 +153,10 @@ public class ProgramItemView extends TextView {
         public void run() {
             refreshDrawableState();
             TableEntry entry = mTableEntry;
+            if (entry == null) {
+                //do nothing
+                return;
+            }
             if (entry.isCurrentProgram()) {
                 Drawable background = getBackground();
                 int progress = getProgress(entry.entryStartUtcMillis, entry.entryEndUtcMillis);
@@ -220,6 +179,9 @@ public class ProgramItemView extends TextView {
 
     public ProgramItemView(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
+        setOnClickListener(ON_CLICKED);
+        setOnFocusChangeListener(ON_FOCUS_CHANGED);
+        mDvrManager = TvApplication.getSingletons(getContext()).getDvrManager();
     }
 
     private void initIfNeeded() {
@@ -232,15 +194,18 @@ public class ProgramItemView extends TextView {
                 R.dimen.program_guide_table_item_visible_threshold);
 
         sItemPadding = res.getDimensionPixelOffset(R.dimen.program_guide_table_item_padding);
+        sCompoundDrawablePadding = res.getDimensionPixelOffset(
+                R.dimen.program_guide_table_item_compound_drawable_padding);
 
-        ColorStateList programTitleColor = ColorStateList.valueOf(Utils.getColor(res,
-                R.color.program_guide_table_item_program_title_text_color));
-        ColorStateList grayedOutProgramTitleColor = Utils.getColorStateList(res,
-                R.color.program_guide_table_item_grayed_out_program_text_color);
-        ColorStateList episodeTitleColor = ColorStateList.valueOf(Utils.getColor(res,
-                R.color.program_guide_table_item_program_episode_title_text_color));
-        ColorStateList grayedOutEpisodeTitleColor = ColorStateList.valueOf(Utils.getColor(res,
-                R.color.program_guide_table_item_grayed_out_program_episode_title_text_color));
+        ColorStateList programTitleColor = ColorStateList.valueOf(res.getColor(
+                R.color.program_guide_table_item_program_title_text_color, null));
+        ColorStateList grayedOutProgramTitleColor = res.getColorStateList(
+                R.color.program_guide_table_item_grayed_out_program_text_color, null);
+        ColorStateList episodeTitleColor = ColorStateList.valueOf(res.getColor(
+                R.color.program_guide_table_item_program_episode_title_text_color, null));
+        ColorStateList grayedOutEpisodeTitleColor = ColorStateList.valueOf(res.getColor(
+                R.color.program_guide_table_item_grayed_out_program_episode_title_text_color,
+                null));
         int programTitleSize = res.getDimensionPixelSize(
                 R.dimen.program_guide_table_item_program_title_font_size);
         int episodeTitleSize = res.getDimensionPixelSize(
@@ -282,11 +247,10 @@ public class ProgramItemView extends TextView {
         return mTableEntry;
     }
 
-    public void onBind(TableEntry entry, ProgramListAdapter adapter) {
+    @SuppressLint("SwitchIntDef")
+    public void setValues(TableEntry entry, int selectedGenreId, long fromUtcMillis,
+            long toUtcMillis, String gapTitle) {
         mTableEntry = entry;
-        setOnClickListener(ON_CLICKED);
-        setOnFocusChangeListener(ON_FOCUS_CHANGED);
-        ProgramManager programManager = adapter.getProgramManager();
 
         ViewGroup.LayoutParams layoutParams = getLayoutParams();
         layoutParams.width = entry.getWidth();
@@ -303,17 +267,15 @@ public class ProgramItemView extends TextView {
             setText(null);
         } else {
             if (entry.isGap()) {
-                if (entry.isBlocked()) {
-                    title = adapter.getBlockedProgramTitle();
-                } else {
-                    title = adapter.getNoInfoProgramTitle();
-                }
+                title = gapTitle;
                 episode = null;
-            } else if (entry.hasGenre(programManager.getSelectedGenreId())) {
+            } else if (entry.hasGenre(selectedGenreId)) {
                 titleStyle = sProgramTitleStyle;
                 episodeStyle = sEpisodeTitleStyle;
             }
-
+            if (TextUtils.isEmpty(title)) {
+                title = getResources().getString(R.string.program_title_for_no_information);
+            }
             SpannableStringBuilder description = new SpannableStringBuilder();
             description.append(title);
             if (!TextUtils.isEmpty(episode)) {
@@ -336,16 +298,45 @@ public class ProgramItemView extends TextView {
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             setText(description);
+
+            // Sets recording icons if needed.
+            int iconResId = 0;
+            if (mTableEntry.scheduledRecording != null) {
+                if (mDvrManager.isConflicting(mTableEntry.scheduledRecording)) {
+                    iconResId = R.drawable.ic_warning_white_18dp;
+                } else {
+                    switch (mTableEntry.scheduledRecording.getState()) {
+                        case ScheduledRecording.STATE_RECORDING_NOT_STARTED:
+                            iconResId = R.drawable.ic_scheduled_recording;
+                            break;
+                        case ScheduledRecording.STATE_RECORDING_IN_PROGRESS:
+                            iconResId = R.drawable.ic_recording_program;
+                            break;
+                    }
+                }
+            }
+            setCompoundDrawablePadding(iconResId != 0 ? sCompoundDrawablePadding : 0);
+            setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, iconResId, 0);
         }
         measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
         mTextWidth = getMeasuredWidth() - getPaddingStart() - getPaddingEnd();
-        int start = GuideUtils.convertMillisToPixel(entry.entryStartUtcMillis);
-        int guideStart = GuideUtils.convertMillisToPixel(programManager.getFromUtcMillis());
-        layoutVisibleArea(guideStart - start);
-
         // Maximum width for us to use a ripple
-        mMaxWidthForRipple = GuideUtils.convertMillisToPixel(
-                programManager.getFromUtcMillis(), programManager.getToUtcMillis());
+        mMaxWidthForRipple = GuideUtils.convertMillisToPixel(fromUtcMillis, toUtcMillis);
+    }
+
+    /**
+     * Update programItemView to handle alignments of text.
+     */
+    public void updateVisibleArea() {
+        View parentView = ((View) getParent());
+        if (parentView == null) {
+            return;
+        }
+        if (getLayoutDirection() == LAYOUT_DIRECTION_LTR) {
+            layoutVisibleArea(parentView.getLeft() - getLeft(), getRight() - parentView.getRight());
+        } else  {
+            layoutVisibleArea(getRight() - parentView.getRight(), parentView.getLeft() - getLeft());
+        }
     }
 
     /**
@@ -357,31 +348,36 @@ public class ProgramItemView extends TextView {
      *      but do not wrap text less than 30min.
      *   3. Episode title is visible only if title isn't multi-line.
      *
-     * @param offset Offset of the start position from the enclosing view's start position.
+     * @param startOffset Offset of the start position from the enclosing view's start position.
+     * @param endOffset Offset of the end position from the enclosing view's end position.
      */
-     public void layoutVisibleArea(int offset) {
+     private void layoutVisibleArea(int startOffset, int endOffset) {
         int width = mTableEntry.getWidth();
-        int startPadding = Math.max(0, offset);
+        int startPadding = Math.max(0, startOffset);
+        int endPadding = Math.max(0, endOffset);
         int minWidth = Math.min(width, mTextWidth + 2 * sItemPadding);
         if (startPadding > 0 && width - startPadding < minWidth) {
             startPadding = Math.max(0, width - minWidth);
         }
+        if (endPadding > 0 && width - endPadding < minWidth) {
+            endPadding = Math.max(0, width - minWidth);
+        }
 
-        if (startPadding + sItemPadding != getPaddingStart()) {
+        if (startPadding + sItemPadding != getPaddingStart()
+                || endPadding + sItemPadding != getPaddingEnd()) {
             mPreventParentRelayout = true; // The size of this view is kept, no need to tell parent.
-            setPaddingRelative(startPadding + sItemPadding, 0, sItemPadding, 0);
+            setPaddingRelative(startPadding + sItemPadding, 0, endPadding + sItemPadding, 0);
             mPreventParentRelayout = false;
         }
     }
 
-    public void onUnbind() {
+    public void clearValues() {
         if (getHandler() != null) {
             getHandler().removeCallbacks(mUpdateFocus);
         }
 
         setTag(null);
-        setOnFocusChangeListener(null);
-        setOnClickListener(null);
+        mTableEntry = null;
     }
 
     private static int getProgress(long start, long end) {
