@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "e07dc62b_41fc9db9",
+        "filename": "OWNERS",
+        "patchSetId": 2
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1059999
+      },
+      "writtenOn": "2017-06-06T21:11:21Z",
+      "side": 1,
+      "message": "Please put only nchalko and shubang. Others left the team.",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 17
+      },
+      "revId": "95f00a0d7f434144a212f7e7418b0faf9fd0642b",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    }
+  ]
+}
