@@ -1,0 +1,10 @@
+Presubmit-Verified+1: Treehugger Robot <treehugger-gerrit@google.com>
+Code-Review+1: nchalko <nchalko@google.com>
+Code-Review+1: Sungtak Lee <taklee@google.com>
+Code-Review+2: Chih-hung Hsieh <chh@google.com>
+Verified+1: Chih-hung Hsieh <chh@google.com>
+Submitted-by: Chih-hung Hsieh <chh@google.com>
+Submitted-at: Thu, 02 Nov 2017 18:06:16 +0000
+Reviewed-on: https://android-review.googlesource.com/527361
+Project: platform/packages/apps/TV
+Branch: refs/heads/master
