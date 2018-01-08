@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "a13f05a0_403d74ad",
+        "filename": "jni/DvbManager.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2018-01-08T04:53:20Z",
+      "side": 1,
+      "message": "My C++ is weak, but why is this needed?",
+      "range": {
+        "startLine": 97,
+        "startChar": 0,
+        "endLine": 100,
+        "endChar": 5
+      },
+      "revId": "e1bbccd5af911ffcbc6c7144d07b454f13eb102f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    }
+  ]
+}
