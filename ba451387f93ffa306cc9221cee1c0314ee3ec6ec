@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "e37ebcd1_0ca12891",
+        "filename": "version.mk",
+        "patchSetId": 2
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1074628
+      },
+      "writtenOn": "2018-02-20T22:06:46Z",
+      "side": 1,
+      "message": "This would need to be BUILD_NUMBER_FROM_FILE too",
+      "range": {
+        "startLine": 102,
+        "startChar": 97,
+        "endLine": 102,
+        "endChar": 109
+      },
+      "revId": "ba451387f93ffa306cc9221cee1c0314ee3ec6ec",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
