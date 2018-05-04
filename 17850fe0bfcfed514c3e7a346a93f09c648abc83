@@ -46,6 +46,30 @@
       "revId": "17850fe0bfcfed514c3e7a346a93f09c648abc83",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ddd7137b_b94ea1fc",
+        "filename": "common/src/com/android/tv/common/ui/setup/SetupGuidedStepFragment.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2018-05-04T18:18:23Z",
+      "side": 1,
+      "message": "What will happen in google3 ?",
+      "parentUuid": "ff6278d0_803a7587",
+      "range": {
+        "startLine": 61,
+        "startChar": 42,
+        "endLine": 61,
+        "endChar": 72
+      },
+      "revId": "17850fe0bfcfed514c3e7a346a93f09c648abc83",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
