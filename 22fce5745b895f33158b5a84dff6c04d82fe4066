@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "23873f9a_5f61181e",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 1
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2018-10-16T13:51:16Z",
+      "side": 1,
+      "message": "I don\u0027t see the ratings listed here.",
+      "range": {
+        "startLine": 102,
+        "startChar": 11,
+        "endLine": 102,
+        "endChar": 37
+      },
+      "revId": "22fce5745b895f33158b5a84dff6c04d82fe4066",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "60986200_bba26e83",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 1
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2018-10-16T13:51:16Z",
+      "side": 1,
+      "message": "I don\u0027t see the ratings listed here.",
+      "range": {
+        "startLine": 108,
+        "startChar": 11,
+        "endLine": 108,
+        "endChar": 35
+      },
+      "revId": "22fce5745b895f33158b5a84dff6c04d82fe4066",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "b4c05dd1_b9aed43b",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 1
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2018-10-16T13:51:16Z",
+      "side": 1,
+      "message": "I don\u0027t see the ratings here.",
+      "range": {
+        "startLine": 114,
+        "startChar": 12,
+        "endLine": 114,
+        "endChar": 46
+      },
+      "revId": "22fce5745b895f33158b5a84dff6c04d82fe4066",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
