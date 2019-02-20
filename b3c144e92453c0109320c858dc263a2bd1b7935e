@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "643684fd_69468fa8",
+        "filename": "res/xml/tv_content_rating_systems.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 291,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-02-20T23:30:45Z",
+      "side": 1,
+      "message": "If I recall correctly, there is a different rating system in Hong Kong, right?",
+      "range": {
+        "startLine": 291,
+        "startChar": 29,
+        "endLine": 291,
+        "endChar": 31
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
