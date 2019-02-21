@@ -2,6 +2,121 @@
   "comments": [
     {
       "key": {
+        "uuid": "13c7ebf0_15180a1d",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 2
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-02-21T22:23:28Z",
+      "side": 1,
+      "message": "Maybe this one from gov website is better:\nhttps://bsa.govt.nz/images/03_BSA_FREE-TO-AIR-TV_CLASSIFICATIONS_DRAFT.pdf",
+      "range": {
+        "startLine": 102,
+        "startChar": 4,
+        "endLine": 102,
+        "endChar": 87
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "96718043_22c268ab",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 2
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-02-21T22:23:28Z",
+      "side": 1,
+      "message": "The doc is not accessible. There is another one:\nhttp://www.fpb.org.za/ratings/\n\nNot sure which rating system is more commonly used in ZA.",
+      "range": {
+        "startLine": 108,
+        "startChar": 12,
+        "endLine": 108,
+        "endChar": 66
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "042a78ab_bf9c246f",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 166,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-02-21T22:23:28Z",
+      "side": 1,
+      "message": "There are 2 content rating system in nz: free-to-air and pay TV:\nhttps://bsa.govt.nz/images/codebook/160304_12_BSA_CODE_OF_CONDUCT_BOOK_FINAL.pdf\n\nSo maybe description_nz_fta_tv_g?",
+      "range": {
+        "startLine": 166,
+        "startChar": 18,
+        "endLine": 166,
+        "endChar": 37
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ed6796a8_e86f96d2",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-02-21T22:23:28Z",
+      "side": 1,
+      "message": "What about using the descriptions in\nhttps://bsa.govt.nz/images/03_BSA_FREE-TO-AIR-TV_CLASSIFICATIONS_DRAFT.pdf ?",
+      "range": {
+        "startLine": 167,
+        "startChar": 62,
+        "endLine": 167,
+        "endChar": 75
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ae64c3ed_2111cc5e",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-02-21T22:23:28Z",
+      "side": 1,
+      "message": "Why not translatable?",
+      "range": {
+        "startLine": 172,
+        "startChar": 42,
+        "endLine": 172,
+        "endChar": 62
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "643684fd_69468fa8",
         "filename": "res/xml/tv_content_rating_systems.xml",
         "patchSetId": 2
