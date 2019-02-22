@@ -137,6 +137,30 @@
       "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "c534bcb1_488ee59a",
+        "filename": "res/xml/tv_content_rating_systems.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 291,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-02-22T07:03:19Z",
+      "side": 1,
+      "message": "Both china and hong kong are adapted DVB standard.",
+      "parentUuid": "643684fd_69468fa8",
+      "range": {
+        "startLine": 291,
+        "startChar": 29,
+        "endLine": 291,
+        "endChar": 31
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
