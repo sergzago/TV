@@ -161,6 +161,30 @@
       "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "5fb709af_43f2822a",
+        "filename": "res/xml/tv_content_rating_systems.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 291,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-02-22T18:47:12Z",
+      "side": 1,
+      "message": "According to section 8 in\nhttps://www.coms-auth.hk/filemanager/common/policies_regulations/cop/code_tvprog_e.pdf\n\nThey use PG, M, etc for the content ratings, while that system is not used in mainland China.",
+      "parentUuid": "c534bcb1_488ee59a",
+      "range": {
+        "startLine": 291,
+        "startChar": 29,
+        "endLine": 291,
+        "endChar": 31
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
