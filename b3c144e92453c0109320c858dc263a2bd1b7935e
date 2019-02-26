@@ -49,6 +49,30 @@
     },
     {
       "key": {
+        "uuid": "31dc0ba6_b65a5b75",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 2
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-02-26T21:37:01Z",
+      "side": 1,
+      "message": "Agree this is not the specification,  but note this document is shown to users, so it should be a link that is available and useful to users, describing the ratings in awy useful to users. (aka parents)\n\nWe can link include this as \"implementations details\" or something like that.",
+      "parentUuid": "1d71b290_de6168d9",
+      "range": {
+        "startLine": 102,
+        "startChar": 4,
+        "endLine": 102,
+        "endChar": 87
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "96718043_22c268ab",
         "filename": "assets/rating_sources.html",
         "patchSetId": 2
@@ -84,6 +108,30 @@
       "side": 1,
       "message": "It\u0027s not a free document but it\u0027s a broadcast specification document that is necessary to implement broadcast stack to support the rating system in South Africa.\n\n\u003eNot sure which rating system is more commonly used in ZA.\nThe rating system which is most commonly used in South Africa is the one which is defined in SANS 10352 IDTV Committee.pdf.",
       "parentUuid": "96718043_22c268ab",
+      "range": {
+        "startLine": 108,
+        "startChar": 12,
+        "endLine": 108,
+        "endChar": 66
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ba497700_8a57b970",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 2
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-02-26T21:37:01Z",
+      "side": 1,
+      "message": "Same comment this should specify the ratings in a way useful to the users.",
+      "parentUuid": "d7ea9057_da8b8e87",
       "range": {
         "startLine": 108,
         "startChar": 12,
@@ -190,6 +238,30 @@
     },
     {
       "key": {
+        "uuid": "184d5001_1adc4667",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-02-26T21:37:01Z",
+      "side": 1,
+      "message": "I completely disagree.  The nz rating  are specified by the BSZ\n\nThe transmission rules specify a DVB rating and its associated NZ rating.",
+      "parentUuid": "fdb6b22e_bc4cd4e1",
+      "range": {
+        "startLine": 167,
+        "startChar": 62,
+        "endLine": 167,
+        "endChar": 75
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "ae64c3ed_2111cc5e",
         "filename": "res/values/rating_system_strings.xml",
         "patchSetId": 2
@@ -234,6 +306,30 @@
       "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ba6064cf_4d5b4603",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-02-26T21:37:01Z",
+      "side": 1,
+      "message": "Ok we will mark them as translatable.",
+      "parentUuid": "5fa9c238_1435e902",
+      "range": {
+        "startLine": 172,
+        "startChar": 42,
+        "endLine": 172,
+        "endChar": 62
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
