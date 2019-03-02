@@ -333,6 +333,75 @@
     },
     {
       "key": {
+        "uuid": "0d766b65_aad64a1d",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-03-02T01:27:27Z",
+      "side": 1,
+      "message": "Suitable for all audiences.\n\nSince the mentioned document is written in Thai. We asked a colleague who can read Thai for help. This string and the following ones are recommended by him.\nI was wondering whether there is an official English version of this strings?",
+      "range": {
+        "startLine": 184,
+        "startChar": 61,
+        "endLine": 184,
+        "endChar": 84
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "b36a0502_36830874",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-03-02T01:27:27Z",
+      "side": 1,
+      "message": "Parental guidance suggested for viewers age 13 and below.",
+      "range": {
+        "startLine": 185,
+        "startChar": 61,
+        "endLine": 185,
+        "endChar": 166
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "35fc2c1b_d582c104",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-03-02T01:27:27Z",
+      "side": 1,
+      "message": "Parental guidance suggested for viewers age 18 and below.",
+      "range": {
+        "startLine": 186,
+        "startChar": 61,
+        "endLine": 186,
+        "endChar": 166
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "643684fd_69468fa8",
         "filename": "res/xml/tv_content_rating_systems.xml",
         "patchSetId": 2
