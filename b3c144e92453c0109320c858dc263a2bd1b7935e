@@ -73,6 +73,30 @@
     },
     {
       "key": {
+        "uuid": "4923bffd_56d6010b",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 2
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-04T06:07:19Z",
+      "side": 1,
+      "message": "I understood and will fix as you suggested.",
+      "parentUuid": "31dc0ba6_b65a5b75",
+      "range": {
+        "startLine": 102,
+        "startChar": 4,
+        "endLine": 102,
+        "endChar": 87
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "96718043_22c268ab",
         "filename": "assets/rating_sources.html",
         "patchSetId": 2
@@ -132,6 +156,30 @@
       "side": 1,
       "message": "Same comment this should specify the ratings in a way useful to the users.",
       "parentUuid": "d7ea9057_da8b8e87",
+      "range": {
+        "startLine": 108,
+        "startChar": 12,
+        "endLine": 108,
+        "endChar": 66
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "03f83243_90e0aeb4",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 2
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-04T06:07:19Z",
+      "side": 1,
+      "message": "I will fix as you suggested.",
+      "parentUuid": "ba497700_8a57b970",
       "range": {
         "startLine": 108,
         "startChar": 12,
@@ -250,6 +298,30 @@
       "side": 1,
       "message": "I completely disagree.  The nz rating  are specified by the BSZ\n\nThe transmission rules specify a DVB rating and its associated NZ rating.",
       "parentUuid": "fdb6b22e_bc4cd4e1",
+      "range": {
+        "startLine": 167,
+        "startChar": 62,
+        "endLine": 167,
+        "endChar": 75
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "c2551b2f_e79a0e98",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-04T06:07:19Z",
+      "side": 1,
+      "message": "Could you let me know what is the BSZ? (BSA?)\nWe also agreed NZ ratings !\u003d DVB ratings.\nso will fix descriptions as you suggested.",
+      "parentUuid": "184d5001_1adc4667",
       "range": {
         "startLine": 167,
         "startChar": 62,
