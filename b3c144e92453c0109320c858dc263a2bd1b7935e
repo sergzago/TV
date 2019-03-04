@@ -523,6 +523,30 @@
     },
     {
       "key": {
+        "uuid": "f01e0977_4798be87",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1105338
+      },
+      "writtenOn": "2019-03-04T23:39:08Z",
+      "side": 1,
+      "message": "Ah right. I think \"below 13\" is more correct than \"13 and below\".",
+      "parentUuid": "9bc1abbc_aa6f92a9",
+      "range": {
+        "startLine": 185,
+        "startChar": 61,
+        "endLine": 185,
+        "endChar": 166
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "35fc2c1b_d582c104",
         "filename": "res/values/rating_system_strings.xml",
         "patchSetId": 2
@@ -558,6 +582,30 @@
       "side": 1,
       "message": "Thai - รายการที่เหมาะสมกับผู้ชมที่มีอายุ 18 ปีขึ้นไปผู้ชมที่มีอายุน้อยกว่า 18 ปี ควร ได้รับคำแนะนำ\nEng - Items that are suitable for audiences aged 18 and over. Audiences younger than 18 should be advised\nby google translation.\nperhaps \"below\" is not suitable?",
       "parentUuid": "35fc2c1b_d582c104",
+      "range": {
+        "startLine": 186,
+        "startChar": 61,
+        "endLine": 186,
+        "endChar": 166
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "c1a26b6b_32ffeacb",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1105338
+      },
+      "writtenOn": "2019-03-04T23:39:08Z",
+      "side": 1,
+      "message": "Same here: \"below 18\" is more correct than \"18 and below\".",
+      "parentUuid": "44d7a867_7acb873a",
       "range": {
         "startLine": 186,
         "startChar": 61,
