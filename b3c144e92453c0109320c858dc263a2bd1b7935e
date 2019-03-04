@@ -452,6 +452,30 @@
     },
     {
       "key": {
+        "uuid": "72d4fe37_4139ceba",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-04T09:22:42Z",
+      "side": 1,
+      "message": "I confirmed(SONY internally) that there is not an official English version.\nSo all the descriptions(for Thai) were translated by SONY.\nPlease kindly let us know if something is wrong.",
+      "parentUuid": "2037245e_f3a377ca",
+      "range": {
+        "startLine": 184,
+        "startChar": 61,
+        "endLine": 184,
+        "endChar": 84
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "b36a0502_36830874",
         "filename": "res/values/rating_system_strings.xml",
         "patchSetId": 2
