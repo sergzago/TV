@@ -428,6 +428,30 @@
     },
     {
       "key": {
+        "uuid": "2037245e_f3a377ca",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-04T08:53:05Z",
+      "side": 1,
+      "message": "We are checking whether there is an official English version.\n\nonly TH_TV_10, TH_TV_13 and TH_TV_18 are pointed out. how about others?(TH_TV_4, TH_TV_6, TH_TV_19)?",
+      "parentUuid": "0d766b65_aad64a1d",
+      "range": {
+        "startLine": 184,
+        "startChar": 61,
+        "endLine": 184,
+        "endChar": 84
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "b36a0502_36830874",
         "filename": "res/values/rating_system_strings.xml",
         "patchSetId": 2
@@ -451,6 +475,30 @@
     },
     {
       "key": {
+        "uuid": "9bc1abbc_aa6f92a9",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-04T08:53:05Z",
+      "side": 1,
+      "message": "Thai - รายการที่เหมาะสมกับผู้ชมที่มีอายุ 13 ปีขึ้นไปผู้ชมที่มีอายุน้อยกว่า 13 ปี ควร ได้รับคำแนะนำ\nEng - Items that are suitable for audiences aged 13 years and older. Audiences younger than 13 years should be advised.\nby google translation.\nperhaps \"below\" is not suitable?",
+      "parentUuid": "b36a0502_36830874",
+      "range": {
+        "startLine": 185,
+        "startChar": 61,
+        "endLine": 185,
+        "endChar": 166
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "35fc2c1b_d582c104",
         "filename": "res/values/rating_system_strings.xml",
         "patchSetId": 2
@@ -462,6 +510,30 @@
       "writtenOn": "2019-03-02T01:27:27Z",
       "side": 1,
       "message": "Parental guidance suggested for viewers age 18 and below.",
+      "range": {
+        "startLine": 186,
+        "startChar": 61,
+        "endLine": 186,
+        "endChar": 166
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "44d7a867_7acb873a",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-04T08:53:05Z",
+      "side": 1,
+      "message": "Thai - รายการที่เหมาะสมกับผู้ชมที่มีอายุ 18 ปีขึ้นไปผู้ชมที่มีอายุน้อยกว่า 18 ปี ควร ได้รับคำแนะนำ\nEng - Items that are suitable for audiences aged 18 and over. Audiences younger than 18 should be advised\nby google translation.\nperhaps \"below\" is not suitable?",
+      "parentUuid": "35fc2c1b_d582c104",
       "range": {
         "startLine": 186,
         "startChar": 61,
