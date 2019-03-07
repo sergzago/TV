@@ -97,6 +97,30 @@
     },
     {
       "key": {
+        "uuid": "a672e4e4_41a670a2",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 2
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-07T00:45:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4923bffd_56d6010b",
+      "range": {
+        "startLine": 102,
+        "startChar": 4,
+        "endLine": 102,
+        "endChar": 87
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "96718043_22c268ab",
         "filename": "assets/rating_sources.html",
         "patchSetId": 2
@@ -192,6 +216,30 @@
     },
     {
       "key": {
+        "uuid": "d8ae8c79_9ccfb5a1",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 2
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-07T00:45:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "03f83243_90e0aeb4",
+      "range": {
+        "startLine": 108,
+        "startChar": 12,
+        "endLine": 108,
+        "endChar": 66
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "042a78ab_bf9c246f",
         "filename": "res/values/rating_system_strings.xml",
         "patchSetId": 2
@@ -236,6 +284,30 @@
       "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "37324d69_440cc23a",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 166,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-07T00:45:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a64741ee_ee344cae",
+      "range": {
+        "startLine": 166,
+        "startChar": 18,
+        "endLine": 166,
+        "endChar": 37
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -331,6 +403,30 @@
       "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "036a9842_246bea69",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-07T00:45:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c2551b2f_e79a0e98",
+      "range": {
+        "startLine": 167,
+        "startChar": 62,
+        "endLine": 167,
+        "endChar": 75
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -758,6 +854,30 @@
       "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "92e65169_bb1320d2",
+        "filename": "res/xml/tv_content_rating_systems.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 291,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-07T00:45:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "06bfb413_e3593252",
+      "range": {
+        "startLine": 291,
+        "startChar": 29,
+        "endLine": 291,
+        "endChar": 31
+      },
+      "revId": "b3c144e92453c0109320c858dc263a2bd1b7935e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
