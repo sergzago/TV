@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "169057e7_4be8960e",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 3
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-03-15T17:27:56Z",
+      "side": 1,
+      "message": "What about also changing this to match rating_sources.html?",
+      "range": {
+        "startLine": 165,
+        "startChar": 9,
+        "endLine": 165,
+        "endChar": 34
+      },
+      "revId": "dd6586dc125ab2c679fbce6fa97a3923e324cd6d",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "238ff7f4_1a46b31e",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 3
+      },
+      "lineNbr": 171,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-03-15T17:27:56Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 171,
+        "startChar": 9,
+        "endLine": 171,
+        "endChar": 32
+      },
+      "revId": "dd6586dc125ab2c679fbce6fa97a3923e324cd6d",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
