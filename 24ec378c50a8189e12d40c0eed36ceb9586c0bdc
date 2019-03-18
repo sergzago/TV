@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "18684dc4_3290ba18",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 4
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-03-18T17:20:17Z",
+      "side": 1,
+      "message": "These ratings are different from those in http://www.fpb.org.za/ratings/. Are there more than one rating systems for ZA?",
+      "range": {
+        "startLine": 178,
+        "startChar": 17,
+        "endLine": 178,
+        "endChar": 40
+      },
+      "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
