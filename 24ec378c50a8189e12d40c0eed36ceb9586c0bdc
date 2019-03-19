@@ -22,6 +22,30 @@
       "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "b0aa8311_ad490354",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 4
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-19T11:06:54Z",
+      "side": 1,
+      "message": "This may differ from specification(SANS 10352)\u0027s definition of rating to fit broadcast operations.\ne.g Australia\u0027s case, definition of Australia Government Web\u0027s parental guideline differs from specification(AS 4933).",
+      "parentUuid": "18684dc4_3290ba18",
+      "range": {
+        "startLine": 178,
+        "startChar": 17,
+        "endLine": 178,
+        "endChar": 40
+      },
+      "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
