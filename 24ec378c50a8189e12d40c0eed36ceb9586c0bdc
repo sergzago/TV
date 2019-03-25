@@ -70,6 +70,30 @@
       "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "b67f83d7_78f587b6",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 4
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-03-25T01:29:32Z",
+      "side": 1,
+      "message": "We do agree to use public document(free) for users.\nbut we have to use broadcast specification(SANS 10352)\u0027s reference in this case since\n1. definitions of public web\u0027s parental guideline differs from specification(SANS 10352).\n2. Broadcast Rating should always meet broadcast Rating specifications(SANS 10352).\n\nSo it seems there are two choices.\nDo not add reference URL, or add reference URL for paid public document(SANS 10352).",
+      "parentUuid": "32a4e75d_eba45a4f",
+      "range": {
+        "startLine": 178,
+        "startChar": 17,
+        "endLine": 178,
+        "endChar": 40
+      },
+      "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
