@@ -94,6 +94,30 @@
       "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "cbfa09e2_7d7e744a",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 4
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-04-06T00:41:44Z",
+      "side": 1,
+      "message": "We have reached out to our product counsel for advice. Thanks for your patience.",
+      "parentUuid": "b67f83d7_78f587b6",
+      "range": {
+        "startLine": 178,
+        "startChar": 17,
+        "endLine": 178,
+        "endChar": 40
+      },
+      "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
