@@ -118,6 +118,30 @@
       "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "91f486e9_54065999",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 4
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1238642
+      },
+      "writtenOn": "2019-04-08T03:29:58Z",
+      "side": 1,
+      "message": "please let me know if something is decided. Thanks.",
+      "parentUuid": "cbfa09e2_7d7e744a",
+      "range": {
+        "startLine": 178,
+        "startChar": 17,
+        "endLine": 178,
+        "endChar": 40
+      },
+      "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
