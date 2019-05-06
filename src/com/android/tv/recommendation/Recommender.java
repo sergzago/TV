@@ -225,6 +225,10 @@ public class Recommender implements RecommendationDataManager.Listener {
         }
     }
 
+    public List<Channel> getPreRecommendedChannels() {
+        return mPreviousRecommendedChannels;
+    }
+
     @VisibleForTesting
     void setLastRecommendationUpdatedTimeUtcMs(long newUpdatedTimeMs) {
         mLastRecommendationUpdatedTimeUtcMillis = newUpdatedTimeMs;

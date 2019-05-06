@@ -38,6 +38,7 @@ import com.android.tv.parental.ParentalControlSettings;
 import com.android.tv.util.Utils;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -168,8 +169,8 @@ public class ChannelPreviewUpdater {
         new AsyncTask<Void, Void, Set<Program>>() {
             @Override
             protected Set<Program> doInBackground(Void... params) {
-                Set<Program> programs = new HashSet<>();
-                List<Channel> channels = new ArrayList<>(mRecommender.recommendChannels());
+                Set<Program> programs = new LinkedHashSet<>();
+                List<Channel> channels = new ArrayList<>(mRecommender.getPreRecommendedChannels());
                 for (Channel channel : channels) {
                     if (channel.isPhysicalTunerChannel()) {
                         final Program program = Utils.getCurrentProgram(mContext, channel.getId());
@@ -251,7 +252,7 @@ public class ChannelPreviewUpdater {
 
     private Set<PreviewProgramContent> generatePreviewProgramContentsFromPrograms(
             long previewChannelId, Set<Program> programs) {
-        Set<PreviewProgramContent> result = new HashSet<>();
+        Set<PreviewProgramContent> result = new LinkedHashSet<>();
         for (Program program : programs) {
             PreviewProgramContent previewProgramContent =
                     PreviewProgramContent.createFromProgram(mContext, previewChannelId, program);
