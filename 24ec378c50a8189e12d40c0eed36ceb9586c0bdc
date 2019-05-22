@@ -142,6 +142,30 @@
       "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ff31a2f7_09ea6185",
+        "filename": "res/values/rating_system_strings.xml",
+        "patchSetId": 4
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-05-22T21:43:48Z",
+      "side": 1,
+      "message": "OK I have read the SANS 10352 document and will review with my legal counsel.",
+      "parentUuid": "91f486e9_54065999",
+      "range": {
+        "startLine": 178,
+        "startChar": 17,
+        "endLine": 178,
+        "endChar": 40
+      },
+      "revId": "24ec378c50a8189e12d40c0eed36ceb9586c0bdc",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
