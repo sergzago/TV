@@ -17,15 +17,15 @@
 package com.android.tv;
 
 import android.content.Context;
+
 import com.android.tv.analytics.Analytics;
 import com.android.tv.analytics.Tracker;
 import com.android.tv.common.BaseApplication;
 import com.android.tv.common.BaseSingletons;
-import com.android.tv.common.experiments.ExperimentLoader;
+import com.android.tv.common.flags.has.HasUiFlags;
 import com.android.tv.data.ChannelDataManager;
 import com.android.tv.data.PreviewDataManager;
 import com.android.tv.data.ProgramDataManager;
-import com.android.tv.data.epg.EpgFetcher;
 import com.android.tv.data.epg.EpgReader;
 import com.android.tv.dvr.DvrDataManager;
 import com.android.tv.dvr.DvrManager;
@@ -33,17 +33,25 @@ import com.android.tv.dvr.DvrScheduleManager;
 import com.android.tv.dvr.DvrWatchedPositionManager;
 import com.android.tv.dvr.recorder.RecordingScheduler;
 import com.android.tv.perf.PerformanceMonitor;
-import com.android.tv.tuner.TunerInputController;
+import com.android.tv.tunerinputcontroller.HasBuiltInTunerManager;
 import com.android.tv.util.SetupUtils;
 import com.android.tv.util.TvInputManagerHelper;
-import com.android.tv.util.account.AccountHelper;
+
+import dagger.Lazy;
+
+import com.android.tv.common.flags.BackendKnobsFlags;
+
 import java.util.concurrent.Executor;
-import javax.inject.Provider;
 
 /** Interface with getters for application scoped singletons. */
-public interface TvSingletons extends BaseSingletons {
+public interface TvSingletons extends BaseSingletons, HasBuiltInTunerManager, HasUiFlags {
 
-    /** Returns the @{@link TvSingletons} using the application context. */
+    /**
+     * Returns the @{@link TvSingletons} using the application context.
+     *
+     * @deprecated use injection instead.
+     */
+    @Deprecated
     static TvSingletons getSingletons(Context context) {
         return (TvSingletons) BaseApplication.getSingletons(context);
     }
@@ -52,6 +60,7 @@ public interface TvSingletons extends BaseSingletons {
 
     void handleInputCountChanged();
 
+    @Deprecated
     ChannelDataManager getChannelDataManager();
 
     /**
@@ -60,6 +69,8 @@ public interface TvSingletons extends BaseSingletons {
      */
     boolean isChannelDataManagerLoadFinished();
 
+    /** @deprecated use injection instead. */
+    @Deprecated
     ProgramDataManager getProgramDataManager();
 
     /**
@@ -70,6 +81,8 @@ public interface TvSingletons extends BaseSingletons {
 
     PreviewDataManager getPreviewDataManager();
 
+    /** @deprecated use injection instead. */
+    @Deprecated
     DvrDataManager getDvrDataManager();
 
     DvrScheduleManager getDvrScheduleManager();
@@ -78,6 +91,8 @@ public interface TvSingletons extends BaseSingletons {
 
     RecordingScheduler getRecordingScheduler();
 
+    /** @deprecated use injection instead. */
+    @Deprecated
     DvrWatchedPositionManager getDvrWatchedPositionManager();
 
     InputSessionManager getInputSessionManager();
@@ -86,23 +101,25 @@ public interface TvSingletons extends BaseSingletons {
 
     MainActivityWrapper getMainActivityWrapper();
 
-    AccountHelper getAccountHelper();
-
     boolean isRunningInMainProcess();
 
+    /** @deprecated use injection instead. */
+    @Deprecated
     PerformanceMonitor getPerformanceMonitor();
 
+    /** @deprecated use injection instead. */
+    @Deprecated
     TvInputManagerHelper getTvInputManagerHelper();
 
-    Provider<EpgReader> providesEpgReader();
+    Lazy<EpgReader> providesEpgReader();
 
-    EpgFetcher getEpgFetcher();
-
+    /** @deprecated use injection instead. */
+    @Deprecated
     SetupUtils getSetupUtils();
 
-    TunerInputController getTunerInputController();
-
-    ExperimentLoader getExperimentLoader();
-
+    /** @deprecated use injection instead. */
+    @Deprecated
     Executor getDbExecutor();
+
+    BackendKnobsFlags getBackendKnobs();
 }

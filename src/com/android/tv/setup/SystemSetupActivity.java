@@ -64,13 +64,7 @@ public class SystemSetupActivity extends SetupActivity {
 
     private void showMerchantCollection() {
         executeActionWithDelay(
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        startActivity(OnboardingUtils.ONLINE_STORE_INTENT);
-                    }
-                },
-                SHOW_RIPPLE_DURATION_MS);
+                () -> startActivity(OnboardingUtils.ONLINE_STORE_INTENT), SHOW_RIPPLE_DURATION_MS);
     }
 
     @Override
@@ -98,7 +92,7 @@ public class SystemSetupActivity extends SetupActivity {
                             }
                             // Even though other app can handle the intent, the setup launched by
                             // Live
-                            // channels should go through Live channels SetupPassthroughActivity.
+                            // channels should go through TV app SetupPassthroughActivity.
                             intent.setComponent(
                                     new ComponentName(this, SetupPassthroughActivity.class));
                             try {
