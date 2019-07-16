@@ -816,4 +816,46 @@
             <rating android:name="US_MV_NC17" />
         </rating-order>
     </rating-system-definition>
+
+    <!-- TV content rating system for ZA. See https://www.sabs.co.za/ -->
+    <rating-system-definition android:name="ZA_TV"
+        android:country="ZA">
+        <rating-definition android:name="ZA_TV_PG10"
+            android:title="PG10"
+            android:description="@string/description_za_tv_pg10"
+            android:contentAgeHint="10" />
+        <rating-definition android:name="ZA_TV_10"
+            android:title="10"
+            android:description="@string/description_za_tv_10"
+            android:contentAgeHint="10" />
+        <rating-definition android:name="ZA_TV_PG13"
+            android:title="PG13"
+            android:description="@string/description_za_tv_pg13"
+            android:contentAgeHint="13" />
+        <rating-definition android:name="ZA_TV_13"
+            android:title="13"
+            android:description="@string/description_za_tv_13"
+            android:contentAgeHint="13" />
+        <rating-definition android:name="ZA_TV_16"
+            android:title="16"
+            android:description="@string/description_za_tv_16"
+            android:contentAgeHint="16" />
+        <rating-definition android:name="ZA_TV_18"
+            android:title="18"
+            android:description="@string/description_za_tv_18"
+            android:contentAgeHint="18" />
+        <rating-definition android:name="ZA_TV_R18"
+            android:title="R18"
+            android:description="@string/description_za_tv_r18"
+            android:contentAgeHint="18" />
+        <rating-order>
+            <rating android:name="ZA_TV_PG10" />
+            <rating android:name="ZA_TV_10" />
+            <rating android:name="ZA_TV_PG13" />
+            <rating android:name="ZA_TV_13" />
+            <rating android:name="ZA_TV_16" />
+            <rating android:name="ZA_TV_18" />
+            <rating android:name="ZA_TV_R18" />
+        </rating-order>
+    </rating-system-definition>
 </rating-system-definitions>

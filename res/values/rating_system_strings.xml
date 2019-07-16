@@ -159,4 +159,14 @@
     <string name="description_us_mv_pg13">Parents strongly cautioned. Some material may be inappropriate for pre-teenagers.</string>
     <string name="description_us_mv_r">Restricted, Contains some adult material. Parents are urged to learn more about the film before taking their young children with them.</string>
     <string name="description_us_mv_nc17">No one 17 and under admitted. Clearly adult. Children are not admitted.</string>
+
+    <!-- TV content rating system strings for ZA TV. These strings are from
+         http://www.fpb.org.za/ratings/ -->
+    <string name="description_za_tv_pg10" translatable="false">To lock "Parental Guidance 10" and above programmes.</string>
+    <string name="description_za_tv_10" translatable="false">Not suitable for children under the age of 10.</string>
+    <string name="description_za_tv_pg13" translatable="false">To lock "Parental Guidance 13" and above programmes.</string>
+    <string name="description_za_tv_13" translatable="false">Not suitable for children under the age of 13.</string>
+    <string name="description_za_tv_16" translatable="false">Not suitable for persons under the age of 16.</string>
+    <string name="description_za_tv_18" translatable="false">Not suitable for persons under the age of 18.</string>
+    <string name="description_za_tv_r18" translatable="false">Adults only.</string>
 </resources>
