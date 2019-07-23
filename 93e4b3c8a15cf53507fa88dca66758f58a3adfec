@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "50fd2233_a4fecaee",
+        "filename": "assets/rating_sources.html",
+        "patchSetId": 5
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2019-07-23T00:00:30Z",
+      "side": 1,
+      "message": "The document in this link is no longer available (this link -\u003e \"在线预览\"button). Is there another link for this document?\nThanks.",
+      "range": {
+        "startLine": 96,
+        "startChar": 12,
+        "endLine": 96,
+        "endChar": 87
+      },
+      "revId": "93e4b3c8a15cf53507fa88dca66758f58a3adfec",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
