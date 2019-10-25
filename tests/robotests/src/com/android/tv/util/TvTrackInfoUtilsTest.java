@@ -29,7 +29,6 @@ import com.android.tv.testing.ComparatorTester;
 import com.android.tv.testing.TvRobolectricTestRunner;
 import com.android.tv.testing.constants.ConfigConstants;
 
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -96,10 +95,9 @@ public class TvTrackInfoUtilsTest {
 
     @Test
     @Config(minSdk = ConfigConstants.MIN_SDK, maxSdk = VERSION_CODES.M)
-    @Ignore("b/129982262")
     public void testGetBestTrackInfo_channelCountOnlyMatchWithNullLanguage_23() {
         TvTrackInfo result = getBestTrackInfo(allTracks, UN_MATCHED_ID, null, 8);
-        assertWithMessage("best track ").that(result).isEqualTo(info3Fr8);
+        assertWithMessage("best track ").that(result).isEqualTo(info2En5);
     }
 
     @Test
@@ -120,10 +118,9 @@ public class TvTrackInfoUtilsTest {
 
     @Test
     @Config(minSdk = ConfigConstants.MIN_SDK, maxSdk = VERSION_CODES.M)
-    @Ignore("b/129982262")
     public void testGetBestTrackInfo_noMatchesWithNullLanguage_23() {
         TvTrackInfo result = getBestTrackInfo(allTracks, UN_MATCHED_ID, null, 0);
-        assertWithMessage("best track ").that(result).isEqualTo(info3Fr8);
+        assertWithMessage("best track ").that(result).isEqualTo(info2En5);
     }
 
     @Test
