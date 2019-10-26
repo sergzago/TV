@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "772642b3_e6835081",
+        "filename": "tests/robotests/src/com/android/tv/util/TvTrackInfoUtilsTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-10-26T00:51:55Z",
+      "side": 1,
+      "message": "This should fail,  LocaleList was not added until SDK 25",
+      "range": {
+        "startLine": 99,
+        "startChar": 0,
+        "endLine": 100,
+        "endChar": 51
+      },
+      "revId": "3c9092bea675496f7643615543726b75bdf1e14e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
