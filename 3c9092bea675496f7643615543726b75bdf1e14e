@@ -46,6 +46,30 @@
       "revId": "3c9092bea675496f7643615543726b75bdf1e14e",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "889d44da_7674c8f4",
+        "filename": "tests/robotests/src/com/android/tv/util/TvTrackInfoUtilsTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2019-10-29T13:27:49Z",
+      "side": 1,
+      "message": "Resolved build issue for API23 using Locale.",
+      "parentUuid": "6cb012d3_791b2456",
+      "range": {
+        "startLine": 99,
+        "startChar": 0,
+        "endLine": 100,
+        "endChar": 51
+      },
+      "revId": "3c9092bea675496f7643615543726b75bdf1e14e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
