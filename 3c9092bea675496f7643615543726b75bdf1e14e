@@ -22,6 +22,30 @@
       "revId": "3c9092bea675496f7643615543726b75bdf1e14e",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "6cb012d3_791b2456",
+        "filename": "tests/robotests/src/com/android/tv/util/TvTrackInfoUtilsTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2019-10-29T13:12:05Z",
+      "side": 1,
+      "message": "Build fails for API23 using Locale. I have updated the best track output expected for this test.",
+      "parentUuid": "772642b3_e6835081",
+      "range": {
+        "startLine": 99,
+        "startChar": 0,
+        "endLine": 100,
+        "endChar": 51
+      },
+      "revId": "3c9092bea675496f7643615543726b75bdf1e14e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
