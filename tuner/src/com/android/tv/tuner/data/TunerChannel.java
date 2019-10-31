@@ -162,6 +162,14 @@ public class TunerChannel implements Comparable<TunerChannel>, PsipData.TvTracks
                         .build();
     }
 
+    // b/141952456 may cause Audio Track Index to appear as empty
+    private void initAudioTrackIndexIfNeeded() {
+        if (!mProto.hasAudioTrackIndex()) {
+            // Select Audio Track Index to ensure hasAudioTrackIndex is set
+            selectAudioTrack(mProto.getAudioTrackIndex());
+        }
+    }
+
     private TunerChannel(
             int programNumber,
             Channel.TunerType type,
@@ -205,6 +213,7 @@ public class TunerChannel implements Comparable<TunerChannel>, PsipData.TvTracks
 
     private TunerChannel(TunerChannelProto tunerChannelProto) {
         mProto = tunerChannelProto;
+        initAudioTrackIndexIfNeeded();
     }
 
     public static TunerChannel forFile(PsipData.VctItem channel, List<PsiData.PmtItem> pmtItems) {
