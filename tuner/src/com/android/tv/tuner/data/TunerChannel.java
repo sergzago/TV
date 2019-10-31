@@ -326,14 +326,14 @@ public class TunerChannel implements Comparable<TunerChannel>, PsipData.TvTracks
     }
 
     public int getAudioPid() {
-        if (!mProto.hasAudioTrackIndex() || mProto.getAudioTrackIndex() == -1) {
+        if (mProto.getAudioTrackIndex() == -1) {
             return INVALID_PID;
         }
         return mProto.getAudioPids(mProto.getAudioTrackIndex());
     }
 
     public int getAudioStreamType() {
-        if (!mProto.hasAudioTrackIndex() || mProto.getAudioTrackIndex() == -1) {
+        if (mProto.getAudioTrackIndex() == -1) {
             return INVALID_STREAMTYPE;
         }
         return mProto.getAudioStreamTypes(mProto.getAudioTrackIndex()).getNumber();
