@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016 The Android Open Source Project
+ * Copyright (C) 2019 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,10 @@ package com.android.tv.tuner.exoplayer2.buffer;
 import android.support.annotation.Nullable;
 import android.support.annotation.VisibleForTesting;
 import android.util.Log;
-import com.google.android.exoplayer.SampleHolder;
+
+import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -80,7 +83,7 @@ public class SampleChunk {
          * @param chunkCallback for total storage usage change notification
          */
         @VisibleForTesting
-        public SampleChunk createSampleChunk(
+        SampleChunk createSampleChunk(
                 SamplePool samplePool,
                 File file,
                 long startPositionUs,
@@ -99,7 +102,6 @@ public class SampleChunk {
          * @param startPositionUs the start position of the earliest sample in the file
          * @param chunkCallback for total storage usage change notification
          * @param prev the previous SampleChunk just before the newly created SampleChunk
-         * @throws IOException
          */
         SampleChunk loadSampleChunkFromFile(
                 SamplePool samplePool,
@@ -107,8 +109,7 @@ public class SampleChunk {
                 String filename,
                 long startPositionUs,
                 ChunkCallback chunkCallback,
-                SampleChunk prev)
-                throws IOException {
+                SampleChunk prev) {
             File file = new File(bufferDir, filename);
             SampleChunk chunk = new SampleChunk(samplePool, file, startPositionUs, chunkCallback);
             if (prev != null) {
@@ -123,7 +124,7 @@ public class SampleChunk {
      * I/O operation.
      */
     @VisibleForTesting
-    public static class IoState {
+    static class IoState {
         private SampleChunk mChunk;
         private long mCurrentOffset;
 
@@ -155,7 +156,7 @@ public class SampleChunk {
          * Prepares for read I/O operation from a new SampleChunk.
          *
          * @param chunk the new SampleChunk to read from
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
         void openRead(SampleChunk chunk, long offset) throws IOException {
             if (mChunk != null) {
@@ -169,7 +170,7 @@ public class SampleChunk {
          * Prepares for write I/O operation to a new SampleChunk.
          *
          * @param chunk the new SampleChunk to write samples afterwards
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
         void openWrite(SampleChunk chunk) throws IOException {
             if (mChunk != null) {
@@ -183,9 +184,9 @@ public class SampleChunk {
          * Reads a sample if it is available.
          *
          * @return Returns a sample if it is available, null otherwise.
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
-        SampleHolder read() throws IOException {
+        DecoderInputBuffer read() throws IOException {
             if (mChunk != null && mChunk.isReadFinished(this)) {
                 SampleChunk next = mChunk.mNextChunk;
                 mChunk.closeRead();
@@ -213,9 +214,9 @@ public class SampleChunk {
          * @param sample to write
          * @param nextChunk if this is {@code null} writes at the current SampleChunk, otherwise
          *     close current SampleChunk and writes at this
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
-        void write(SampleHolder sample, SampleChunk nextChunk) throws IOException {
+        void write(DecoderInputBuffer sample, SampleChunk nextChunk) throws IOException {
             if (mChunk == null) {
                 throw new IOException("mChunk should not be null");
             }
@@ -234,7 +235,7 @@ public class SampleChunk {
         /**
          * Finishes write I/O operation.
          *
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
         void closeWrite() throws IOException {
             if (mChunk != null) {
@@ -265,7 +266,7 @@ public class SampleChunk {
     }
 
     @VisibleForTesting
-    protected SampleChunk(
+    SampleChunk(
             SamplePool samplePool,
             File file,
             long startPositionUs,
@@ -280,8 +281,7 @@ public class SampleChunk {
 
     // Constructor of SampleChunk which is backed by the given existing file.
     private SampleChunk(
-            SamplePool samplePool, File file, long startPositionUs, ChunkCallback chunkCallback)
-            throws IOException {
+            SamplePool samplePool, File file, long startPositionUs, ChunkCallback chunkCallback) {
         mStartPositionUs = startPositionUs;
         mCreatedTimeMs = mStartPositionUs / 1000;
         mSamplePool = samplePool;
@@ -350,7 +350,7 @@ public class SampleChunk {
         return mWriteFinished && state.equals(this, mWriteOffset);
     }
 
-    private SampleHolder read(IoState state) throws IOException {
+    private DecoderInputBuffer read(IoState state) throws IOException {
         if (mAccessFile == null || state.mChunk != this) {
             throw new IllegalStateException("Requested read for wrong SampleChunk");
         }
@@ -367,36 +367,39 @@ public class SampleChunk {
         }
         mAccessFile.seek(offset);
         int size = mAccessFile.readInt();
-        SampleHolder sample = mSamplePool.acquireSample(size);
-        sample.size = size;
-        sample.flags = mAccessFile.readInt();
+        DecoderInputBuffer sample = mSamplePool.acquireSample(size);
+        sample.setFlags(mAccessFile.readInt());
         sample.timeUs = mAccessFile.readLong();
-        sample.clearData();
+        sample.data.clear();
         sample.data.put(
                 mAccessFile
                         .getChannel()
                         .map(
                                 FileChannel.MapMode.READ_ONLY,
                                 offset + SAMPLE_HEADER_LENGTH,
-                                sample.size));
-        offset += sample.size + SAMPLE_HEADER_LENGTH;
+                                size));
+        offset += size + SAMPLE_HEADER_LENGTH;
         state.mCurrentOffset = offset;
         return sample;
     }
 
     @VisibleForTesting
-    protected void write(SampleHolder sample, IoState state) throws IOException {
+    void write(DecoderInputBuffer sample, IoState state) throws IOException {
         if (mAccessFile == null || mNextChunk != null || !state.equals(this, mWriteOffset)) {
             throw new IllegalStateException("Requested write for wrong SampleChunk");
         }
 
         mAccessFile.seek(mWriteOffset);
-        mAccessFile.writeInt(sample.size);
-        mAccessFile.writeInt(sample.flags);
+        int size = sample.data.position();
+        mAccessFile.writeInt(size);
+        int flags = (sample.isKeyFrame() ? C.BUFFER_FLAG_KEY_FRAME : 0)
+                | (sample.isDecodeOnly() ? C.BUFFER_FLAG_DECODE_ONLY : 0)
+                | (sample.isEncrypted() ? C.BUFFER_FLAG_ENCRYPTED : 0);
+        mAccessFile.writeInt(flags);
         mAccessFile.writeLong(sample.timeUs);
-        sample.data.position(0).limit(sample.size);
+        sample.data.position(0).limit(size);
         mAccessFile.getChannel().position(mWriteOffset + SAMPLE_HEADER_LENGTH).write(sample.data);
-        mWriteOffset += sample.size + SAMPLE_HEADER_LENGTH;
+        mWriteOffset += size + SAMPLE_HEADER_LENGTH;
         state.mCurrentOffset = mWriteOffset;
     }
 
