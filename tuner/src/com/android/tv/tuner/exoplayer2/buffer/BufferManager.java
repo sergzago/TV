@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2015 The Android Open Source Project
+ * Copyright (C) 2019 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,9 +26,9 @@ import android.util.Pair;
 
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.util.CommonUtils;
-import com.android.tv.tuner.exoplayer.SampleExtractor;
-
-import com.google.android.exoplayer.SampleHolder;
+import com.android.tv.tuner.exoplayer2.SampleExtractor;
+import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
 
 import java.io.File;
 import java.io.IOException;
@@ -89,7 +89,7 @@ public class BufferManager {
     private final AtomicInteger mSpeedCheckCount = new AtomicInteger();
 
     public interface ChunkEvictedListener {
-        void onChunkEvicted(String id, long createdTimeMs);
+        void onChunkEvicted(long createdTimeMs);
     }
     /** Handles I/O between BufferManager and {@link SampleExtractor}. */
     public interface SampleBuffer {
@@ -99,11 +99,11 @@ public class BufferManager {
          *
          * @param Ids track identifiers for storage read/write.
          * @param mediaFormats meta-data for each track.
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
         void init(
                 @NonNull List<String> Ids,
-                @NonNull List<com.google.android.exoplayer.MediaFormat> mediaFormats)
+                @NonNull List<Format> mediaFormats)
                 throws IOException;
 
         /** Selects the track {@code index} for reading sample data. */
@@ -121,9 +121,9 @@ public class BufferManager {
          * @param index track index
          * @param sample sample to write at storage
          * @param conditionVariable notifies the completion of writing sample.
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
-        void writeSample(int index, SampleHolder sample, ConditionVariable conditionVariable)
+        void writeSample(int index, DecoderInputBuffer sample, ConditionVariable conditionVariable)
                 throws IOException;
 
         /** Checks whether storage write speed is slow. */
@@ -131,35 +131,30 @@ public class BufferManager {
 
         /**
          * Handles when write speed is slow.
-         *
-         * @throws IOException
          */
-        void handleWriteSpeedSlow() throws IOException;
+        void handleWriteSpeedSlow();
 
         /** Sets the flag when EoS was reached. */
         void setEos();
 
         /**
-         * Reads the next sample in the track at index {@code track} into {@code sampleHolder},
+         * Reads the next sample in the track at index {@code track} into {@code DecoderInputBuffer}
          * returning {@link com.google.android.exoplayer.SampleSource#SAMPLE_READ} if it is
          * available. If the next sample is not available, returns {@link
          * com.google.android.exoplayer.SampleSource#NOTHING_READ}.
          */
-        int readSample(int index, SampleHolder outSample);
+        int readSample(int index, DecoderInputBuffer outSample);
 
         /** Seeks to the specified time in microseconds. */
         void seekTo(long positionUs);
 
-        /** Returns an estimate of the position up to which data is buffered. */
-        long getBufferedPositionUs();
-
         /** Returns whether there is buffered data. */
-        boolean continueBuffering(long positionUs);
+        boolean continueLoading(long positionUs);
 
         /**
          * Cleans up and releases everything.
          *
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
         void release() throws IOException;
     }
@@ -179,8 +174,8 @@ public class BufferManager {
         /**
          * Creates TrackFormat.
          *
-         * @param trackId
-         * @param format
+         * @param trackId Track id
+         * @param format Media format of track
          */
         public TrackFormat(String trackId, MediaFormat format) {
             this.trackId = trackId;
@@ -195,19 +190,19 @@ public class BufferManager {
          * The current sample position in microseconds. The position is identical to the
          * PTS(presentation time stamp) of the sample.
          */
-        public final long positionUs;
+        private final long positionUs;
 
         /** Base sample position for the current {@link SampleChunk}. */
-        public final long basePositionUs;
+        private final long basePositionUs;
 
         /** The file offset for the current sample in the current {@link SampleChunk}. */
-        public final int offset;
+        private final int offset;
 
         /**
          * Creates a holder for a specific position in the recording.
          *
-         * @param positionUs
-         * @param offset
+         * @param positionUs Position in the recording
+         * @param offset Offset in the recording
          */
         public PositionHolder(long positionUs, long basePositionUs, int offset) {
             this.positionUs = positionUs;
@@ -265,7 +260,7 @@ public class BufferManager {
          *
          * @param trackId track name
          * @return indexes of the specified track
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
         ArrayList<PositionHolder> readIndexFile(String trackId) throws IOException;
 
@@ -274,7 +269,7 @@ public class BufferManager {
          *
          * @param formatList {@list List} of TrackFormat
          * @param isAudio {@code true} if it is for audio track
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
         void writeTrackInfoFiles(List<TrackFormat> formatList, boolean isAudio) throws IOException;
 
@@ -283,7 +278,7 @@ public class BufferManager {
          *
          * @param trackName track name
          * @param index {@link SampleChunk} container
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
         void writeIndexFile(String trackName, SortedMap<Long, Pair<SampleChunk, Integer>> index)
                 throws IOException;
@@ -296,7 +291,7 @@ public class BufferManager {
          * @param position position in micro seconds
          * @param sampleChunk {@link SampleChunk} chunk to be added
          * @param offset offset
-         * @throws IOException
+         * @throws IOException if an I/O error occurs.
          */
         void updateIndexFile(
                 String trackName, int size, long position, SampleChunk sampleChunk, int offset)
@@ -378,7 +373,7 @@ public class BufferManager {
      *     new {@link SampleChunk}.
      * @param currentOffset the current offset to write.
      * @return returns the created {@link SampleChunk}.
-     * @throws IOException
+     * @throws IOException if an I/O error occurs.
      */
     public SampleChunk createNewWriteFileIfNeeded(
             String id,
@@ -423,7 +418,7 @@ public class BufferManager {
      *
      * @param trackId the name of the track.
      * @param samplePool {@link SamplePool} for the fast creation of samples.
-     * @throws IOException
+     * @throws IOException if an I/O error occurs.
      */
     public void loadTrackFromStorage(String trackId, SamplePool samplePool) throws IOException {
         ArrayList<PositionHolder> keyPositions = mStorageManager.readIndexFile(trackId);
@@ -484,7 +479,7 @@ public class BufferManager {
      *     than
      */
     public void evictChunks(String id, long earlierThanPositionUs) {
-        SampleChunk chunk = null;
+        SampleChunk chunk;
         while ((chunk = mPendingDelete.poll(id, earlierThanPositionUs)) != null) {
             SampleChunk.IoState.release(chunk, !mStorageManager.isPersistent());
         }
@@ -545,7 +540,7 @@ public class BufferManager {
             }
             ChunkEvictedListener listener = mEvictListeners.get(earliestChunkId);
             if (listener != null) {
-                listener.onChunkEvicted(earliestChunkId, earliestChunk.getCreatedTimeMs());
+                listener.onChunkEvicted(earliestChunk.getCreatedTimeMs());
             }
             pendingDelete = mPendingDelete.getSize();
         }
@@ -564,7 +559,7 @@ public class BufferManager {
      * Reads track information which includes {@link MediaFormat}.
      *
      * @return returns all track information which is found by {@link BufferManager.StorageManager}.
-     * @throws IOException
+     * @throws IOException if an I/O error occurs.
      */
     public List<TrackFormat> readTrackInfoFiles() throws IOException {
         List<TrackFormat> trackFormatList = new ArrayList<>();
@@ -581,7 +576,7 @@ public class BufferManager {
      *
      * @param audios list of audio track information
      * @param videos list of audio track information
-     * @throws IOException
+     * @throws IOException if an I/O error occurs.
      */
     public void writeMetaFiles(List<TrackFormat> audios, List<TrackFormat> videos)
             throws IOException {
@@ -617,7 +612,7 @@ public class BufferManager {
      *
      * @param audios list of audio track information
      * @param videos list of audio track information
-     * @throws IOException
+     * @throws IOException if an I/O error occurs.
      */
     public void writeMetaFilesOnly(List<TrackFormat> audios, List<TrackFormat> videos)
             throws IOException {
