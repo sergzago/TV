@@ -18,7 +18,6 @@ package com.android.tv.tuner.exoplayer2;
 
 import android.content.Context;
 import android.media.PlaybackParams;
-import android.net.Uri;
 import android.support.annotation.IntDef;
 import android.support.annotation.Nullable;
 import android.view.Surface;
@@ -26,10 +25,7 @@ import android.view.Surface;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.tuner.data.Cea708Data;
 import com.android.tv.tuner.data.Cea708Data.CaptionEvent;
-import com.android.tv.tuner.data.TunerChannel;
 import com.android.tv.tuner.source.TsDataSource;
-import com.android.tv.tuner.source.TsDataSourceManager;
-import com.android.tv.tuner.ts.EventDetector;
 import com.android.tv.tuner.tvinput.debug.TunerDebug;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -40,7 +36,6 @@ import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.Timeline;
 import com.google.android.exoplayer2.audio.AudioListener;
 import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
@@ -97,6 +92,9 @@ public class MpegTsPlayerV2
 
     }
 
+    public static final int MIN_BUFFER_MS = 0;
+    public static final int MIN_REBUFFER_MS = 500;
+
     @IntDef({TRACK_TYPE_VIDEO, TRACK_TYPE_AUDIO, TRACK_TYPE_TEXT})
     @Retention(RetentionPolicy.SOURCE)
     public @interface TrackType {}
@@ -119,11 +117,9 @@ public class MpegTsPlayerV2
 
     private int mCaptionServiceNumber = Cea708Data.EMPTY_SERVICE_NUMBER;
 
-    private final Context mContext;
     private final SimpleExoPlayer mPlayer;
     private final DefaultTrackSelector mTrackSelector;
     private final DefaultTrackSelector.Parameters mTrackSelectorParameters;
-    private final TsDataSourceManager mSourceManager;
 
     private TrackGroupArray mLastSeenTrackGroupArray;
     private Callback mCallback;
@@ -135,11 +131,9 @@ public class MpegTsPlayerV2
      * Creates MPEG2-TS stream player.
      *
      * @param context       the application context
-     * @param sourceManager the manager for {@link TsDataSource}
      * @param callback      callback for playback state changes
      */
-    public MpegTsPlayerV2(Context context, TsDataSourceManager sourceManager, Callback callback) {
-        mContext = context;
+    public MpegTsPlayerV2(Context context, Callback callback) {
         mTrackSelectorParameters = new DefaultTrackSelector.ParametersBuilder().build();
         mTrackSelector = new DefaultTrackSelector();
         mTrackSelector.setParameters(mTrackSelectorParameters);
@@ -148,7 +142,6 @@ public class MpegTsPlayerV2
         mPlayer.addListener(this);
         mPlayer.addVideoListener(this);
         mPlayer.addAudioListener(this);
-        mSourceManager = sourceManager;
         mCallback = callback;
     }
 
@@ -181,22 +174,9 @@ public class MpegTsPlayerV2
 
     /**
      * Creates renderers and {@link TsDataSource} and initializes player.
-     *
-     * @return true when everything is created and initialized well, false otherwise
      */
-    public boolean prepare(TunerChannel channel, EventDetector.EventListener eventListener) {
-        TsDataSource source = null;
-        if (channel != null) {
-            source = mSourceManager.createDataSource(mContext, channel, eventListener);
-            if (source == null) {
-                return false;
-            }
-        }
-        mDataSource = source;
-        MediaSource mediaSource =
-                new ProgressiveMediaSource.Factory(() -> mDataSource).createMediaSource(Uri.EMPTY);
-        mPlayer.prepare(mediaSource, true, false);
-        return true;
+    public void prepare(MediaSource source) {
+        mPlayer.prepare(source, true, false);
     }
 
 
@@ -299,7 +279,9 @@ public class MpegTsPlayerV2
      *
      * @param enable enables the audio and closed caption when {@code true}, disables otherwise.
      */
-    public void setAudioTrackAndClosedCaption(boolean enable) {}
+    public void setAudioTrackAndClosedCaption(boolean enable) {
+        //TODO Add handling to enable/disable audio and captions
+    }
 
     @Override
     public void onTimelineChanged(
