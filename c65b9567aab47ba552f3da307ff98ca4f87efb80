@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "b77f84ad_eb38a1f8",
+        "filename": "tuner/src/com/android/tv/tuner/data/TunerChannel.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 336,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-05T16:27:02Z",
+      "side": 1,
+      "message": "I don\u0027t think this is the right fix.\nIf we can show the \"hasAudioTrackIndex\" is incorrect.  I need to file bug on against nanoproto\n\nMy read is this if will never be true.  \n\nI suspect a this is letting unset audioTrackIndex return the default value of 0.\n\nWhy did you think \"hasAudioTrackIndex\" is wrong.",
+      "range": {
+        "startLine": 336,
+        "startChar": 13,
+        "endLine": 336,
+        "endChar": 40
+      },
+      "revId": "c65b9567aab47ba552f3da307ff98ca4f87efb80",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
