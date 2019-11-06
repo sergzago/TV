@@ -22,6 +22,30 @@
       "revId": "c65b9567aab47ba552f3da307ff98ca4f87efb80",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "2876865b_7fe61a0e",
+        "filename": "tuner/src/com/android/tv/tuner/data/TunerChannel.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 336,
+      "author": {
+        "id": 1261213
+      },
+      "writtenOn": "2019-11-06T10:02:06Z",
+      "side": 1,
+      "message": "Removed this check.\n\nNanoproto does not have a parameter equivalent for hasAudioTrackIndex(). This check was added in proto lite. For channels tuned with nanoproto, hasAudioTrackIndex() from proto lite returns 0, which prevents playback without rescan. \n\naudioTrackIndex is being initialized to -1 in initProto (TunerChannel.java) using setAudioTrackIndex(audioPids.isEmpty() ? -1 : 0). \n\nBecause of this initialization hasAudioTrackIndex() will always return true for channels scanned with proto lite.\n\nThe second check is sufficient condition to establish an INVALID stream.",
+      "parentUuid": "b77f84ad_eb38a1f8",
+      "range": {
+        "startLine": 336,
+        "startChar": 13,
+        "endLine": 336,
+        "endChar": 40
+      },
+      "revId": "c65b9567aab47ba552f3da307ff98ca4f87efb80",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
