@@ -22,6 +22,30 @@
       "revId": "1f0cd18c7902aef27f30fa2c104430a38e485c8e",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ebf8e988_7531eec6",
+        "filename": "tuner/src/com/android/tv/tuner/data/TunerChannel.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 329,
+      "author": {
+        "id": 1261213
+      },
+      "writtenOn": "2019-11-07T13:38:06Z",
+      "side": 1,
+      "message": "This change utilizes the optional value, however for channels tuned using nanoproto, it will return INVALID stream.\nKeeping hasAudioTrackIndex() check in any form works for newly tuned channels, but prevents older tuned channels from returning valid track index.",
+      "parentUuid": "d7f2aa66_73866bed",
+      "range": {
+        "startLine": 329,
+        "startChar": 12,
+        "endLine": 329,
+        "endChar": 39
+      },
+      "revId": "1f0cd18c7902aef27f30fa2c104430a38e485c8e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
