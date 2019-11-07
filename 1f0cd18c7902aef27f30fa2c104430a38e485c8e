@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "d7f2aa66_73866bed",
+        "filename": "tuner/src/com/android/tv/tuner/data/TunerChannel.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 329,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-07T01:51:27Z",
+      "side": 1,
+      "message": "Since the field is optional, we should still have the check\nWhat I would do is something like\ninitAudioTrackIndexIfNeeded(){\n if(!mProto.hasAudioTrackIndex()) {\n  setAudioTrackIndex(audioPids.isEmpty() ? -1 : 0)\n }\n}\n\nAnd then call it from both of these gets.\n\n\nso you have\n\ngetAudioPid() {\n  initAudioTrackIndexIfNeeded()\n  if (mProto.getAudioTrackIndex() \u003d\u003d -1) {\n            return INVALID_STREAMTYPE;\n  }\n  return mProto.getAudioStreamTypes(mProto.getAudioTrackIndex()).getNumber();\n}",
+      "range": {
+        "startLine": 329,
+        "startChar": 12,
+        "endLine": 329,
+        "endChar": 39
+      },
+      "revId": "1f0cd18c7902aef27f30fa2c104430a38e485c8e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
