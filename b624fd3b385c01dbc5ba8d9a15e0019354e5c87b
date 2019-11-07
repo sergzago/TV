@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "7b8819e8_d2e0a764",
+        "filename": "src/com/android/tv/TvApplication.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-07T22:21:10Z",
+      "side": 1,
+      "message": "Is this safe when DvrManager is not supported?\naka does anyone call it, when DVR feature is not enabled.",
+      "range": {
+        "startLine": 111,
+        "startChar": 3,
+        "endLine": 111,
+        "endChar": 41
+      },
+      "revId": "b624fd3b385c01dbc5ba8d9a15e0019354e5c87b",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "5ec8845b_ccfc440a",
+        "filename": "src/com/android/tv/dvr/provider/DvrDatabaseHelper.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-07T22:21:10Z",
+      "side": 1,
+      "message": "I like all of these changes, but it hides the what is \"new features\" . Please pull out the DbCreation and ColumnInfo changes into a seperate CL.",
+      "range": {
+        "startLine": 59,
+        "startChar": 12,
+        "endLine": 59,
+        "endChar": 93
+      },
+      "revId": "b624fd3b385c01dbc5ba8d9a15e0019354e5c87b",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ee7aafa2_9a8b759d",
+        "filename": "src/com/android/tv/dvr/provider/DvrDatabaseHelper.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 516,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-07T22:21:10Z",
+      "side": 1,
+      "message": "constraint",
+      "range": {
+        "startLine": 516,
+        "startChar": 21,
+        "endLine": 516,
+        "endChar": 32
+      },
+      "revId": "b624fd3b385c01dbc5ba8d9a15e0019354e5c87b",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "0feef50e_cd3093a0",
+        "filename": "tests/robotests/src/com/android/tv/dvr/provider/DvrDbSyncTest.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 323,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-07T22:21:10Z",
+      "side": 1,
+      "message": "I would pass this in even though it is allways the same.",
+      "range": {
+        "startLine": 323,
+        "startChar": 44,
+        "endLine": 323,
+        "endChar": 60
+      },
+      "revId": "b624fd3b385c01dbc5ba8d9a15e0019354e5c87b",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
