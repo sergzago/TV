@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "de97e656_6c629a4e",
+        "filename": "src/com/android/tv/TvApplication.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 256,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-08T19:05:51Z",
+      "side": 1,
+      "message": "Mark @Nullable",
+      "range": {
+        "startLine": 256,
+        "startChar": 11,
+        "endLine": 256,
+        "endChar": 21
+      },
+      "revId": "639b93b6e719bcad139e3ef803ae4ae8b52bea2e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
