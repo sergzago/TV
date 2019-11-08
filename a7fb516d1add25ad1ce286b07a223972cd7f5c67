@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "4b3b29ec_a85be0ae",
+        "filename": "src/com/android/tv/dvr/provider/DvrDatabaseHelper.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-08T17:58:53Z",
+      "side": 1,
+      "message": "constraint not Description,  here and elsewhere\n\nSee https://www.sqlite.org/syntax/column-def.html",
+      "range": {
+        "startLine": 155,
+        "startChar": 26,
+        "endLine": 155,
+        "endChar": 46
+      },
+      "revId": "a7fb516d1add25ad1ce286b07a223972cd7f5c67",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
