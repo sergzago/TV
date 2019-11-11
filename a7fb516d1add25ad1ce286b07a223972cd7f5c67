@@ -22,6 +22,30 @@
       "revId": "a7fb516d1add25ad1ce286b07a223972cd7f5c67",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "387ec162_a22d0f27",
+        "filename": "src/com/android/tv/dvr/provider/DvrDatabaseHelper.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2019-11-11T12:42:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4b3b29ec_a85be0ae",
+      "range": {
+        "startLine": 155,
+        "startChar": 26,
+        "endLine": 155,
+        "endChar": 46
+      },
+      "revId": "a7fb516d1add25ad1ce286b07a223972cd7f5c67",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
