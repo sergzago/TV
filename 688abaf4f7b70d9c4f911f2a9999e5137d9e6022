@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "3785db4c_695b8db1",
+        "filename": "tuner/src/com/android/tv/tuner/data/TunerChannel.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-11T21:11:17Z",
+      "side": 1,
+      "message": "This still seems wrong,  It is blindly setting to Index to zero, even if the track list is empty.  \n\nwhy not call\n\n\n.setAudioTrackIndex(audioPids.isEmpty() ? -1 : 0)\n\n\nWithout that we can get errored when getAudioPid is called\n\nis the trackList empty in this case?\n\nIf it is empty then we need a different fix for this.",
+      "range": {
+        "startLine": 168,
+        "startChar": 40,
+        "endLine": 168,
+        "endChar": 87
+      },
+      "revId": "688abaf4f7b70d9c4f911f2a9999e5137d9e6022",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
