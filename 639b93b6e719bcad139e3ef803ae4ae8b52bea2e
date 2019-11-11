@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "d90b17d2_a1d2de70",
+        "filename": "src/com/android/tv/TvApplication.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 256,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2019-11-11T12:53:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "de97e656_6c629a4e",
+      "range": {
+        "startLine": 256,
+        "startChar": 11,
+        "endLine": 256,
+        "endChar": 21
+      },
+      "revId": "639b93b6e719bcad139e3ef803ae4ae8b52bea2e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "a1c4739c_cc2fcabf",
         "filename": "tests/robotests/src/com/android/tv/dvr/provider/DvrDbSyncTest.java",
         "patchSetId": 3
@@ -36,6 +60,30 @@
       "writtenOn": "2019-11-08T19:12:33Z",
       "side": 1,
       "message": "I think this is OK here, but sometimes constants hide the expected value in the test.\n\nJust something to watch in general.",
+      "range": {
+        "startLine": 292,
+        "startChar": 8,
+        "endLine": 292,
+        "endChar": 81
+      },
+      "revId": "639b93b6e719bcad139e3ef803ae4ae8b52bea2e",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "a9596176_ff27e48e",
+        "filename": "tests/robotests/src/com/android/tv/dvr/provider/DvrDbSyncTest.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2019-11-11T12:53:49Z",
+      "side": 1,
+      "message": "Ack",
+      "parentUuid": "a1c4739c_cc2fcabf",
       "range": {
         "startLine": 292,
         "startChar": 8,
