@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "c8bc5734_768ce356",
+        "filename": "tuner/src/com/android/tv/tuner/data/TunerChannel.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-12T17:05:38Z",
+      "side": 1,
+      "message": "Since hasAudioTrackIndex is false, the value will always be zero so lets be explicit.\n\n// Force select audio track 0.\nselectAudioTrack(0);\n\nI see this a done elsewhere.  but why is it SAFE.\n\n.setAudioTrackIndex(audioPids.isEmpty() ? -1 : 0)\n\nseems to be the SAFE thing. \n\nI suspect that fix needs to be higher up, in more robust handling of -1.",
+      "range": {
+        "startLine": 169,
+        "startChar": 12,
+        "endLine": 169,
+        "endChar": 58
+      },
+      "revId": "9985359c270191f802efcd55d564fae045e128c5",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
