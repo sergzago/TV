@@ -22,6 +22,30 @@
       "revId": "688abaf4f7b70d9c4f911f2a9999e5137d9e6022",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "fc00a61e_ecd22b74",
+        "filename": "tuner/src/com/android/tv/tuner/data/TunerChannel.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 1261213
+      },
+      "writtenOn": "2019-11-12T06:52:24Z",
+      "side": 1,
+      "message": "audioPids list is available during scan process. It is not available during tuning of a channel.\n\nI have switched to selectAudioTrack(). This will ensure that only a valid Audio Pid Index is selected (it has checks for getAudioPidsCount()). \n\nI have validated with channels scanned with nanoproto. This forced re-selection allows older tuned channels to play with proto-lite without disabling hasAudioTrackIndex().\n\nThanks for your inputs on this change.",
+      "parentUuid": "3785db4c_695b8db1",
+      "range": {
+        "startLine": 168,
+        "startChar": 40,
+        "endLine": 168,
+        "endChar": 87
+      },
+      "revId": "688abaf4f7b70d9c4f911f2a9999e5137d9e6022",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
