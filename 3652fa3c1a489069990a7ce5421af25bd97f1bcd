@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "60b68f24_d8b036f5",
+        "filename": "src/com/android/tv/MainActivity.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 2560,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-12T17:29:46Z",
+      "side": 1,
+      "message": "no need to create a Pair, just return the index.\n\nint findBestCaptionTrackIndex()",
+      "range": {
+        "startLine": 2560,
+        "startChar": 46,
+        "endLine": 2560,
+        "endChar": 65
+      },
+      "revId": "3652fa3c1a489069990a7ce5421af25bd97f1bcd",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
