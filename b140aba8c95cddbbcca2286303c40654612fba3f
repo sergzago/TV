@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "76cfaf56_487389df",
+        "filename": "common/tests/robotests/src/com/android/tv/common/actions/InputSetupActionUtilsTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-13T22:57:44Z",
+      "side": 1,
+      "message": "why do we need to toString?",
+      "range": {
+        "startLine": 103,
+        "startChar": 26,
+        "endLine": 103,
+        "endChar": 36
+      },
+      "revId": "b140aba8c95cddbbcca2286303c40654612fba3f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
