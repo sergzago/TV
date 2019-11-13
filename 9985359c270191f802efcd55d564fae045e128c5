@@ -22,6 +22,30 @@
       "revId": "9985359c270191f802efcd55d564fae045e128c5",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "5f8115b0_5ee1e7ee",
+        "filename": "tuner/src/com/android/tv/tuner/data/TunerChannel.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1261213
+      },
+      "writtenOn": "2019-11-13T13:33:03Z",
+      "side": 1,
+      "message": "It is safe because selectAudioTrack checks for getAudioPidsCount(). It will not set track index if getAudioPidCount is 0. So effectively we are doing the similar operation as suggested, but using selectAudioTrack().\n.setAudioTrackIndex(audioPids.isEmpty() ? -1 : 0)\n\nThis corrects for the anomaly of getAudioPidsCount() reporting 1, but the optional value is not set. This should be deemed as safe.\n\nFor Video hasVideo() is always expected to be true, even for Invalid PID.",
+      "parentUuid": "c8bc5734_768ce356",
+      "range": {
+        "startLine": 169,
+        "startChar": 12,
+        "endLine": 169,
+        "endChar": 58
+      },
+      "revId": "9985359c270191f802efcd55d564fae045e128c5",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
