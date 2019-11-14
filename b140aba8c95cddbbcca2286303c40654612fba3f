@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "cb703836_b7eea01a",
+        "filename": "common/tests/robotests/src/com/android/tv/common/actions/InputSetupActionUtilsTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2019-11-14T14:07:26Z",
+      "side": 1,
+      "message": "Without toString two tests fail.\n\nThere were 2 failures:\n1) removeSetupIntent_empty(com.android.tv.common.actions.InputSetupActionUtilsTest)\nexpected: Bundle[{}]\nbut was : (non-equal instance of same class with same string representation)\n  at com.android.tv.common.actions.InputSetupActionUtilsTest.removeSetupIntent_empty(InputSetupActionUtilsTest.java:103)\n2) removeSetupIntent_other(com.android.tv.common.actions.InputSetupActionUtilsTest)\nexpected: Bundle[{other\u003d1}]\nbut was : (non-equal instance of same class with same string representation)\n  at com.android.tv.common.actions.InputSetupActionUtilsTest.removeSetupIntent_other(InputSetupActionUtilsTest.java:111)\n\nFAILURES!!!\n\nandroidx.test.ext.truth.os.BundleSubject doesn\u0027t have exactlyMatches() function similar to com.google.android.libraries.testing.truth.BundleSubject.",
+      "parentUuid": "76cfaf56_487389df",
+      "range": {
+        "startLine": 103,
+        "startChar": 26,
+        "endLine": 103,
+        "endChar": 36
+      },
+      "revId": "b140aba8c95cddbbcca2286303c40654612fba3f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "2943dc1f_e12befdb",
         "filename": "common/tests/robotests/src/com/android/tv/common/actions/InputSetupActionUtilsTest.java",
         "patchSetId": 1
@@ -45,6 +69,30 @@
       "revId": "b140aba8c95cddbbcca2286303c40654612fba3f",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "20b7eb5e_fa03600c",
+        "filename": "common/tests/robotests/src/com/android/tv/common/actions/InputSetupActionUtilsTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2019-11-14T14:07:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2943dc1f_e12befdb",
+      "range": {
+        "startLine": 121,
+        "startChar": 7,
+        "endLine": 121,
+        "endChar": 69
+      },
+      "revId": "b140aba8c95cddbbcca2286303c40654612fba3f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
