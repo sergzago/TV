@@ -9,7 +9,6 @@ LOCAL_MODULE_CLASS := JAVA_LIBRARIES
 
 BASE_DIR = src/com/android/tv
 EXCLUDE_FILES := \
-    $(BASE_DIR)/TvActivityTest.java \
     $(BASE_DIR)/data/epg/EpgFetcherImplTest.java \
     $(BASE_DIR)/guide/ProgramItemViewTest.java \
 
@@ -22,10 +21,13 @@ LOCAL_JAVA_LIBRARIES := \
     robolectric_android-all-stub \
 
 LOCAL_STATIC_JAVA_LIBRARIES := \
-    tv-lib-dagger
+    tv-lib-dagger \
+    tv-lib-truth \
 
 LOCAL_STATIC_ANDROID_LIBRARIES := \
+    androidx.leanback_leanback-nodeps \
     androidx.test.core \
+    androidx.test.ext.truth \
     tv-lib-dagger-android \
     tv-test-common \
     tv-test-common-robo \
@@ -51,8 +53,6 @@ LOCAL_MODULE := RunTvRoboTests
 
 BASE_DIR = com/android/tv
 EXCLUDE_FILES := \
-    $(BASE_DIR)/MainActivityRoboTest.java \
-    $(BASE_DIR)/TvActivityTest.java \
     $(BASE_DIR)/data/epg/EpgFetcherImplTest.java \
     $(BASE_DIR)/guide/ProgramItemViewTest.java \
     $(BASE_DIR)/guide/ProgramTableAdapterTest.java \
@@ -65,7 +65,6 @@ LOCAL_JAVA_LIBRARIES := \
     TvRoboTests \
     mockito-robolectric-prebuilt \
     robolectric_android-all-stub \
-    tv-lib-truth \
     tv-test-common \
     tv-test-common-robo \
 
