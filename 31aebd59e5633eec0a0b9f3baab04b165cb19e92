@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "f0134cc6_4e43eeb6",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/AudioRendererExoV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-15T05:18:39Z",
+      "side": 1,
+      "message": "don\u0027t leave commented out code.",
+      "range": {
+        "startLine": 46,
+        "startChar": 0,
+        "endLine": 46,
+        "endChar": 79
+      },
+      "revId": "31aebd59e5633eec0a0b9f3baab04b165cb19e92",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
