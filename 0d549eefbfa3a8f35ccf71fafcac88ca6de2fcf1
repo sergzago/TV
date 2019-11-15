@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "5e494e5f_82cb6b48",
+        "filename": "src/com/android/tv/MainActivity.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 1982,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-15T00:17:37Z",
+      "side": 1,
+      "message": "preferredLanguages",
+      "range": {
+        "startLine": 1982,
+        "startChar": 25,
+        "endLine": 1982,
+        "endChar": 40
+      },
+      "revId": "0d549eefbfa3a8f35ccf71fafcac88ca6de2fcf1",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "eabe2a16_1b7faac3",
+        "filename": "src/com/android/tv/MainActivity.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 2562,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-15T00:17:37Z",
+      "side": 1,
+      "message": "make this\n@VisibleForTesting and add a test.",
+      "range": {
+        "startLine": 2562,
+        "startChar": 23,
+        "endLine": 2562,
+        "endChar": 48
+      },
+      "revId": "0d549eefbfa3a8f35ccf71fafcac88ca6de2fcf1",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "3d9da6d5_c2d962b7",
+        "filename": "src/com/android/tv/util/CaptionSettings.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-15T00:17:37Z",
+      "side": 1,
+      "message": "go ahead and find all uses of this and replace unless there are a lot of complicated cases.",
+      "range": {
+        "startLine": 45,
+        "startChar": 24,
+        "endLine": 45,
+        "endChar": 41
+      },
+      "revId": "0d549eefbfa3a8f35ccf71fafcac88ca6de2fcf1",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "eba98ab7_fd6b5f2e",
+        "filename": "src/com/android/tv/util/CaptionSettings.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-15T00:17:37Z",
+      "side": 1,
+      "message": "Who calls this,  is this still the first entry the right one to return\n\nMark @nullable and add simple javadoc.",
+      "range": {
+        "startLine": 70,
+        "startChar": 24,
+        "endLine": 70,
+        "endChar": 35
+      },
+      "revId": "0d549eefbfa3a8f35ccf71fafcac88ca6de2fcf1",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
