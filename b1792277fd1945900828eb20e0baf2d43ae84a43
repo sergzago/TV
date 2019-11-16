@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "e4552b2e_e5c069ad",
+        "filename": "src/com/android/tv/MainActivity.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 2563,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-16T00:51:13Z",
+      "side": 1,
+      "message": "this can probably be package scope.",
+      "range": {
+        "startLine": 2563,
+        "startChar": 4,
+        "endLine": 2563,
+        "endChar": 10
+      },
+      "revId": "b1792277fd1945900828eb20e0baf2d43ae84a43",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
