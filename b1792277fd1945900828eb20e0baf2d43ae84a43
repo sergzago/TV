@@ -22,6 +22,30 @@
       "revId": "b1792277fd1945900828eb20e0baf2d43ae84a43",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "613e0f8a_7418f2fa",
+        "filename": "src/com/android/tv/MainActivity.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 2563,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2019-11-19T09:36:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e4552b2e_e5c069ad",
+      "range": {
+        "startLine": 2563,
+        "startChar": 4,
+        "endLine": 2563,
+        "endChar": 10
+      },
+      "revId": "b1792277fd1945900828eb20e0baf2d43ae84a43",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
