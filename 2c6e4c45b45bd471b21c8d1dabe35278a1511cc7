@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "3374d809_d00ced8b",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-21T19:05:12Z",
+      "side": 1,
+      "message": "Callback . \n\n\nUse Listener for single-method interfaces, Callback otherwise.\n\n\nUse Listener when there is a single callback method and there will never be any others. It should be an interface whose name is the same as the callback method plus Listener.",
+      "range": {
+        "startLine": 68,
+        "startChar": 21,
+        "endLine": 68,
+        "endChar": 29
+      },
+      "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "4ab1e2db_f7f3f344",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-21T19:05:12Z",
+      "side": 1,
+      "message": "Need javadoc and @IntDef for this field.",
+      "range": {
+        "startLine": 70,
+        "startChar": 55,
+        "endLine": 70,
+        "endChar": 68
+      },
+      "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "920081e9_9fe613c8",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/RenderersFactoryExoV2.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-21T19:05:12Z",
+      "side": 1,
+      "message": "List (or ImmutableList)\nUnless it really matters accept the broadest possible collection.  Collection, of even Iterable.\n\nHere and elsewhere",
+      "range": {
+        "startLine": 78,
+        "startChar": 12,
+        "endLine": 78,
+        "endChar": 21
+      },
+      "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "55101c3c_e16b5b2b",
+        "filename": "tuner/src/com/android/tv/tuner/tvinput/TunerSessionWorkerExoV2.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 534,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-11-21T19:05:12Z",
+      "side": 1,
+      "message": "Neither field is used.",
+      "range": {
+        "startLine": 534,
+        "startChar": 37,
+        "endLine": 534,
+        "endChar": 75
+      },
+      "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
