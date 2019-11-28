@@ -46,5 +46,6 @@ android_library {
         "tv-lib-dagger-android-processor",
         "tv-lib-dagger-compiler",
     ],
-    min_sdk_version: "23",
+    target_sdk_version: "29", // Q
+    min_sdk_version: "23", // M
 }

@@ -58,8 +58,8 @@ android_library {
         "tv-lib-dagger-compiler",
     ],
 
-
-    min_sdk_version: "23",
+    target_sdk_version: "29", // Q
+    min_sdk_version: "23",  // M
 
     // TODO(b/77284273): generate build config after dagger supports libraries
     //include $(LOCAL_PATH)/buildconfig.mk

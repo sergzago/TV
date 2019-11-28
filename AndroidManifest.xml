@@ -19,10 +19,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.android.tv" >
 
-    <uses-sdk
-        android:minSdkVersion="23"
-        android:targetSdkVersion="28" />
-
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_HDMI_CEC_ACTIVE_SOURCE" />
