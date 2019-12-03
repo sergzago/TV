@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "97cbec66_1e83b860",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2019-12-03T14:33:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3374d809_d00ced8b",
+      "range": {
+        "startLine": 68,
+        "startChar": 21,
+        "endLine": 68,
+        "endChar": 29
+      },
+      "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "4ab1e2db_f7f3f344",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
         "patchSetId": 3
@@ -45,6 +69,30 @@
       "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "71730d6e_8a53ac4e",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2019-12-03T14:33:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4ab1e2db_f7f3f344",
+      "range": {
+        "startLine": 70,
+        "startChar": 55,
+        "endLine": 70,
+        "endChar": 68
+      },
+      "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -71,6 +119,30 @@
     },
     {
       "key": {
+        "uuid": "589e1275_74daa910",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/RenderersFactoryExoV2.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2019-12-03T14:33:21Z",
+      "side": 1,
+      "message": "Using DefaultRendererFactory. So, removed this class.",
+      "parentUuid": "920081e9_9fe613c8",
+      "range": {
+        "startLine": 78,
+        "startChar": 12,
+        "endLine": 78,
+        "endChar": 21
+      },
+      "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "55101c3c_e16b5b2b",
         "filename": "tuner/src/com/android/tv/tuner/tvinput/TunerSessionWorkerExoV2.java",
         "patchSetId": 3
@@ -91,6 +163,30 @@
       "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "cc825d48_40d981f1",
+        "filename": "tuner/src/com/android/tv/tuner/tvinput/TunerSessionWorkerExoV2.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 534,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2019-12-03T14:33:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "55101c3c_e16b5b2b",
+      "range": {
+        "startLine": 534,
+        "startChar": 37,
+        "endLine": 534,
+        "endChar": 75
+      },
+      "revId": "2c6e4c45b45bd471b21c8d1dabe35278a1511cc7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
