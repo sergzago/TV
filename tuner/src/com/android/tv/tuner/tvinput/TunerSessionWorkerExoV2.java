@@ -69,6 +69,7 @@ import com.android.tv.tuner.ts.EventDetector.EventListener;
 import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
 import com.android.tv.tuner.tvinput.debug.TunerDebug;
 import com.android.tv.tuner.util.StatusTextUtils;
+import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.audio.AudioCapabilities;
 import com.google.auto.factory.AutoFactory;
@@ -1662,8 +1663,8 @@ public class TunerSessionWorkerExoV2 implements
             return;
         }
         if (mChannel != null
-                && ((mChannel.hasAudio() && !mPlayer.hasAudio())
-                        || (mChannel.hasVideo() && !mPlayer.hasVideo()))
+                && ((mChannel.hasAudio() && !mPlayer.hasRendererType(C.TRACK_TYPE_AUDIO))
+                        || (mChannel.hasVideo() && !mPlayer.hasRendererType(C.TRACK_TYPE_VIDEO)))
                 && mChannel.getType() != Channel.TunerType.TYPE_NETWORK) {
             // If the channel is from network, skip this part since the video and audio tracks
             // information for channels from network are more reliable in the extractor. Otherwise,
@@ -1678,7 +1679,8 @@ public class TunerSessionWorkerExoV2 implements
             mPlayer.setSurface(surface);
             mPlayer.setPlayWhenReady(true);
             mPlayer.setVolume(mVolume);
-            if (mChannel != null && mPlayer.hasAudio() && !mPlayer.hasVideo()) {
+            if (mChannel != null && mPlayer.hasRendererType(C.TRACK_TYPE_AUDIO)
+                        && !mPlayer.hasRendererType(C.TRACK_TYPE_VIDEO)) {
                 notifyVideoUnavailable(TvInputManager.VIDEO_UNAVAILABLE_REASON_AUDIO_ONLY);
             } else if (!mReportedWeakSignal) {
                 // Doesn't show buffering during weak signal.
