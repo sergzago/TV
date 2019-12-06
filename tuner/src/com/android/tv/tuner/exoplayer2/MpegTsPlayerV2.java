@@ -44,7 +44,8 @@ import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
+import com.google.android.exoplayer2.trackselection.MappingTrackSelector.MappedTrackInfo;
+import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
 import com.google.android.exoplayer2.video.VideoListener;
 import com.google.android.exoplayer2.video.VideoRendererEventListener;
@@ -316,8 +317,7 @@ public class MpegTsPlayerV2
 
     /** Returns {@code true} if the player has any video track, {@code false} otherwise. */
     public boolean hasVideo() {
-        MappingTrackSelector.MappedTrackInfo mappedTrackInfo =
-                mTrackSelector.getCurrentMappedTrackInfo();
+        MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
         if (mappedTrackInfo != null) {
             TrackGroupArray trackGroupArray = mappedTrackInfo.getTrackGroups(TRACK_TYPE_VIDEO);
             return trackGroupArray.length > 0;
@@ -327,8 +327,7 @@ public class MpegTsPlayerV2
 
     /** Returns {@code true} if the player has any audio track, {@code false} otherwise. */
     public boolean hasAudio() {
-        MappingTrackSelector.MappedTrackInfo mappedTrackInfo =
-                mTrackSelector.getCurrentMappedTrackInfo();
+        MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
         if (mappedTrackInfo != null) {
             TrackGroupArray trackGroupArray = mappedTrackInfo.getTrackGroups(TRACK_TYPE_AUDIO);
             return trackGroupArray.length > 0;
@@ -338,8 +337,7 @@ public class MpegTsPlayerV2
 
     /** Returns the number of tracks exposed by the specified renderer. */
     public int getTrackCount(int rendererIndex) {
-        MappingTrackSelector.MappedTrackInfo mappedTrackInfo =
-                mTrackSelector.getCurrentMappedTrackInfo();
+        MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
         if (mappedTrackInfo != null) {
             TrackGroupArray trackGroupArray = mappedTrackInfo.getTrackGroups(rendererIndex);
             return trackGroupArray.length;
@@ -350,8 +348,18 @@ public class MpegTsPlayerV2
     /** Selects a track for the specified renderer. */
     public void setSelectedTrack(int rendererIndex, int trackIndex) {
         if (trackIndex >= getTrackCount(rendererIndex)) {
-            // TODO: Set track specified by trackIndex
+            return;
         }
+        MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
+        TrackGroupArray trackGroupArray = mappedTrackInfo.getTrackGroups(rendererIndex);
+        DefaultTrackSelector.SelectionOverride override =
+                new DefaultTrackSelector.SelectionOverride(trackIndex, 0);
+        DefaultTrackSelector.ParametersBuilder builder =
+                mTrackSelectorParameters.buildUpon()
+                        .clearSelectionOverrides(rendererIndex)
+                        .setRendererDisabled(rendererIndex, false)
+                        .setSelectionOverride(rendererIndex, trackGroupArray, override);
+        mTrackSelector.setParameters(builder);
     }
 
     /**
@@ -362,9 +370,20 @@ public class MpegTsPlayerV2
      * renderer's track count indicates that the renderer is disabled.
      */
     public int getSelectedTrack(int rendererIndex) {
-        mPlayer.getCurrentTrackSelections();
-        // TODO: Get current track selection from the returned TrackSelectionArray
-        return 1;
+        TrackSelection trackSelection = mPlayer.getCurrentTrackSelections().get(rendererIndex);
+        MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
+        TrackGroupArray trackGroupArray;
+        if (trackSelection != null && mappedTrackInfo != null) {
+            trackGroupArray = mappedTrackInfo.getTrackGroups(rendererIndex);
+            Format selectedFormat = trackSelection.getFormat(0);
+            for (int i = 0; i < trackGroupArray.length; i++) {
+                if (trackGroupArray.get(i).getFormat(0).equals(selectedFormat)) {
+                    return i;
+                }
+            }
+            return trackSelection.getSelectedIndexInTrackGroup();
+        }
+        return -1;
     }
 
     /**
@@ -375,8 +394,7 @@ public class MpegTsPlayerV2
      * @return The format of the track.
      */
     public Format getTrackFormat(int rendererIndex, int trackIndex) {
-        MappingTrackSelector.MappedTrackInfo mappedTrackInfo =
-                mTrackSelector.getCurrentMappedTrackInfo();
+        MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
         if (mappedTrackInfo != null) {
             TrackGroupArray trackGroupArray = mappedTrackInfo.getTrackGroups(rendererIndex);
             TrackGroup trackGroup = trackGroupArray.get(trackIndex);
