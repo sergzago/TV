@@ -26,6 +26,7 @@ import android.view.Surface;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.tuner.data.Cea708Data;
 import com.android.tv.tuner.data.Cea708Data.CaptionEvent;
+import com.android.tv.tuner.data.Cea708Parser;
 import com.android.tv.tuner.data.TunerChannel;
 import com.android.tv.tuner.source.TsDataSource;
 import com.android.tv.tuner.source.TsDataSourceManager;
@@ -43,6 +44,8 @@ import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.text.Cue;
+import com.google.android.exoplayer2.text.TextOutput;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector.MappedTrackInfo;
 import com.google.android.exoplayer2.trackselection.TrackSelection;
@@ -52,12 +55,14 @@ import com.google.android.exoplayer2.video.VideoRendererEventListener;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.util.List;
 
 /** MPEG-2 TS stream player implementation using ExoPlayer2. */
 public class MpegTsPlayerV2
         implements Player.EventListener,
                            VideoListener,
                            AudioListener,
+                           TextOutput,
                            VideoRendererEventListener {
 
     /** Interface definition for a callback to be notified of changes in player state. */
@@ -149,6 +154,7 @@ public class MpegTsPlayerV2
         mPlayer.addListener(this);
         mPlayer.addVideoListener(this);
         mPlayer.addAudioListener(this);
+        mPlayer.addTextOutput(this);
         mSourceManager = sourceManager;
         mCallback = callback;
     }
@@ -169,6 +175,38 @@ public class MpegTsPlayerV2
      */
     public void setCaptionServiceNumber(int captionServiceNumber) {
         mCaptionServiceNumber = captionServiceNumber;
+        if (captionServiceNumber == Cea708Data.EMPTY_SERVICE_NUMBER) return;
+        // Mapping captionServiceNumber to trackIndex in a trackGroup.
+        setSelectedTrack(TRACK_TYPE_TEXT, captionServiceNumber - 1);
+    }
+
+    /**
+     * Invoked each time there is a change in the {@link Cue}s to be rendered
+     *
+     * @param cues The {@link Cue}s to be rendered, or an empty list if no cues are to be rendered.
+     */
+    @Override
+    public void onCues(List<Cue> cues) {
+        mVideoEventListener.onEmitCaptionEvent(
+                new CaptionEvent(
+                        Cea708Parser.CAPTION_EMIT_TYPE_COMMAND_DFX,
+                        new Cea708Data.CaptionWindow(
+                                0,
+                                true,
+                                false,
+                                false,
+                                3,
+                                true,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                0,
+                                2)));
+        mVideoEventListener.onEmitCaptionEvent(
+                new CaptionEvent(Cea708Parser.CAPTION_EMIT_TYPE_BUFFER,
+                        cues));
     }
 
     /**
@@ -312,6 +350,16 @@ public class MpegTsPlayerV2
     public void onTracksChanged(TrackGroupArray trackGroups, TrackSelectionArray trackSelections) {
         if (trackGroups != mLastSeenTrackGroupArray) {
             mLastSeenTrackGroupArray = trackGroups;
+        }
+        if (mVideoEventListener != null) {
+            MappedTrackInfo mappedTrackInfo = mTrackSelector.getCurrentMappedTrackInfo();
+            if (mappedTrackInfo != null) {
+                int countOfCaptionTracks = mappedTrackInfo.getTrackGroups(TRACK_TYPE_TEXT).length;
+                if (countOfCaptionTracks < 1) return;
+                for (int i = 1; i <= countOfCaptionTracks; i++) {
+                    mVideoEventListener.onDiscoverCaptionServiceNumber(i);
+                }
+            }
         }
     }
 
