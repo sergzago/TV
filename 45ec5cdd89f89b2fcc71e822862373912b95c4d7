@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "21838def_044f964d",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/DvrStorageManager.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-12-19T22:12:08Z",
+      "side": 1,
+      "message": "Why did this need to be forked?",
+      "range": {
+        "startLine": 39,
+        "startChar": 13,
+        "endLine": 39,
+        "endChar": 30
+      },
+      "revId": "45ec5cdd89f89b2fcc71e822862373912b95c4d7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
