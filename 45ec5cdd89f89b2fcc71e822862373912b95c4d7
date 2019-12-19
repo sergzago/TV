@@ -22,6 +22,29 @@
       "revId": "45ec5cdd89f89b2fcc71e822862373912b95c4d7",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "f9c4098a_d5dd0b3b",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/PlaybackBufferListener.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-12-19T22:17:04Z",
+      "side": 1,
+      "message": "This looks like an exact copy.\n\nInstead create a tuner.exocommon.buffer . package to share things like this.\nSplit the CL.  First move the classes you need to that package, and then do the rest of the CL.",
+      "range": {
+        "startLine": 20,
+        "startChar": 17,
+        "endLine": 20,
+        "endChar": 39
+      },
+      "revId": "45ec5cdd89f89b2fcc71e822862373912b95c4d7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
     }
   ]
 }
