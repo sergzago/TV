@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "b4e66f40_9c42444a",
+        "filename": "tuner/src/com/android/tv/tuner/cc/CaptionWindowLayout.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-12-20T16:09:41Z",
+      "side": 1,
+      "message": "Can we reuse the same varibale?",
+      "range": {
+        "startLine": 163,
+        "startChar": 8,
+        "endLine": 163,
+        "endChar": 26
+      },
+      "revId": "9e4fd1a1272827885f1f75673027174813e5c1c0",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "92b726f8_c245207b",
+        "filename": "tuner/src/com/android/tv/tuner/cc/CaptionWindowLayout.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 389,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2019-12-20T16:09:41Z",
+      "side": 1,
+      "message": "All of these should be behind the flag.",
+      "range": {
+        "startLine": 388,
+        "startChar": 0,
+        "endLine": 389,
+        "endChar": 81
+      },
+      "revId": "9e4fd1a1272827885f1f75673027174813e5c1c0",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
