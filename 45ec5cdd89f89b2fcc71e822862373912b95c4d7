@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "ccd70690_18ebe210",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/DvrStorageManager.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2019-12-20T09:17:42Z",
+      "side": 1,
+      "message": "BufferManager.StorageManager are different for ExoV1 and ExoV2. \nStorageManager uses SampleChunk which has dependency on SampleHolder which is replaced by DecodeInputBuffer in ExoV2.",
+      "parentUuid": "21838def_044f964d",
+      "range": {
+        "startLine": 39,
+        "startChar": 13,
+        "endLine": 39,
+        "endChar": 30
+      },
+      "revId": "45ec5cdd89f89b2fcc71e822862373912b95c4d7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "f9c4098a_d5dd0b3b",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/PlaybackBufferListener.java",
         "patchSetId": 3
@@ -45,6 +69,30 @@
       "revId": "45ec5cdd89f89b2fcc71e822862373912b95c4d7",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "6bb1c123_ef7800a3",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/PlaybackBufferListener.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2019-12-20T09:17:42Z",
+      "side": 1,
+      "message": "This is the only one class which is exactly same between ExoV1 and ExoV2.\nCreating a separate package for a single class didn\u0027t seem worthy.",
+      "parentUuid": "f9c4098a_d5dd0b3b",
+      "range": {
+        "startLine": 20,
+        "startChar": 17,
+        "endLine": 20,
+        "endChar": 39
+      },
+      "revId": "45ec5cdd89f89b2fcc71e822862373912b95c4d7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
