@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "c65b488f_c0ad8e6c",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 332,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2019-12-30T19:11:54Z",
+      "side": 1,
+      "message": "Note that this method call is passing a TRACK_TYPE constant where an index is expected. This may work but has a few issues:\n+ It is hiding the fact that the integer must be an index matching the index of a renderer with matching type.\n+ It prevents the method from working with a player with multiple renderers. This is probably a necessary usecase for live channels, that would benefit from supporting software decoding for some audio tracks.\n\nI\u0027d suggest considering (for implementing hasAudio/Video) using an implementation like:\n\nfor rendererIndex in 0..rendererCount\n  if mappedTrackInfo.getRendererType(rendererIndex) \u003d\u003d C.TRACK_TYPE_XXXX \n      \u0026\u0026 mappedTrackInfo.getTrackGroups(rendererIndex).length \u003e 0\n    return true\nreturn false\n\nThis way we iterate over all renderers that support the required track type.",
+      "range": {
+        "startLine": 332,
+        "startChar": 46,
+        "endLine": 332,
+        "endChar": 93
+      },
+      "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "e5468776_1cb90fc8",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 351,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2019-12-30T19:11:54Z",
+      "side": 1,
+      "message": "I think this is unreachable. getTrackCount returns 0 when mappedTrackInfo \u003d\u003d null, which means trackIndex will always be greater than the track count, so it can probably be removed.",
+      "range": {
+        "startLine": 351,
+        "startChar": 58,
+        "endLine": 351,
+        "endChar": 81
+      },
+      "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "1fb12d40_93bf9cb2",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 359,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2019-12-30T19:11:54Z",
+      "side": 1,
+      "message": "Please ignore if this is intentional.\n\nI can imagine some scenarios where clearing the overrides may be undesirable, and it\u0027s probably harmless to leave here anyway:\n\nA potentially desirable use for not clearing overrides would be:\n\n1. The user is watching service x.\n2. The user sets an override to audio 2.\n3. The user tunes service y.\n4. The user tunes service x. \u003c-- If we want the override from 2 to be active at this point, we should not clear overrides. Otherwise, it\u0027s fine to clear overrides.",
+      "range": {
+        "startLine": 359,
+        "startChar": 25,
+        "endLine": 359,
+        "endChar": 63
+      },
+      "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "7a367d44_087d3b39",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 384,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2019-12-30T19:11:54Z",
+      "side": 1,
+      "message": "I think this may be equivalent to \n\ntrackGroupArray.indexOf(trackSelection.getTrackGroup)\n\n(May be worth guarding against C.INDEX_UNSET to avoid assuming the underlying value is -1)",
+      "range": {
+        "startLine": 377,
+        "startChar": 12,
+        "endLine": 384,
+        "endChar": 65
+      },
+      "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
