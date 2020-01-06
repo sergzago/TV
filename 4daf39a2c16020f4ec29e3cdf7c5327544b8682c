@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "d0310226_cbfc97ba",
+        "filename": "tests/robotests/src/com/android/tv/dvr/provider/DvrDatabaseHelperTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 141,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2020-01-06T21:06:35Z",
+      "side": 1,
+      "message": "But the raw string here so we can see it, dont use constants just spell it out.",
+      "range": {
+        "startLine": 141,
+        "startChar": 69,
+        "endLine": 141,
+        "endChar": 89
+      },
+      "revId": "4daf39a2c16020f4ec29e3cdf7c5327544b8682c",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
