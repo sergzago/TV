@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "1fbf3c21_849cd58f",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 332,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-01-06T13:54:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c65b488f_c0ad8e6c",
+      "range": {
+        "startLine": 332,
+        "startChar": 46,
+        "endLine": 332,
+        "endChar": 93
+      },
+      "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "e5468776_1cb90fc8",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
         "patchSetId": 2
@@ -45,6 +69,30 @@
       "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "a1d25856_b3bafe87",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 351,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-01-06T13:54:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e5468776_1cb90fc8",
+      "range": {
+        "startLine": 351,
+        "startChar": 58,
+        "endLine": 351,
+        "endChar": 81
+      },
+      "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -71,6 +119,30 @@
     },
     {
       "key": {
+        "uuid": "ae8eeb0c_adad3e7f",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 359,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-01-06T13:54:31Z",
+      "side": 1,
+      "message": "Ack. Clear and set of selection override is happening at the same place. SetSelectionOverride replaces any previous override. So this clear was adopted from the demo app as it seemed like a harmless precaution.",
+      "parentUuid": "1fb12d40_93bf9cb2",
+      "range": {
+        "startLine": 359,
+        "startChar": 25,
+        "endLine": 359,
+        "endChar": 63
+      },
+      "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "7a367d44_087d3b39",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
         "patchSetId": 2
@@ -91,6 +163,30 @@
       "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "c01bb305_bf9cd47a",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 384,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-01-06T13:54:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7a367d44_087d3b39",
+      "range": {
+        "startLine": 377,
+        "startChar": 12,
+        "endLine": 384,
+        "endChar": 65
+      },
+      "revId": "e8dda23c8c4a77d098a73f39bb701b66e080d433",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
