@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "157d54f9_e0be1634",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 189,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-01-07T14:00:16Z",
+      "side": 1,
+      "message": "LiveTv is creating Exoplayer\u0027s SubtitleView in CaptionWindowLayout. The cues are sent to the same for rendering. \nThe implementation can be optimized when ExoV2 will exist alone and common CC classes CaptionWindowLayout / CaptionTrackRender are not required.",
+      "parentUuid": "5e35e2ac_92a30eb3",
+      "range": {
+        "startLine": 189,
+        "startChar": 16,
+        "endLine": 189,
+        "endChar": 22
+      },
+      "revId": "a556be2de46d7a793fba176af0af12eb955507f1",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "3689e211_2d976b98",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
         "patchSetId": 4
@@ -45,6 +69,30 @@
       "revId": "a556be2de46d7a793fba176af0af12eb955507f1",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "36aa9eba_0557c48b",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 207,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-01-07T14:00:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3689e211_2d976b98",
+      "range": {
+        "startLine": 194,
+        "startChar": 0,
+        "endLine": 207,
+        "endChar": 46
+      },
+      "revId": "a556be2de46d7a793fba176af0af12eb955507f1",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -71,6 +119,30 @@
     },
     {
       "key": {
+        "uuid": "9f667fad_dea1afff",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 358,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-01-07T14:00:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "47f0ce53_e1d59c97",
+      "range": {
+        "startLine": 358,
+        "startChar": 16,
+        "endLine": 358,
+        "endChar": 53
+      },
+      "revId": "a556be2de46d7a793fba176af0af12eb955507f1",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "1fe65872_f85d9807",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
         "patchSetId": 4
@@ -91,6 +163,30 @@
       "revId": "a556be2de46d7a793fba176af0af12eb955507f1",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "3b3d52da_ea978a08",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 360,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-01-07T14:00:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1fe65872_f85d9807",
+      "range": {
+        "startLine": 360,
+        "startChar": 20,
+        "endLine": 360,
+        "endChar": 54
+      },
+      "revId": "a556be2de46d7a793fba176af0af12eb955507f1",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
