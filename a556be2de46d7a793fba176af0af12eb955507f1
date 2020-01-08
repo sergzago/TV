@@ -210,6 +210,30 @@
       "revId": "a556be2de46d7a793fba176af0af12eb955507f1",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "19c84a4c_820457d2",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 367,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-01-08T13:53:57Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b579a18c_9896f69c",
+      "range": {
+        "startLine": 367,
+        "startChar": 18,
+        "endLine": 367,
+        "endChar": 29
+      },
+      "revId": "a556be2de46d7a793fba176af0af12eb955507f1",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
