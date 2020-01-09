@@ -1,0 +1,280 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "9d5b981f_76cda121",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "What\u0027s the use for this? I wonder whether we should be using a Format here. If MediaFormat is the right thing, a clarification is enough. But if we end up using this from the player, I think we will need a Format.",
+      "range": {
+        "startLine": 172,
+        "startChar": 21,
+        "endLine": 172,
+        "endChar": 32
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "aa8d995f_5dc8f50c",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "There seems no way to retrieve these fields after this change. Are we going to add a way to use these fields?",
+      "range": {
+        "startLine": 193,
+        "startChar": 8,
+        "endLine": 199,
+        "endChar": 32
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "af87e193_32351add",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/DvrStorageManager.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "I\u0027ll ignore this file under the assumption this file is being deferred to a later change. Ditto for other files with a similar change.",
+      "range": {
+        "startLine": 2,
+        "startChar": 20,
+        "endLine": 2,
+        "endChar": 21
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "fd35058f_0ddcb059",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunk.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "This is now package private. I\u0027m not sure whether package visibility is enough for testing. If it is, please ignore this comment. Otherwise, it might make sense removing the VisibleForTesting annotation.\n\nDitto in other visibility change marked as VisibleForTesting.",
+      "range": {
+        "startLine": 86,
+        "startChar": 8,
+        "endLine": 86,
+        "endChar": 19
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "90c3566c_a8dd534e",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunk.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 353,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "Super-nit: Rm stray space, please.",
+      "range": {
+        "startLine": 353,
+        "startChar": 35,
+        "endLine": 353,
+        "endChar": 36
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "639e3fd8_056a762f",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunk.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 395,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "Maybe not this CL, but i suspect is rather unsafe to depend on the underlying value for the persistent data. If for any reason the flag changes value, this would break the persistent storage. An easy fix is using a representation owned by this class.\n\nA more obvious danger is attempting to use this field in a different way, eg. adding a flag which needs to avoid collision with future flags. Persisting constants in this way may introduce  future inconsistencies.",
+      "range": {
+        "startLine": 395,
+        "startChar": 8,
+        "endLine": 395,
+        "endChar": 63
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "40085504_d768f001",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunkIoHelper.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "Is this equivalent to\n\nmMediaFormats.get(i).pixelWidthHeightRatio !\u003d Format.NO_VALUE",
+      "range": {
+        "startLine": 217,
+        "startChar": 28,
+        "endLine": 217,
+        "endChar": 74
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "deac81b7_db8553d1",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunkIoHelper.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 220,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "Sorry for being annoying, is this a safe thing to do? I suspect a reader (like MediaCodec) may expect a width in pixels here.",
+      "range": {
+        "startLine": 220,
+        "startChar": 28,
+        "endLine": 220,
+        "endChar": 18
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "8bc2e826_2ece2c45",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunkIoHelper.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 221,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "Super-nit: I don\u0027t think we need the fully qualified import here.",
+      "range": {
+        "startLine": 221,
+        "startChar": 36,
+        "endLine": 221,
+        "endChar": 61
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "342b607f_25b44aec",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SamplePool.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "Should probably be sample.clear().",
+      "range": {
+        "startLine": 66,
+        "startChar": 8,
+        "endLine": 66,
+        "endChar": 26
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "f59d11de_c56dcb73",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleQueue.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "Should it be sampleFromQueue.ensureSpaceForWrite?",
+      "range": {
+        "startLine": 51,
+        "startChar": 8,
+        "endLine": 51,
+        "endChar": 53
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "f529e945_9cbf977a",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SimpleSampleBuffer.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-01-09T21:14:39Z",
+      "side": 1,
+      "message": "From an API perspective I\u0027d say it\u0027s safer that the client is expected to leave the buffer variables in the right values, that is, the position at the start of the sample and the limit at the end. This allows the sample queue to discard leading data without having to make any memory movements. Also, looks like it could be easily achieved with a flip() call.",
+      "range": {
+        "startLine": 100,
+        "startChar": 19,
+        "endLine": 100,
+        "endChar": 41
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
