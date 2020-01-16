@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "4154187b_a8703515",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "Since the metadata files of existing recordings have been written in MediaFormat, it is needed to be able to play such recordings.",
+      "parentUuid": "9d5b981f_76cda121",
+      "range": {
+        "startLine": 172,
+        "startChar": 21,
+        "endLine": 172,
+        "endChar": 32
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "aa8d995f_5dc8f50c",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
         "patchSetId": 6
@@ -45,6 +69,30 @@
       "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "d5fd842c_e288c4e0",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "aa8d995f_5dc8f50c",
+      "range": {
+        "startLine": 193,
+        "startChar": 8,
+        "endLine": 199,
+        "endChar": 32
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -94,6 +142,30 @@
     },
     {
       "key": {
+        "uuid": "b44a3df8_b85ce87c",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunk.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "Package visibility is enough for testing.",
+      "parentUuid": "fd35058f_0ddcb059",
+      "range": {
+        "startLine": 86,
+        "startChar": 8,
+        "endLine": 86,
+        "endChar": 19
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "90c3566c_a8dd534e",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunk.java",
         "patchSetId": 6
@@ -114,6 +186,30 @@
       "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "5f25c329_650d5488",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunk.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 353,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "90c3566c_a8dd534e",
+      "range": {
+        "startLine": 353,
+        "startChar": 35,
+        "endLine": 353,
+        "endChar": 36
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -140,6 +236,30 @@
     },
     {
       "key": {
+        "uuid": "599bea88_552a7215",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunk.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 395,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "I have followed the way used by V1 to store the data.\nAck.",
+      "parentUuid": "639e3fd8_056a762f",
+      "range": {
+        "startLine": 395,
+        "startChar": 8,
+        "endLine": 395,
+        "endChar": 63
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "40085504_d768f001",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunkIoHelper.java",
         "patchSetId": 6
@@ -160,6 +280,30 @@
       "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "82faa1f7_559107cc",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunkIoHelper.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "40085504_d768f001",
+      "range": {
+        "startLine": 217,
+        "startChar": 28,
+        "endLine": 217,
+        "endChar": 74
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -186,6 +330,30 @@
     },
     {
       "key": {
+        "uuid": "21162942_6de95801",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunkIoHelper.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 220,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "This is not meant for MediaCodec, this is being used to store the aspect ratio for the player view.\nhttps://android.googlesource.com/platform/packages/apps/TV/+/906d4098e8264baf527b072179273517c1209eb5",
+      "parentUuid": "deac81b7_db8553d1",
+      "range": {
+        "startLine": 220,
+        "startChar": 28,
+        "endLine": 220,
+        "endChar": 18
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "8bc2e826_2ece2c45",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunkIoHelper.java",
         "patchSetId": 6
@@ -206,6 +374,30 @@
       "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "d7dcdd65_6befcd5e",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunkIoHelper.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 221,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8bc2e826_2ece2c45",
+      "range": {
+        "startLine": 221,
+        "startChar": 36,
+        "endLine": 221,
+        "endChar": 61
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -232,6 +424,30 @@
     },
     {
       "key": {
+        "uuid": "7c074e6e_538051df",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SamplePool.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "342b607f_25b44aec",
+      "range": {
+        "startLine": 66,
+        "startChar": 8,
+        "endLine": 66,
+        "endChar": 26
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "f59d11de_c56dcb73",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleQueue.java",
         "patchSetId": 6
@@ -255,6 +471,30 @@
     },
     {
       "key": {
+        "uuid": "d90603ac_94a08a7f",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleQueue.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f59d11de_c56dcb73",
+      "range": {
+        "startLine": 51,
+        "startChar": 8,
+        "endLine": 51,
+        "endChar": 53
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "f529e945_9cbf977a",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SimpleSampleBuffer.java",
         "patchSetId": 6
@@ -275,6 +515,30 @@
       "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "a8a1cb6b_05a6b51c",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SimpleSampleBuffer.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-16T14:24:17Z",
+      "side": 1,
+      "message": "In earlier implementation the buffer is left as is after performing data operations (No operations effective of flip are performed). Same assumption is being used in this implementation.",
+      "parentUuid": "f529e945_9cbf977a",
+      "range": {
+        "startLine": 100,
+        "startChar": 19,
+        "endLine": 100,
+        "endChar": 41
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
