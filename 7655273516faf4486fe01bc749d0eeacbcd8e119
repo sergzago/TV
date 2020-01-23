@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "b35a1827_4972b623",
+        "filename": "tuner/tests/unittests/javatests/com/android/tv/tuner/ZappingTimeTestExoV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2020-01-23T20:28:37Z",
+      "side": 1,
+      "message": "I don\u0027t see this file.  Please rebase and check.",
+      "range": {
+        "startLine": 41,
+        "startChar": 0,
+        "endLine": 41,
+        "endChar": 58
+      },
+      "revId": "7655273516faf4486fe01bc749d0eeacbcd8e119",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
