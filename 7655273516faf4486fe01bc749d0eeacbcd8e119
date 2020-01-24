@@ -22,6 +22,30 @@
       "revId": "7655273516faf4486fe01bc749d0eeacbcd8e119",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "7809ad32_d5acdca3",
+        "filename": "tuner/tests/unittests/javatests/com/android/tv/tuner/ZappingTimeTestExoV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-01-24T06:12:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b35a1827_4972b623",
+      "range": {
+        "startLine": 41,
+        "startChar": 0,
+        "endLine": 41,
+        "endChar": 58
+      },
+      "revId": "7655273516faf4486fe01bc749d0eeacbcd8e119",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
