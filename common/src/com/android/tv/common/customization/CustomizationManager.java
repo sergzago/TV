@@ -25,6 +25,7 @@ import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.support.annotation.IntDef;
+import android.support.annotation.Nullable;
 import android.text.TextUtils;
 import android.util.Log;
 import com.android.tv.common.CommonConstants;
@@ -260,7 +261,8 @@ public class CustomizationManager {
      *
      * <p>Row ID is one of ID_OPTIONS_ROW or ID_PARTNER_ROW.
      */
-    public List<CustomAction> getCustomActions(String rowId) {
+    @Nullable
+    public  List<CustomAction> getCustomActions(String rowId) {
         return mRowIdToCustomActionsMap.get(rowId);
     }
 
