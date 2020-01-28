@@ -18,7 +18,6 @@ package com.android.tv.common.customization;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.pm.ResolveInfo;
@@ -30,6 +29,8 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import com.android.tv.common.CommonConstants;
+
+import com.google.common.collect.Iterables;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -159,26 +160,22 @@ public class CustomizationManager {
 
     private static String getCustomizationPackageName(Context context) {
         if (sCustomizationPackage == null) {
-            sCustomizationPackage = "";
-            List<PackageInfo> packageInfos =
-                    context.getPackageManager()
-                            .getPackagesHoldingPermissions(CUSTOMIZE_PERMISSIONS, 0);
-            if (!packageInfos.isEmpty()) {
-                /** Iterate through all packages returning the first vendor customizer */
-                for (PackageInfo packageInfo : packageInfos) {
-                    if (packageInfo.packageName.startsWith("com.android") == false) {
-                        sCustomizationPackage = packageInfo.packageName;
-                        break;
-                    }
-                }
-
-                /** If no vendor package found, return first in the list */
-                if (TextUtils.isEmpty(sCustomizationPackage)) {
-                    sCustomizationPackage = packageInfos.get(0).packageName;
-                }
-            }
+            Iterable<String> packageNames =
+                    Iterables.transform(
+                            context.getPackageManager()
+                                    .getPackagesHoldingPermissions(CUSTOMIZE_PERMISSIONS, 0),
+                            input -> input.packageName);
+            sCustomizationPackage =
+                    // Find the first vendor customizer
+                    Iterables.find(
+                            packageNames,
+                            input -> !input.startsWith("com.android"),
+                            // else use the first one
+                            Iterables.getFirst(
+                                    packageNames,
+                                    // else blank
+                                    ""));
         }
-
         return sCustomizationPackage;
     }
 
