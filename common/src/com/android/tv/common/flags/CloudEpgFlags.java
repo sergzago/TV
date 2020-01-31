@@ -16,8 +16,6 @@
 
 package com.android.tv.common.flags;
 
-import com.android.tv.common.flags.proto.TypedFeatures.StringListParam;
-
 /** Flags for Cloud EPG */
 public interface CloudEpgFlags {
 
@@ -33,5 +31,5 @@ public interface CloudEpgFlags {
     boolean supportedRegion();
 
     /** List of input ids that the TV app will update their EPG. */
-    StringListParam thirdPartyEpgInputs();
+    com.android.tv.common.flags.proto.TypedFeatures.StringListParam thirdPartyEpgInputs();
 }
