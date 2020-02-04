@@ -1,0 +1,372 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "0bd4977f_0865ec32",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsSampleSource.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "MediaSource?",
+      "range": {
+        "startLine": 30,
+        "startChar": 11,
+        "endLine": 30,
+        "endChar": 22
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "12350561_20ebfaa7",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsSampleSource.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "I think this should be MpegTsMediaSource.",
+      "range": {
+        "startLine": 32,
+        "startChar": 19,
+        "endLine": 32,
+        "endChar": 37
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "7b5a5fd9_6c13b563",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsSampleSource.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "Is there a reason to have this ownership here instead of MpegTsMediaPeriod?",
+      "range": {
+        "startLine": 44,
+        "startChar": 8,
+        "endLine": 44,
+        "endChar": 66
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "322a2c79_f0d28c3b",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsSampleSource.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "Stray message?\n\nWe should either remove completely if impossible; or propagate the error via maybeThrowSourceInfoRefreshError.\n\nActually, I suspect this is pretty possible. After looking at the FileSampleExtractor, if the file is not found, for any reason, this will happen. In this case, the exception should be  saved and then propagated through maybeThrowSourceInfoRefreshError.",
+      "range": {
+        "startLine": 52,
+        "startChar": 21,
+        "endLine": 52,
+        "endChar": 63
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "4e30861b_103e82d6",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "Can we document a bit better what this class does? A few things that are worth answering as part of the class\u0027 javadoc:\n\n+ Is the BufferManager related to a specific feature? Like DVR or is it always used during playback?\n+ Does BufferManager handle I/O operations, or are those handled by a different class?\n+ Does BufferManager read and write SampleChunks, or only one of those?\n+ Is the BufferManager always enabled? Or does it have to be enabled by the API\u0027s client?\n\nIf persistence is always involved in this class\u0027 responsiblities, I\u0027d reflect that in a name. BufferManager sounds like it could happen in memory alone, but I feel BufferManager is more related to DVR than actual buffering. Please correct me if I\u0027m wrong.",
+      "range": {
+        "startLine": 52,
+        "startChar": 13,
+        "endLine": 52,
+        "endChar": 26
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "8944bd28_a94a0f5b",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "Could we add javadocs for this? Just for consistency. (I appreciate it\u0027s not part of this CL, but it\u0027s certainly helpful).",
+      "range": {
+        "startLine": 91,
+        "startChar": 21,
+        "endLine": 91,
+        "endChar": 41
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "97981fb9_edeb917f",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "super-nit: ids. (lowercase i).",
+      "range": {
+        "startLine": 105,
+        "startChar": 38,
+        "endLine": 105,
+        "endChar": 41
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "07fe5d41_80103c94",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "super-nit: For readabaility, maybe just formats to avoid confusion with the platform\u0027s MediaFormat?",
+      "range": {
+        "startLine": 106,
+        "startChar": 38,
+        "endLine": 106,
+        "endChar": 50
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "395598be_d0301f16",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunk.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 397,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "Something that worries me about this approach is that, if eventually C values are changed on ExoPlayer, the persistent storage will be broken which is bad.\n\nMy point is: If this code is doing some for of persistent recording, and said persistent recordings need to work across LiveChannels updates, it\u0027s probably a better idea to define your own flags and add a comment saying that their values must not be changed.",
+      "range": {
+        "startLine": 395,
+        "startChar": 0,
+        "endLine": 397,
+        "endChar": 71
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "70750276_6c2f584d",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SampleChunkIoHelper.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "Super-nits: mind renaming to formats? or anything that doesn\u0027t induce confusion with the platform\u0027s media format?\n\nDitto for other occurrences in  this class below.",
+      "range": {
+        "startLine": 67,
+        "startChar": 31,
+        "endLine": 67,
+        "endChar": 44
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ee5221bf_fe1c9ab8",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SamplePool.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "Should we rename this to DecoderInputBufferPool to better reflect its responsiblity?",
+      "range": {
+        "startLine": 24,
+        "startChar": 13,
+        "endLine": 24,
+        "endChar": 23
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "2a99c3da_4da82fb7",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SimpleSampleBuffer.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "Can we spell out in the javadoc what\u0027s used when \"physical storage\" is not? Is it memory? Network?\n\nCan we reflect that in the class\u0027 name as well? Simple is tricky to interpret.",
+      "range": {
+        "startLine": 31,
+        "startChar": 43,
+        "endLine": 31,
+        "endChar": 89
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "30940b02_880080b2",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SimpleSampleBuffer.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "It\u0027s weird that there\u0027s a soft precondition saying queue should not null, but it may be null. Can we either:\n\n+ Harden the precondition, by removing the precondition and the null check.\n+ Document what a soft precondition does, plus why it\u0027s possible that queue is null?",
+      "range": {
+        "startLine": 89,
+        "startChar": 8,
+        "endLine": 90,
+        "endChar": 35
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ccfde721_58c853c0",
+        "filename": "tuner/src/com/android/tv/tuner/tvinput/TunerSessionWorkerExoV2.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 201,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "Super-nit: Probably removable as redundant.",
+      "range": {
+        "startLine": 201,
+        "startChar": 45,
+        "endLine": 201,
+        "endChar": 49
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "19acc1bc_07948be8",
+        "filename": "tuner/src/com/android/tv/tuner/tvinput/TunerSessionWorkerExoV2.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 837,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "This comment can be re-flowed.\n\nI\u0027d humbly suggest also simplifying it to say something like:\n\n\"There\u0027s a pending tune which will be override this one, so we ignore the current message.\"\n\nOr something like that.",
+      "range": {
+        "startLine": 834,
+        "startChar": 9,
+        "endLine": 837,
+        "endChar": 0
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "4455303d_a6af08ce",
+        "filename": "tuner/src/com/android/tv/tuner/tvinput/TunerSessionWorkerExoV2.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 1770,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "This method involves a blocking I/O operation. Should we consider using an asynchronous task for this so we can paralelize with the Tune, which is also blocking?\n\nI think for this CL it\u0027s enough to add a TODO, and file a tracking bug.",
+      "range": {
+        "startLine": 1770,
+        "startChar": 49,
+        "endLine": 1770,
+        "endChar": 82
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}

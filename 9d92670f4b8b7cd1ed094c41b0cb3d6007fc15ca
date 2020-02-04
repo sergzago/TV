@@ -49,6 +49,30 @@
     },
     {
       "key": {
+        "uuid": "686ee46a_0f06a704",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-04T18:10:21Z",
+      "side": 1,
+      "message": "I\u0027m not saying we do it right now, but do you envisage it\u0027s possible to have a reading conversion from MediaFormat to Format when picking up this information from the persistent storage?\n\nIs it worth adding an action item for this? I suspect it would simplify the client code considerably. Feel free to ignore if Nick thinks it\u0027s ok.",
+      "parentUuid": "4154187b_a8703515",
+      "range": {
+        "startLine": 172,
+        "startChar": 21,
+        "endLine": 172,
+        "endChar": 32
+      },
+      "revId": "9d92670f4b8b7cd1ed094c41b0cb3d6007fc15ca",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "aa8d995f_5dc8f50c",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
         "patchSetId": 6
