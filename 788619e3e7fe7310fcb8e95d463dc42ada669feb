@@ -301,6 +301,30 @@
     },
     {
       "key": {
+        "uuid": "03aafe38_774bef27",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/SimpleSampleBuffer.java",
+        "patchSetId": 9
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2020-02-04T18:17:42Z",
+      "side": 1,
+      "message": "Yea, softpreconditions was a bad compromise.  The idea was to crash in dev, but never in production, but that just makes the code more complicated.  \n\nProbably best to remove soft preconditions completely.  not for this CL.",
+      "parentUuid": "30940b02_880080b2",
+      "range": {
+        "startLine": 89,
+        "startChar": 8,
+        "endLine": 90,
+        "endChar": 35
+      },
+      "revId": "788619e3e7fe7310fcb8e95d463dc42ada669feb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "ccfde721_58c853c0",
         "filename": "tuner/src/com/android/tv/tuner/tvinput/TunerSessionWorkerExoV2.java",
         "patchSetId": 9
