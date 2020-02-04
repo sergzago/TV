@@ -22,6 +22,30 @@
       "revId": "c4e99f9941082619154506b2544ca1538d7f6518",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "080423a9_b0ee8558",
+        "filename": "common/src/com/android/tv/common/customization/CustomizationManager.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 177,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2020-02-04T02:09:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0a504e8e_988fcfaf",
+      "range": {
+        "startLine": 163,
+        "startChar": 0,
+        "endLine": 177,
+        "endChar": 41
+      },
+      "revId": "c4e99f9941082619154506b2544ca1538d7f6518",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
