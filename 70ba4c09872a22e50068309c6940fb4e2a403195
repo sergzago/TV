@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "f19c0d98_7dfdb59c",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsPlayerV2.java",
+        "patchSetId": 12
+      },
+      "lineNbr": 206,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2020-02-06T21:44:33Z",
+      "side": 1,
+      "message": "Add a \n//TODO: Change implementation to be\n\nFollow up CL is fine.",
+      "range": {
+        "startLine": 206,
+        "startChar": 16,
+        "endLine": 206,
+        "endChar": 22
+      },
+      "revId": "70ba4c09872a22e50068309c6940fb4e2a403195",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    }
+  ]
+}
