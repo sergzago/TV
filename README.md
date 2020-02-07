@@ -36,3 +36,4 @@ adb remount
 adb push ${OUT}/system/priv-app/LiveTv/LiveTv.apk /system/priv-app/LiveTv/LiveTv.apk
 adb reboot
 ```
+
