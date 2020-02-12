@@ -1,0 +1,257 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "3e71b191_c91d15e5",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/ExoPlayerSampleExtractor.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 177,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "Nit: Private?",
+      "range": {
+        "startLine": 175,
+        "startChar": 8,
+        "endLine": 177,
+        "endChar": 11
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "d91bcade_4013a663",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/ExoPlayerSampleExtractor.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 450,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "I think this line is not doing anything.\n\nUnder the assumption that this intends to remove DRM Init data from the format, it\u0027s probably unnecessary (and a bad idea) doing so.",
+      "range": {
+        "startLine": 450,
+        "startChar": 36,
+        "endLine": 450,
+        "endChar": 61
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "aa681e95_960e57d0",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "For my education, why does the extractor know the number of tracks before preparation?",
+      "range": {
+        "startLine": 56,
+        "startChar": 25,
+        "endLine": 56,
+        "endChar": 50
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "b505120e_8a5c4859",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaSource.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "From an ExoPlayer perspective, it\u0027s better if the sample extractor is owned by the MediaPeriod, which would allow dynamic changes of tracks without having to re-prepare the player.",
+      "range": {
+        "startLine": 36,
+        "startChar": 4,
+        "endLine": 36,
+        "endChar": 50
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "330b2f5b_cc4f0815",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaSource.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "Ideally, the playback thread should never be blocked. As a result, this loop shouldn\u0027t happen in the playback thread. It should happen in a worker thread, with a callback. The callback being in charge of calling refreshSourceInfo once the sample extractor is prepared.",
+      "range": {
+        "startLine": 51,
+        "startChar": 12,
+        "endLine": 51,
+        "endChar": 51
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "f698bfd3_b30535dc",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaSource.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "If you follow the comment suggesting to move the sample extractor to the media period, then we should call ((MpegTsMediaPeriod) mediaPeriod).release() here.",
+      "range": {
+        "startLine": 79,
+        "startChar": 16,
+        "endLine": 79,
+        "endChar": 29
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "c755649b_28705246",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/SampleExtractor.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "Perhaps not this CL, but I think this interface should be replaced by MpegTsMediaPeriod. It\u0027s doing the same thing, right?",
+      "range": {
+        "startLine": 40,
+        "startChar": 17,
+        "endLine": 40,
+        "endChar": 32
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "0ecbd686_a54a061b",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "super-nit: handled?",
+      "range": {
+        "startLine": 46,
+        "startChar": 94,
+        "endLine": 46,
+        "endChar": 95
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "431a3d54_5f87a3ab",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "Super-nit: {@link StorageManager}?",
+      "range": {
+        "startLine": 47,
+        "startChar": 3,
+        "endLine": 47,
+        "endChar": 18
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "800a002a_e1516f32",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "I thought trickplay was related to playback speed, rewinding, etc.\n\nIs this accurate? Does this mean it\u0027s not possible to use trickplay when using DVR, for example?",
+      "range": {
+        "startLine": 49,
+        "startChar": 6,
+        "endLine": 49,
+        "endChar": 78
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "88ae4f13_3470305b",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/MemorySampleBuffer.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-12T19:51:44Z",
+      "side": 1,
+      "message": "nit:\n\npublic void method() {\nsynchronized (this) {\n  body ...\n}\n}\n\nis equivalent to \n\npublic synchronized void method() {\n  body ...\n}",
+      "range": {
+        "startLine": 78,
+        "startChar": 8,
+        "endLine": 78,
+        "endChar": 27
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
