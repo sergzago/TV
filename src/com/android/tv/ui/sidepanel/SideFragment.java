@@ -69,6 +69,7 @@ public abstract class SideFragment<T extends Item> extends Fragment implements H
     private final int mHideKey;
     private final int mDebugHideKey;
     private Context mContext;
+    private SideFragmentViewListener mViewListener;
 
     public SideFragment() {
         this(KeyEvent.KEYCODE_UNKNOWN, KeyEvent.KEYCODE_UNKNOWN);
@@ -119,6 +120,9 @@ public abstract class SideFragment<T extends Item> extends Fragment implements H
         mTracker.sendShowSidePanel(this);
         mTracker.sendScreenView(this.getTrackerLabel());
         mSidePanelDurationTimer.start();
+        if (mViewListener != null) {
+            mViewListener.onCreateView();
+        }
     }
 
     @Override
@@ -147,6 +151,8 @@ public abstract class SideFragment<T extends Item> extends Fragment implements H
         if (mListener != null) {
             mListener.onSideFragmentViewDestroyed();
         }
+        setListener(null);
+        setViewListener(null);
     }
 
     public final void setListener(SideFragmentListener listener) {
@@ -159,6 +165,14 @@ public abstract class SideFragment<T extends Item> extends Fragment implements H
 
     protected int getSelectedPosition() {
         return mListView.getSelectedPosition();
+    }
+
+    public final void setViewListener(SideFragmentViewListener listener) {
+        mViewListener = listener;
+     }
+
+    public interface SideFragmentViewListener {
+        void onCreateView();
     }
 
     public void setItems(List<T> items) {

@@ -105,13 +105,27 @@ public class SideFragmentManager implements AccessibilityStateChangeListener {
                     R.animator.side_panel_fragment_exit,
                     R.animator.side_panel_fragment_pop_enter,
                     R.animator.side_panel_fragment_pop_exit);
+        }  else {
+            //start animation after sidefragment view has been set
+            mPanel.setVisibility(View.VISIBLE);
+            sideFragment.setViewListener(new SideFragment.SideFragmentViewListener() {
+                @Override
+                public void onCreateView() {
+                Log.d(TAG, "sideFragment onCreateView");
+                sideFragment.setViewListener(null);
+                if (mPreShowRunnable != null) {
+                    mPreShowRunnable.run();
+                }
+                mShowAnimator.start();
+                }
+            });
         }
         ft.replace(R.id.side_fragment_container, sideFragment)
                 .addToBackStack(Integer.toString(mFragmentCount))
                 .commit();
         mFragmentCount++;
 
-        if (isFirst) {
+        /*if (isFirst) {
             // We should wait for fragment transition and intital layouting finished to start the
             // slide-in animation to prevent jankiness resulted by performing transition and
             // layouting at the same time with animation.
@@ -129,7 +143,7 @@ public class SideFragmentManager implements AccessibilityStateChangeListener {
                         }
                     };
             mPanel.getViewTreeObserver().addOnGlobalLayoutListener(mShowOnGlobalLayoutListener);
-        }
+        }*/
         scheduleHideAll();
     }
 
@@ -187,6 +201,31 @@ public class SideFragmentManager implements AccessibilityStateChangeListener {
         }
     }
 
+    private void setVisibilityAndAlpha(boolean show) {                                          
+        if (show) {                                                                             
+            if (!isSidePanelVisible()) {                                                        
+                Log.d(TAG, "setVisibilityAndAlpha SidePanel not Visible ");                     
+                mPanel.setVisibility(View.VISIBLE);                                             
+            }                                                                                   
+            Log.d(TAG, "setVisibilityAndAlpha show getAlpha " + mPanel.getAlpha());             
+            if (mPanel.getAlpha() < 1.0f) {                                                     
+                Log.d(TAG, "setVisibilityAndAlpha Alpha not 1.0 ");                             
+                mPanel.setAlpha(1.0f);                                                          
+            }                                                                                   
+        } else {                                                                                
+            if (isSidePanelVisible()) {                                                         
+                Log.d(TAG, "setVisibilityAndAlpha SidePanel Visible ");                         
+                mPanel.setVisibility(View.GONE);                                                
+            }                                                                                   
+            Log.d(TAG, "setVisibilityAndAlpha hide getAlpha " + mPanel.getAlpha());             
+            if (mPanel.getAlpha() > 0.0f) {                                                     
+                Log.d(TAG, "setVisibilityAndAlpha Alpha not 0.0 ");                             
+                mPanel.setAlpha(0.0f);                                                          
+            }                                                                                    
+        }                                                                                       
+    }                                                                                           
+
+
     /**
      * Show the side panel with animation. If there are many entries in the fragment stack, the
      * animation look like that there's only one fragment.
@@ -223,9 +262,8 @@ public class SideFragmentManager implements AccessibilityStateChangeListener {
                             mPanel.setVisibility(View.GONE);
                         }
                     });
-        } else {
-            mPanel.setVisibility(View.GONE);
-        }
+        } 
+        mPanel.setVisibility(View.GONE);
     }
 
     public boolean isSidePanelVisible() {
