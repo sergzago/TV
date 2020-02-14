@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "816557b3_c2624b16",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/ExoPlayerSampleExtractor.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 177,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-14T10:35:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3e71b191_c91d15e5",
+      "range": {
+        "startLine": 175,
+        "startChar": 8,
+        "endLine": 177,
+        "endChar": 11
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "d91bcade_4013a663",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/ExoPlayerSampleExtractor.java",
         "patchSetId": 10
@@ -48,6 +72,30 @@
     },
     {
       "key": {
+        "uuid": "14e1b1e7_00ca37a5",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/ExoPlayerSampleExtractor.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 450,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-14T10:35:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d91bcade_4013a663",
+      "range": {
+        "startLine": 450,
+        "startChar": 36,
+        "endLine": 450,
+        "endChar": 61
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "aa681e95_960e57d0",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
         "patchSetId": 10
@@ -68,6 +116,30 @@
       "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "2cbb4679_44e5916c",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-14T10:35:03Z",
+      "side": 1,
+      "message": "When MpegTsMediaSource prepares internal source, mExtractor.prepare() is called and by the time MpegTsMediaPeriod prepare is called mExtractor has all the info loaded. But this will change after sample extractor is owned by MpegTsMediaPeriod.",
+      "parentUuid": "aa681e95_960e57d0",
+      "range": {
+        "startLine": 56,
+        "startChar": 25,
+        "endLine": 56,
+        "endChar": 50
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -163,6 +235,30 @@
     },
     {
       "key": {
+        "uuid": "6609ddb2_b766cbe8",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/SampleExtractor.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-14T10:35:03Z",
+      "side": 1,
+      "message": "Yes. Done.",
+      "parentUuid": "c755649b_28705246",
+      "range": {
+        "startLine": 40,
+        "startChar": 17,
+        "endLine": 40,
+        "endChar": 32
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "0ecbd686_a54a061b",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
         "patchSetId": 10
@@ -183,6 +279,30 @@
       "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "aa2cd2e7_2cedcb39",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-14T10:35:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0ecbd686_a54a061b",
+      "range": {
+        "startLine": 46,
+        "startChar": 94,
+        "endLine": 46,
+        "endChar": 95
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
@@ -209,6 +329,30 @@
     },
     {
       "key": {
+        "uuid": "15d39044_79915340",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-14T10:35:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "431a3d54_5f87a3ab",
+      "range": {
+        "startLine": 47,
+        "startChar": 3,
+        "endLine": 47,
+        "endChar": 18
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "800a002a_e1516f32",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
         "patchSetId": 10
@@ -232,6 +376,30 @@
     },
     {
       "key": {
+        "uuid": "37374e3f_b210daf1",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/BufferManager.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-14T10:35:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "800a002a_e1516f32",
+      "range": {
+        "startLine": 49,
+        "startChar": 6,
+        "endLine": 49,
+        "endChar": 78
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "88ae4f13_3470305b",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/MemorySampleBuffer.java",
         "patchSetId": 10
@@ -252,6 +420,30 @@
       "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "8cc1ac6e_76ce8f0d",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/buffer/MemorySampleBuffer.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-14T10:35:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "88ae4f13_3470305b",
+      "range": {
+        "startLine": 78,
+        "startChar": 8,
+        "endLine": 78,
+        "endChar": 27
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
