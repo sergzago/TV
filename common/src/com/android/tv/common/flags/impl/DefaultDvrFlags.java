@@ -29,8 +29,4 @@ public final class DefaultDvrFlags
         return false;
     }
 
-    @Override
-    public boolean storeVideoAspectRatio() {
-        return true;
-    }
 }
