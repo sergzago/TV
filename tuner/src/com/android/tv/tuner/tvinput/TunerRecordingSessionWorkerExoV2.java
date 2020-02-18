@@ -83,6 +83,7 @@ public class TunerRecordingSessionWorkerExoV2
         implements PlaybackBufferListener,
                 EventListener,
                 SampleExtractor.OnCompletionListener,
+                SampleExtractor.Callback,
                 Handler.Callback {
     private static final String TAG = "TunerRecordingSWExoV2";
     private static final boolean DEBUG = false;
@@ -320,10 +321,7 @@ public class TunerRecordingSessionWorkerExoV2
                         return true;
                     }
                     try {
-                        if (!mRecorder.prepare()) {
-                            mHandler.sendEmptyMessageDelayed(
-                                    MSG_PREPARE_RECODER, PREPARE_RECORDER_POLL_MS);
-                        }
+                        mRecorder.prepare(this);
                     } catch (IOException e) {
                         Log.w(TAG, "Failed to start recording. Couldn't prepare an extractor");
                         mSession.onError(TvInputManager.RECORDING_ERROR_UNKNOWN);
@@ -387,6 +385,11 @@ public class TunerRecordingSessionWorkerExoV2
                 }
         }
         return false;
+    }
+
+    @Override
+    public void onPrepared() {
+        // Do nothing
     }
 
     @Nullable
