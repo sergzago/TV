@@ -166,6 +166,30 @@
     },
     {
       "key": {
+        "uuid": "a0c3b982_8818da62",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaSource.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-19T12:51:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b505120e_8a5c4859",
+      "range": {
+        "startLine": 36,
+        "startChar": 4,
+        "endLine": 36,
+        "endChar": 50
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "330b2f5b_cc4f0815",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaSource.java",
         "patchSetId": 10
@@ -189,6 +213,30 @@
     },
     {
       "key": {
+        "uuid": "198506d2_8ca9044d",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaSource.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-19T12:51:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "330b2f5b_cc4f0815",
+      "range": {
+        "startLine": 51,
+        "startChar": 12,
+        "endLine": 51,
+        "endChar": 51
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "f698bfd3_b30535dc",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaSource.java",
         "patchSetId": 10
@@ -209,6 +257,30 @@
       "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "0bc7d3e4_aa84c2b7",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaSource.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-19T12:51:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f698bfd3_b30535dc",
+      "range": {
+        "startLine": 79,
+        "startChar": 16,
+        "endLine": 79,
+        "endChar": 29
+      },
+      "revId": "2c8f4bcb8286402691ba7e29cfb40913e3c0a4fe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     },
     {
       "key": {
