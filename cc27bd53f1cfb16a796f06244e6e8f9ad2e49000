@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "fb3ca7d1_7d29110f",
+        "filename": "src/com/android/tv/ui/sidepanel/SideFragmentManager.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 146,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2020-02-21T22:35:59Z",
+      "side": 1,
+      "message": "Remove this don\u0027t just comment out.\nIs the new way janky or smooth?",
+      "range": {
+        "startLine": 128,
+        "startChar": 0,
+        "endLine": 146,
+        "endChar": 11
+      },
+      "revId": "cc27bd53f1cfb16a796f06244e6e8f9ad2e49000",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
