@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "ccd84c80_375e5c9b",
+        "filename": "tuner/src/com/android/tv/tuner/tvinput/TunerSessionWorkerExoV2.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 414,
+      "author": {
+        "id": 1261213
+      },
+      "writtenOn": "2020-02-25T06:46:51Z",
+      "side": 1,
+      "message": "This parameter need not be passed. mRecordingId is initialized and used for the session worker.",
+      "range": {
+        "startLine": 414,
+        "startChar": 41,
+        "endLine": 414,
+        "endChar": 59
+      },
+      "revId": "e33ce9241bb551c049cb94c9e5350ed02e2f819c",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
