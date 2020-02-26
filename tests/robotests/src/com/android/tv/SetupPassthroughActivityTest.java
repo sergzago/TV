@@ -17,8 +17,8 @@
 package com.android.tv;
 
 import static com.google.common.truth.Truth.assertThat;
-
 import static org.robolectric.Shadows.shadowOf;
+import static org.robolectric.annotation.LooperMode.Mode.LEGACY;
 
 import android.app.Activity;
 import android.content.ComponentName;
@@ -30,9 +30,7 @@ import android.media.tv.TvInputInfo;
 import android.os.Build.VERSION;
 import android.os.Build.VERSION_CODES;
 import android.support.annotation.Nullable;
-
 import androidx.test.core.app.ApplicationProvider;
-
 import com.android.tv.common.CommonConstants;
 import com.android.tv.common.dagger.ApplicationModule;
 import com.android.tv.common.flags.impl.DefaultLegacyFlags;
@@ -50,11 +48,9 @@ import com.android.tv.tunerinputcontroller.BuiltInTunerManager;
 import com.android.tv.util.AsyncDbTask.DbExecutor;
 import com.android.tv.util.SetupUtils;
 import com.android.tv.util.TvInputManagerHelper;
-
 import com.google.android.tv.partner.support.EpgContract;
 import com.google.common.base.Optional;
 import com.android.tv.common.flags.proto.TypedFeatures.StringListParam;
-
 import dagger.Component;
 import dagger.Module;
 import dagger.Provides;
@@ -62,7 +58,9 @@ import dagger.android.AndroidInjectionModule;
 import dagger.android.AndroidInjector;
 import dagger.android.DispatchingAndroidInjector;
 import dagger.android.HasAndroidInjector;
-
+import java.util.concurrent.Executor;
+import javax.inject.Inject;
+import javax.inject.Singleton;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -75,14 +73,11 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.android.util.concurrent.RoboExecutorService;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.LooperMode;
 import org.robolectric.shadows.ShadowActivity;
 
-import java.util.concurrent.Executor;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
 /** Tests for {@link SetupPassthroughActivity}. */
+@LooperMode(LEGACY)
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = ConfigConstants.SDK, application = SetupPassthroughActivityTest.MyTestApp.class)
 public class SetupPassthroughActivityTest {

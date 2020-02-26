@@ -17,15 +17,13 @@
 package com.android.tv.data;
 
 import static android.os.Looper.getMainLooper;
-
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
-
 import static org.robolectric.Shadows.shadowOf;
+import static org.robolectric.annotation.LooperMode.Mode.LEGACY;
 
 import android.content.ContentResolver;
 import android.media.tv.TvContract;
-
 import com.android.tv.common.flags.impl.DefaultBackendKnobsFlags;
 import com.android.tv.data.api.Program;
 import com.android.tv.perf.stub.StubPerformanceMonitor;
@@ -39,7 +37,9 @@ import com.android.tv.testing.fakes.FakeClock;
 import com.android.tv.testing.fakes.FakeTvProvider;
 import com.android.tv.testing.robo.ContentProviders;
 import com.android.tv.testing.testdata.TestData;
-
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -48,12 +48,10 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.util.concurrent.RoboExecutorService;
 import org.robolectric.annotation.Config;
-
-import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
+import org.robolectric.annotation.LooperMode;
 
 /** Test for {@link ProgramDataManager} */
+@LooperMode(LEGACY)
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = ConfigConstants.SDK, application = TestSingletonApp.class)
 public class ProgramDataManagerTest {
