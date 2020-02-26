@@ -17,35 +17,34 @@
 package com.android.tv;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.annotation.LooperMode.Mode.LEGACY;
 
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.media.MediaMetadata;
 import android.media.session.PlaybackState;
-
 import com.android.tv.testing.EpgTestData;
 import com.android.tv.testing.TvRobolectricTestRunner;
 import com.android.tv.testing.TestSingletonApp;
 import com.android.tv.testing.constants.ConfigConstants;
 import com.android.tv.testing.shadows.ShadowMediaSession;
-
 import com.google.common.collect.Maps;
-
+import java.util.Map;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.LooperMode;
 import org.robolectric.shadow.api.Shadow;
 
-import java.util.Map;
-
 /** Tests fpr {@link MediaSessionWrapper}. */
+@LooperMode(LEGACY)
 @RunWith(TvRobolectricTestRunner.class)
 @Config(
-        sdk = ConfigConstants.SDK,
-        application = TestSingletonApp.class,
-        shadows = {ShadowMediaSession.class})
+    sdk = ConfigConstants.SDK,
+    application = TestSingletonApp.class,
+    shadows = {ShadowMediaSession.class})
 public class MediaSessionWrapperTest {
 
     private static final int TEST_REQUEST_CODE = 1337;
