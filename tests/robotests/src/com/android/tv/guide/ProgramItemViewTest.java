@@ -16,10 +16,10 @@
 package com.android.tv.guide;
 
 import static com.google.android.libraries.testing.truth.TextViewSubject.assertThat;
+import static org.robolectric.annotation.LooperMode.Mode.LEGACY;
 
 import android.support.annotation.NonNull;
 import android.view.LayoutInflater;
-
 import com.android.tv.R;
 import com.android.tv.common.flags.impl.SettableFlagsModule;
 import com.android.tv.common.util.Clock;
@@ -34,7 +34,6 @@ import com.android.tv.testing.TestSingletonApp;
 import com.android.tv.testing.constants.ConfigConstants;
 import com.android.tv.testing.robo.RobotTestAppHelper;
 import com.android.tv.testing.testdata.TestData;
-
 import dagger.Component;
 import dagger.Module;
 import dagger.Provides;
@@ -43,7 +42,9 @@ import dagger.android.AndroidInjector;
 import dagger.android.ContributesAndroidInjector;
 import dagger.android.DispatchingAndroidInjector;
 import dagger.android.HasAndroidInjector;
-
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
+import javax.inject.Inject;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -53,13 +54,10 @@ import org.mockito.MockitoAnnotations;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-
-import java.time.Duration;
-import java.util.concurrent.TimeUnit;
-
-import javax.inject.Inject;
+import org.robolectric.annotation.LooperMode;
 
 /** Tests for {@link ProgramItemView}. */
+@LooperMode(LEGACY)
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = ConfigConstants.SDK, application = TestApp.class)
 public class ProgramItemViewTest {
