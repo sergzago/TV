@@ -25,6 +25,30 @@
     },
     {
       "key": {
+        "uuid": "7bb3aab3_7230e33a",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
+        "patchSetId": 12
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2020-02-27T19:03:54Z",
+      "side": 1,
+      "message": "I prefer inline for simple things like this.",
+      "parentUuid": "138b73a8_f18493ee",
+      "range": {
+        "startLine": 42,
+        "startChar": 50,
+        "endLine": 43,
+        "endChar": 72
+      },
+      "revId": "4fedfa19e1e45631d70c13e5872674ccbce7bebb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
         "uuid": "ae7558bd_16c8c07f",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
         "patchSetId": 12
