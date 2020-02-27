@@ -22,6 +22,30 @@
       "revId": "4b3dd76c8dcb0fe4404d23c1cc2f57283fdbeae2",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "eac2ce38_3ba13ee6",
+        "filename": "tuner/src/com/android/tv/tuner/tvinput/TunerRecordingSessionWorkerExoV2.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 481,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-27T10:47:33Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "56b60743_624dce50",
+      "range": {
+        "startLine": 478,
+        "startChar": 2,
+        "endLine": 481,
+        "endChar": 3
+      },
+      "revId": "4b3dd76c8dcb0fe4404d23c1cc2f57283fdbeae2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
