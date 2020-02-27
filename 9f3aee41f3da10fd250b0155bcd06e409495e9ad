@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "4d43a467_f555b3fc",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
+        "patchSetId": 15
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-27T14:52:15Z",
+      "side": 1,
+      "message": "This call should probably be moved to selectTracks, since otherwise, it\u0027s being called for each track, while calling it once for the entire trackSelection should be enough. Right?",
+      "range": {
+        "startLine": 71,
+        "startChar": 8,
+        "endLine": 71,
+        "endChar": 54
+      },
+      "revId": "9f3aee41f3da10fd250b0155bcd06e409495e9ad",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "e835be6c_b470f6e9",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
+        "patchSetId": 15
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-27T14:52:15Z",
+      "side": 1,
+      "message": "Is there a plan to implement this? I can imagine it\u0027s worth throwing an error if, for example, there\u0027s an issue with the tuner, maybe? Not sure. If not, probably worth explaining why it\u0027s fine not to throw an error.",
+      "range": {
+        "startLine": 231,
+        "startChar": 8,
+        "endLine": 233,
+        "endChar": 0
+      },
+      "revId": "9f3aee41f3da10fd250b0155bcd06e409495e9ad",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "f996bf9e_c6445a1d",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsSampleExtractor.java",
+        "patchSetId": 15
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-27T14:52:15Z",
+      "side": 1,
+      "message": "Can we update the documentation of this class to reflect a bit more precisely what it does? I think it wraps another sample extractor but it\u0027d be important to know how it extends the wrapped functionality.",
+      "range": {
+        "startLine": 44,
+        "startChar": 4,
+        "endLine": 44,
+        "endChar": 64
+      },
+      "revId": "9f3aee41f3da10fd250b0155bcd06e409495e9ad",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
