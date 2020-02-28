@@ -49,6 +49,30 @@
     },
     {
       "key": {
+        "uuid": "29c3594e_7bab9945",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
+        "patchSetId": 12
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-28T14:43:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7bb3aab3_7230e33a",
+      "range": {
+        "startLine": 42,
+        "startChar": 50,
+        "endLine": 43,
+        "endChar": 72
+      },
+      "revId": "4fedfa19e1e45631d70c13e5872674ccbce7bebb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    },
+    {
+      "key": {
         "uuid": "ae7558bd_16c8c07f",
         "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
         "patchSetId": 12
@@ -69,6 +93,30 @@
       "revId": "4fedfa19e1e45631d70c13e5872674ccbce7bebb",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "ef14a5a9_f7c0465c",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
+        "patchSetId": 12
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1590836
+      },
+      "writtenOn": "2020-02-28T14:43:35Z",
+      "side": 1,
+      "message": "Extractors handle discard themselves. Even it is passed to Extractor, the data is already discarded.\nEg: ExoPlayerSampleExtractor calls discardBuffer during fetchSample",
+      "parentUuid": "ae7558bd_16c8c07f",
+      "range": {
+        "startLine": 124,
+        "startChar": 16,
+        "endLine": 124,
+        "endChar": 29
+      },
+      "revId": "4fedfa19e1e45631d70c13e5872674ccbce7bebb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
