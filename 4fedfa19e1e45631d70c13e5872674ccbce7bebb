@@ -117,6 +117,30 @@
       "revId": "4fedfa19e1e45631d70c13e5872674ccbce7bebb",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": false
+    },
+    {
+      "key": {
+        "uuid": "1db39c91_a6f383b7",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/MpegTsMediaPeriod.java",
+        "patchSetId": 12
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1576211
+      },
+      "writtenOn": "2020-02-28T15:45:21Z",
+      "side": 1,
+      "message": "I meant explaining with a comment.",
+      "parentUuid": "ef14a5a9_f7c0465c",
+      "range": {
+        "startLine": 124,
+        "startChar": 16,
+        "endLine": 124,
+        "endChar": 29
+      },
+      "revId": "4fedfa19e1e45631d70c13e5872674ccbce7bebb",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
