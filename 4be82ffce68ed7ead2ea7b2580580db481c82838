@@ -1,0 +1,10 @@
+Open-Source-Licensing+1: Lint 🤖 <android-build-prod-ayeaye@system.gserviceaccount.com>
+Autosubmit+1: nchalko <nchalko@google.com>
+Code-Review+2: nchalko <nchalko@google.com>
+Lint+1: Lint 🤖 <android-build-prod-ayeaye@system.gserviceaccount.com>
+Presubmit-Ready+1: nchalko <nchalko@google.com>
+Submitted-by: Treehugger Robot <treehugger-gerrit@google.com>
+Submitted-at: Tue, 03 Mar 2020 21:35:49 +0000
+Reviewed-on: https://android-review.googlesource.com/c/platform/packages/apps/TV/+/1242674
+Project: platform/packages/apps/TV
+Branch: refs/heads/master
