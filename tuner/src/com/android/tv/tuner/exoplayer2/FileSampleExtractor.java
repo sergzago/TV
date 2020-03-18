@@ -114,15 +114,39 @@ public class FileSampleExtractor implements SampleExtractor {
         mTrackCount = trackFormatList.size();
         List<String> ids = new ArrayList<>();
         List<Format> trackFormats = new ArrayList<>();
-        TrackGroup[] trackGroups = new TrackGroup[mTrackCount];
+        int videoTrackIndex = -1;
         for (int i = 0; i < mTrackCount; ++i) {
             BufferManager.TrackFormat trackFormat = trackFormatList.get(i);
             ids.add(trackFormat.trackId);
             Format format = createFormat(trackFormat.mediaFormat);
             trackFormats.add(format);
-            trackGroups[i] = new TrackGroup(format);
+            if (MimeTypes.isVideo(format.sampleMimeType) && videoTrackIndex == -1) {
+                videoTrackIndex = i;
+            }
         }
-        mTrackGroupArray = new TrackGroupArray(trackGroups);
+        // Always create a cea708 track if video track is present
+        if (videoTrackIndex != -1) {
+            mTrackCount++;
+            Format textFormat = Format.createTextSampleFormat(
+                    /* id= */ null,
+                    MimeTypes.APPLICATION_CEA708,
+                    /* selectionFlags= */ 0,
+                    trackFormats.get(videoTrackIndex).language,
+                    /* drmInitData= */ null);
+            TrackGroup[] trackGroups = new TrackGroup[mTrackCount];
+            for (int i = 0; i < trackFormats.size(); ++i) {
+                trackGroups[i] = new TrackGroup(trackFormats.get(i));
+            }
+            // Add caption track in the end
+            trackGroups[mTrackCount - 1] = new TrackGroup(textFormat);
+            mTrackGroupArray = new TrackGroupArray(trackGroups);
+        } else {
+            TrackGroup[] trackGroups = new TrackGroup[mTrackCount];
+            for (int i = 0; i < trackFormats.size(); ++i) {
+                trackGroups[i] = new TrackGroup(trackFormats.get(i));
+            }
+            mTrackGroupArray = new TrackGroupArray(trackGroups);
+        }
         mSampleBuffer =
                 mRecordingSampleBufferFactory.create(
                         mBufferManager,
