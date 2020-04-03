@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "8f1cf33c_d4702d7d",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/FileSampleExtractor.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2020-04-03T18:20:06Z",
+      "side": 1,
+      "message": "I think all of this can be cleaned up using fluent itterables like\n\nList\u003cFormat\u003e formats \u003d ImmutabeleList.copyOf(Lists.transform(trackFormatList, tf -\u003e createFormat(tf.mediaFormat))\nFormat videoFormat\u003d Iterables.find(formats, f -\u003e MimeTypes.isVideo(f.sampleMimeType))\nTrackGroup []trackGroups \u003d \nIterable\u003cTrackGroup\u003e originals \u003dIterables.transform(formats, f-\u003e new TrackGroup(f)))\n  if (videoFormat!\u003dnull) itg \u003d Iterables.concat(original, ImmutableList.of(...));\nmTrackGroupArray\u003d new TrackGroupArray(Itterables.toArray(itg);\n\nmSampleBuffer.init(Lists.transform(formats, f -\u003e f.trackId), formats);\n\n\nor something like that.",
+      "range": {
+        "startLine": 117,
+        "startChar": 0,
+        "endLine": 149,
+        "endChar": 9
+      },
+      "revId": "b9bf0e01da0bf41f3926187f88e5553e6a555598",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
