@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "c8dc52a2_01de7ad3",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/FileSampleExtractor.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1060286
+      },
+      "writtenOn": "2020-04-06T14:37:33Z",
+      "side": 1,
+      "message": "is this safe? concat is a lazy implementation and calling it twice may problems since you are concating to yourself.\nIt probably works here because you only use it once after this.",
+      "range": {
+        "startLine": 125,
+        "startChar": 11,
+        "endLine": 126,
+        "endChar": 96
+      },
+      "revId": "4da6d37a6a5c2d4ff2e0179de8749f74c23db7c5",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": true
+    }
+  ]
+}
