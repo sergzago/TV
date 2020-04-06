@@ -22,6 +22,30 @@
       "revId": "b9bf0e01da0bf41f3926187f88e5553e6a555598",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
       "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "09c350e4_1a1d80f1",
+        "filename": "tuner/src/com/android/tv/tuner/exoplayer2/FileSampleExtractor.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 1585075
+      },
+      "writtenOn": "2020-04-06T14:31:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8f1cf33c_d4702d7d",
+      "range": {
+        "startLine": 117,
+        "startChar": 0,
+        "endLine": 149,
+        "endChar": 9
+      },
+      "revId": "b9bf0e01da0bf41f3926187f88e5553e6a555598",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
     }
   ]
 }
