@@ -1,0 +1,10 @@
+Open-Source-Licensing+1: Lint 🤖 <android-build-prod-ayeaye@system.gserviceaccount.com>
+Code-Review+2: Amy Zhang <amyjojo@google.com>
+Code-Review+2: Shubang Lu <shubang@google.com>
+Lint+1: Lint 🤖 <android-build-prod-ayeaye@system.gserviceaccount.com>
+Presubmit-Verified+1: Treehugger Robot <treehugger-gerrit@google.com>
+Submitted-by: Amy Zhang <amyjojo@google.com>
+Submitted-at: Thu, 30 Jul 2020 18:49:02 +0000
+Reviewed-on: https://android-review.googlesource.com/c/platform/packages/apps/TV/+/1375157
+Project: platform/packages/apps/TV
+Branch: refs/heads/master
