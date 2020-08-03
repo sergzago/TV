@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "f225facf_d31819ec",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1060852
+      },
+      "writtenOn": "2020-08-03T16:06:39Z",
+      "side": 1,
+      "message": "Looks like I missed one instance last week.",
+      "revId": "fb7246840f26ffe0a5ef836011282b8e55e2cf3b",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889",
+      "unresolved": false
+    }
+  ]
+}
