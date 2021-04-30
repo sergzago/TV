@@ -16,6 +16,23 @@
       "message": "Please review when you have time, thanks!",
       "revId": "513217878f0b184a4bd72360e0e66706b478aac7",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "14785417_5db3383d",
+        "filename": "partner_support/sample_customization/Android.bp",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1344584
+      },
+      "writtenOn": "2021-04-30T17:01:11Z",
+      "side": 1,
+      "message": "\"res\" is the default value, so this setting can be deleted.",
+      "revId": "513217878f0b184a4bd72360e0e66706b478aac7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
