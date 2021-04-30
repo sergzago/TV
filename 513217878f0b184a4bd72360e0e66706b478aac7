@@ -33,6 +33,24 @@
       "message": "\"res\" is the default value, so this setting can be deleted.",
       "revId": "513217878f0b184a4bd72360e0e66706b478aac7",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "35503ff4_824d75e9",
+        "filename": "partner_support/sample_customization/Android.bp",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1863140
+      },
+      "writtenOn": "2021-04-30T17:14:02Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "14785417_5db3383d",
+      "revId": "513217878f0b184a4bd72360e0e66706b478aac7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
