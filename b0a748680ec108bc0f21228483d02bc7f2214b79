@@ -16,6 +16,23 @@
       "message": "Please review when you have time, thanks!",
       "revId": "b0a748680ec108bc0f21228483d02bc7f2214b79",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74a431c7_8354c397",
+        "filename": "jni/minijail/Android.bp",
+        "patchSetId": 1
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1344584
+      },
+      "writtenOn": "2021-04-30T17:07:11Z",
+      "side": 1,
+      "message": "I thinks these are set by default",
+      "revId": "b0a748680ec108bc0f21228483d02bc7f2214b79",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
