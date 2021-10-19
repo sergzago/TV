@@ -52,3 +52,19 @@ android_library {
     },
 
 }
+
+genrule {
+    name: "packages_apps_TV_tests_common_res",
+    srcs: [
+        "res/**/*",
+    ],
+    tools: [
+        "soong_zip",
+    ],
+    out: [
+        "packages_apps_TV_tests_common_res.zip",
+    ],
+    cmd: "mkdir -p $(genDir)/res && " +
+        "cp -r $(in) $(genDir)/res && " +
+        "$(location soong_zip) -o $(out) -C $(genDir)/res -D $(genDir)/res",
+}
