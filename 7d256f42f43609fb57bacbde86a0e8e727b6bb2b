@@ -16,6 +16,23 @@
       "message": "Please review when you have time, thanks!",
       "revId": "7d256f42f43609fb57bacbde86a0e8e727b6bb2b",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b2c37994_c8723242",
+        "filename": "tests/common/Android.bp",
+        "patchSetId": 1
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1002751
+      },
+      "writtenOn": "2021-10-27T20:29:39Z",
+      "side": 1,
+      "message": "You shouldn\u0027t need this, the resources are already in tv-test-common and android_library modules propagate resources in Soong.",
+      "revId": "7d256f42f43609fb57bacbde86a0e8e727b6bb2b",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
