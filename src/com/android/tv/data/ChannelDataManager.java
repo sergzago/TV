@@ -507,11 +507,16 @@ public class ChannelDataManager {
 
     @MainThread
     private void handleUpdateChannels() {
-        if (mChannelsUpdateTask != null) {
-            mChannelsUpdateTask.cancel(true);
+        try {
+            if (mChannelsUpdateTask != null) {
+                mChannelsUpdateTask.cancel(true);
+            }
+            mChannelsUpdateTask = new QueryAllChannelsTask();
+            mChannelsUpdateTask.executeOnDbThread();
+        } catch (Exception e){
+            Log.w(TAG, "handleUpdateChannels: ");
+            e.printStackTrace();
         }
-        mChannelsUpdateTask = new QueryAllChannelsTask();
-        mChannelsUpdateTask.executeOnDbThread();
     }
 
     /** Reloads channel data. */
