@@ -25,7 +25,12 @@ import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.ui.DvrUiHelper;
 import com.android.tv.util.Utils;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import android.icu.text.MessageFormat;
 
 /** Presents a {@link ScheduledRecording} in the {@link DvrBrowseFragment}. */
 class FullSchedulesCardPresenter extends DvrItemPresenter<Object> {
@@ -64,11 +69,12 @@ class FullSchedulesCardPresenter extends DvrItemPresenter<Object> {
                                             .getStartTimeMs())
                             + 1;
         }
-        cardView.setContent(
-                mContext.getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_full_schedule_card_view_content, fullDays, fullDays),
-                null);
+        MessageFormat msgFormat = new MessageFormat(
+                mContext.getResources().getString(R.string.dvr_full_schedule_card_view_content),
+                Locale.getDefault());
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("count", fullDays);
+        cardView.setContent(msgFormat.format(arguments), null);
     }
 
     @Override

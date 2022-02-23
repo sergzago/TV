@@ -34,7 +34,12 @@ import com.android.tv.dvr.data.SeriesRecording;
 import com.android.tv.dvr.ui.list.DvrSchedulesActivity;
 import com.android.tv.dvr.ui.list.DvrSeriesSchedulesFragment;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import android.icu.text.MessageFormat;
 
 public class DvrSeriesScheduledFragment extends DvrGuidedStepFragment {
     /**
@@ -163,47 +168,47 @@ public class DvrSeriesScheduledFragment extends DvrGuidedStepFragment {
 
     private String getDescription() {
         if (!mHasConflict) {
-            return getResources()
-                    .getQuantityString(
-                            R.plurals.dvr_series_scheduled_no_conflict,
-                            mSchedulesAddedCount,
-                            mSchedulesAddedCount,
-                            mSeriesRecordingTitle);
+            MessageFormat msgFormat = new MessageFormat(getResources().getString(R.string.dvr_series_scheduled_no_conflict),
+                    Locale.getDefault());
+            Map<String, Object> arguments = new HashMap<>();
+            arguments.put("count", mSchedulesAddedCount);
+            arguments.put("seriesName", mSeriesRecordingTitle);
+            return msgFormat.format(arguments);
         } else {
             // mInThisSeriesConflictCount equals 0 and mOutThisSeriesConflictCount equals 0 means
             // mHasConflict is false. So we don't need to check that case.
             if (mInThisSeriesConflictCount != 0 && mOutThisSeriesConflictCount != 0) {
-                return getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_series_scheduled_this_and_other_series_conflict,
-                                mSchedulesAddedCount,
-                                mSchedulesAddedCount,
-                                mSeriesRecordingTitle,
-                                mInThisSeriesConflictCount + mOutThisSeriesConflictCount);
+                MessageFormat msgFormat = new MessageFormat(getResources()
+                        .getString(R.string.dvr_series_scheduled_this_and_other_series_conflict), Locale.getDefault());
+                Map<String, Object> arguments = new HashMap<>();
+                arguments.put("count", mSchedulesAddedCount);
+                arguments.put("seriesName", mSeriesRecordingTitle);
+                arguments.put("numberOfConflictEpisodes", mInThisSeriesConflictCount + mOutThisSeriesConflictCount);
+                return msgFormat.format(arguments);
             } else if (mInThisSeriesConflictCount != 0) {
-                return getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_series_recording_scheduled_only_this_series_conflict,
-                                mSchedulesAddedCount,
-                                mSchedulesAddedCount,
-                                mSeriesRecordingTitle,
-                                mInThisSeriesConflictCount);
+                MessageFormat msgFormat = new MessageFormat(getResources()
+                        .getString(R.string.dvr_series_recording_scheduled_only_this_series_conflict), Locale.getDefault());
+                Map<String, Object> arguments = new HashMap<>();
+                arguments.put("count", mSchedulesAddedCount, );
+                arguments.put("seriesName", mSeriesRecordingTitle);
+                arguments.put("numberOfConflictRecordings", mInThisSeriesConflictCount);
+                return msgFormat.format(arguments);
             } else {
                 if (mOutThisSeriesConflictCount == 1) {
-                    return getResources()
-                            .getQuantityString(
-                                    R.plurals.dvr_series_scheduled_only_other_series_one_conflict,
-                                    mSchedulesAddedCount,
-                                    mSchedulesAddedCount,
-                                    mSeriesRecordingTitle);
+                    MessageFormat msgFormat = new MessageFormat(getResources()
+                            .getString(R.string.dvr_series_scheduled_only_other_series_one_conflict), Locale.getDefault());
+                    Map<String, Object> arguments = new HashMap<>();
+                    arguments.put("count", mSchedulesAddedCount);
+                    arguments.put("seriesName", mSeriesRecordingTitle);
+                    return msgFormat.format(arguments);
                 } else {
-                    return getResources()
-                            .getQuantityString(
-                                    R.plurals.dvr_series_scheduled_only_other_series_many_conflicts,
-                                    mSchedulesAddedCount,
-                                    mSchedulesAddedCount,
-                                    mSeriesRecordingTitle,
-                                    mOutThisSeriesConflictCount);
+                    MessageFormat msgFormat = new MessageFormat(getResources()
+                            .getString(R.string.dvr_series_scheduled_only_other_series_many_conflicts), Locale.getDefault());
+                    Map<String, Object> arguments = new HashMap<>();
+                    arguments.put("count", mSchedulesAddedCount);
+                    arguments.put("seriesName", mSeriesRecordingTitle);
+                    arguments.put("numberOfConflictEpisodes", mOutThisSeriesConflictCount);
+                    return msgFormat.format(arguments);
                 }
             }
         }

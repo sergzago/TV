@@ -36,8 +36,11 @@ import com.android.tv.common.flags.UiFlags;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+
+import android.icu.text.MessageFormat;
 
 /** An adapter for DVR history. */
 @TargetApi(VERSION_CODES.N)
@@ -92,14 +95,15 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
                 section.add(recordingList.get(i++));
             }
             if (!section.isEmpty()) {
+
+                MessageFormat msgFormat = new MessageFormat(mContext.getResources()
+                        .getString(R.string.dvr_schedules_section_subtitle), Locale.getDefault());
+                Map<String, Object> arguments = new HashMap<>();
+                arguments.put("count", section.size());
                 SchedulesHeaderRow headerRow =
                         new DateHeaderRow(
                                 calculateHeaderDate(deadLine),
-                                mContext.getResources()
-                                        .getQuantityString(
-                                                R.plurals.dvr_schedules_section_subtitle,
-                                                section.size(),
-                                                section.size()),
+                                msgFormat.format(arguments),
                                 section.size(),
                                 deadLine);
                 add(headerRow);
@@ -275,12 +279,14 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
                 add(index, addedRow);
                 updateHeaderDescription(headerRow);
             } else {
+                MessageFormat msgFormat = new MessageFormat(mContext.getResources().getString(R.string.dvr_schedules_section_subtitle),
+                        Locale.getDefault());
+                Map<String, Object> arguments = new HashMap<>();
+                arguments.put("count", 1);
                 SchedulesHeaderRow headerRow =
                         new DateHeaderRow(
                                 calculateHeaderDate(deadLine),
-                                mContext.getResources()
-                                        .getQuantityString(
-                                                R.plurals.dvr_schedules_section_subtitle, 1, 1),
+                                msgFormat.format(arguments),
                                 1,
                                 deadLine);
                 add(++pre, headerRow);
@@ -349,11 +355,11 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
     }
 
     private void updateHeaderDescription(SchedulesHeaderRow headerRow) {
-        headerRow.setDescription(
-                mContext.getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_schedules_section_subtitle,
-                                headerRow.getItemCount(),
-                                headerRow.getItemCount()));
+
+        MessageFormat msgFormat = new MessageFormat(mContext.getResources()
+                .getString(R.string.dvr_schedules_section_subtitle), Locale.getDefault());
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("count", headerRow.getItemCount());
+        headerRow.setDescription(msgFormat.format(arguments));
     }
 }

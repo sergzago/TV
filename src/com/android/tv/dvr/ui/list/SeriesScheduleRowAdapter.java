@@ -38,9 +38,13 @@ import com.android.tv.util.Utils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+
+import android.icu.text.MessageFormat;
 
 /** An adapter for series schedule row. */
 @TargetApi(Build.VERSION_CODES.N)
@@ -125,14 +129,14 @@ class SeriesScheduleRowAdapter extends ScheduleRowAdapter {
                 ++conflicts;
             }
         }
+        MessageFormat msgFormat = new MessageFormat(
+                getContext.getResources().getString(R.string.dvr_series_schedules_header_description),
+                Locale.getDefault());
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("count", conflicts);
         return conflicts == 0
                 ? null
-                : getContext()
-                        .getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_series_schedules_header_description,
-                                conflicts,
-                                conflicts);
+                : msgFormat.format(arguments);
     }
 
     @Override

@@ -53,9 +53,15 @@ import com.android.tv.common.flags.UiFlags;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import javax.inject.Inject;
+
+import android.icu.text.MessageFormat;
+
 
 /** A fragment for channel source info/setup. */
 public class SetupSourcesFragment extends SetupMultiPaneFragment {
@@ -318,12 +324,12 @@ public class SetupSourcesFragment extends SetupMultiPaneFragment {
                     if (channelCount == 0) {
                         description = getString(R.string.setup_input_no_channels);
                     } else {
-                        description =
-                                getResources()
-                                        .getQuantityString(
-                                                R.plurals.setup_input_channels,
-                                                channelCount,
-                                                channelCount);
+                        MessageFormat msgFormat = new MessageFormat(
+                                getResources().getString(R.string.setup_input_channels),
+                                Locale.getDefault());
+                        Map<String, Object> arguments = new HashMap<>();
+                        arguments.put("count", channelCount);
+                        description = msgFormat.format(arguments);
                     }
                 } else if (i >= mKnownInputStartIndex) {
                     description = getString(R.string.setup_input_setup_now);

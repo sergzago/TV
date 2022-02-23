@@ -28,7 +28,12 @@ import com.android.tv.common.ui.setup.SetupGuidedStepFragment;
 import com.android.tv.common.ui.setup.SetupMultiPaneFragment;
 import com.android.tv.tuner.R;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import android.icu.text.MessageFormat;
 
 /** Lineup Fragment shows available lineups and lets users select one of them. */
 public class LineupFragment extends SetupMultiPaneFragment {
@@ -214,13 +219,13 @@ public class LineupFragment extends SetupMultiPaneFragment {
                 Resources res = getResources();
                 for (int i = 0; i < lineups.size(); ++i) {
                     int matchNumber = matchNumbers.get(i);
+                    MessageFormat msgFormat = new MessageFormat(res.getString(R.string.ut_lineup_channels_matched), Locale.getDefault());
+                    Map<String, Object> arguments = new HashMap<>();
+                    arguments.put("count", matchNumber);
                     String description =
                             matchNumber == 0
                                     ? res.getString(R.string.ut_lineup_no_channels_matched)
-                                    : res.getQuantityString(
-                                            R.plurals.ut_lineup_channels_matched,
-                                            matchNumber,
-                                            matchNumber);
+                                    : msgFormat.format(arguments);
                     actions.add(
                             new GuidedAction.Builder(getActivity())
                                     .id(i)

@@ -28,7 +28,12 @@ import com.android.tv.Starter;
 import com.android.tv.TvSingletons;
 import com.android.tv.dvr.DvrManager;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import android.icu.text.MessageFormat;
 
 /** Activity to show details view in DVR. */
 public class DvrSeriesDeletionActivity extends Activity {
@@ -90,15 +95,16 @@ public class DvrSeriesDeletionActivity extends Activity {
             DvrManager dvrManager = singletons.getDvrManager();
             dvrManager.removeRecordedPrograms(mIdsToDelete, deleteFiles);
         }
+        MessageFormat msgFormat = new MessageFormat(
+                getResources().getString(R.string.dvr_msg_episodes_deleted),
+                Locale.getDefault());
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("count", mIdsToDelete.size());
+        arguments.put("recording_size", recordingSize);
         Toast.makeText(
-                        this,
-                        getResources()
-                                .getQuantityString(
-                                        R.plurals.dvr_msg_episodes_deleted,
-                                        mIdsToDelete.size(),
-                                        mIdsToDelete.size(),
-                                        recordingSize),
-                        Toast.LENGTH_LONG)
+                this,
+                msgFormat.format(arguments),
+                Toast.LENGTH_LONG)
                 .show();
         finish();
     }

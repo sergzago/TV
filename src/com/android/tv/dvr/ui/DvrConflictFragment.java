@@ -42,8 +42,13 @@ import com.android.tv.util.Utils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import android.icu.text.MessageFormat;
 
 public abstract class DvrConflictFragment extends DvrGuidedStepFragment {
     private static final String TAG = "DvrConflictFragment";
@@ -54,7 +59,7 @@ public abstract class DvrConflictFragment extends DvrGuidedStepFragment {
     private static final int ACTION_VIEW_SCHEDULES = 3;
 
     // The program count which will be listed in the description. This is the number of the
-    // program strings in R.plurals.dvr_program_conflict_dialog_description_many.
+    // program strings in R.string.dvr_program_conflict_dialog_description_many.
     private static final int LISTED_PROGRAM_COUNT = 2;
 
     protected List<ScheduledRecording> mConflicts;
@@ -142,13 +147,14 @@ public abstract class DvrConflictFragment extends DvrGuidedStepFragment {
                                 titles.get(0),
                                 titles.get(1));
             default:
-                return getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_program_conflict_dialog_description_many,
-                                titles.size() - LISTED_PROGRAM_COUNT,
-                                titles.get(0),
-                                titles.get(1),
-                                titles.size() - LISTED_PROGRAM_COUNT);
+                MessageFormat msgFormat = new MessageFormat(
+                        getResources().getString(R.string.dvr_program_conflict_dialog_description_many),
+                        Locale.getDefault());
+                Map<String, Object> arguments = new HashMap<>();
+                arguments.put("count", titles.size() - LISTED_PROGRAM_COUNT);
+                arguments.put("conflictProgramName_1", titles.get(0));
+                arguments.put("conflictProgramName_2", titles.get(1));
+                return msgFormat.format(arguments);
         }
     }
 

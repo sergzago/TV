@@ -88,7 +88,13 @@ import com.android.tv.common.flags.LegacyFlags;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import android.icu.text.MessageFormat;
+
 
 /** Includes the real {@link AppLayerTvView} handling tuning, block and other display events. */
 public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvViewPlayingApi {
@@ -1168,12 +1174,14 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
             TvInputInfo input = mInputManager.getTvInputInfo(mTagetInputId);
             Long timeMs = mInputSessionManager.getEarliestRecordingSessionEndTimeMs(mTagetInputId);
             if (timeMs != null) {
-                return getResources()
-                        .getQuantityString(
-                                R.plurals.tvview_msg_input_no_resource,
-                                input.getTunerCount(),
-                                DateUtils.formatDateTime(
-                                        getContext(), timeMs, DateUtils.FORMAT_SHOW_TIME));
+                MessageFormat msgFormat = new MessageFormat(
+                        getResources().getString(R.string.tvview_msg_input_no_resource),
+                        Locale.getDefault();
+                Map<String, Object> arguments = new HashMap<>();
+                arguments.put("count", input.getTunerCount());
+                arguments.put("end_time", DateUtils.formatDateTime(getContext(), timeMs, DateUtils.FORMAT_SHOW_TIME));
+
+                return msgFormat.format(arguments);
             }
         }
         return null;

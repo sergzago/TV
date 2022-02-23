@@ -30,7 +30,13 @@ import com.android.tv.dvr.DvrWatchedPositionManager.WatchedPositionChangedListen
 import com.android.tv.dvr.data.RecordedProgram;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.data.SeriesRecording;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import android.icu.text.MessageFormat;
 
 /** Presents a {@link SeriesRecording} in {@link DvrBrowseFragment}. */
 class SeriesRecordingPresenter extends DvrItemPresenter<SeriesRecording> {
@@ -157,12 +163,16 @@ class SeriesRecordingPresenter extends DvrItemPresenter<SeriesRecording> {
 
         private void updateCardViewContent() {
             int count = 0;
-            int quantityStringID;
+            MessageFormat msgFormat;
+            Map<String, Object> arguments = new HashMap<>();
             List<RecordedProgram> recordedPrograms =
                     mDvrDataManager.getRecordedPrograms(mSeriesRecording.getId());
             if (recordedPrograms.size() == 0) {
                 count = mDvrManager.getAvailableScheduledRecording(mSeriesRecording.getId()).size();
-                quantityStringID = R.plurals.dvr_count_scheduled_recordings;
+                msgFormat = new MessageFormat(mCardView.getResources()
+                        .getString(R.string.dvr_count_scheduled_recordings), Locale.getDefault());
+                arguments.put("count", count);
+
             } else {
                 for (RecordedProgram recordedProgram : recordedPrograms) {
                     if (mWatchedPositionManager.getWatchedPosition(recordedProgram.getId())
@@ -172,14 +182,15 @@ class SeriesRecordingPresenter extends DvrItemPresenter<SeriesRecording> {
                 }
                 if (count == 0) {
                     count = recordedPrograms.size();
-                    quantityStringID = R.plurals.dvr_count_recordings;
+                    msgFormat = new MessageFormat(mCardView.getResources().getString(R.string.dvr_count_recordings), Locale.getDefault());
+                    arguments.put("count", count);
+
                 } else {
-                    quantityStringID = R.plurals.dvr_count_new_recordings;
+                    msgFormat = new MessageFormat(mCardView.getResources().getString(R.string.dvr_count_new_recordings), Locale.getDefault());
+                    arguments.put("count", count);
                 }
             }
-            mCardView.setContent(
-                    mCardView.getResources().getQuantityString(quantityStringID, count, count),
-                    null);
+            mCardView.setContent(msgFormat.format(arguments), null);
         }
     }
 

@@ -27,7 +27,13 @@ import com.android.tv.common.ui.setup.SetupMultiPaneFragment;
 import com.android.tv.tuner.R;
 import com.android.tv.tuner.api.Tuner;
 import com.android.tv.tuner.prefs.TunerPreferences;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import android.icu.text.MessageFormat;
 
 /** A fragment to show found channels. */
 public class ScanResultFragment extends SetupMultiPaneFragment {
@@ -69,11 +75,10 @@ public class ScanResultFragment extends SetupMultiPaneFragment {
             String breadcrumb;
             if (mChannelCountOnPreference > 0) {
                 Resources res = getResources();
-                title =
-                        res.getQuantityString(
-                                R.plurals.ut_result_found_title,
-                                mChannelCountOnPreference,
-                                mChannelCountOnPreference);
+                MessageFormat msgFormat = new MessageFormat(res.getString(R.string.ut_result_found_title), Locale.getDefault());
+                Map<String, Object> arguments = new HashMap<>();
+                arguments.put("count", mChannelCountOnPreference, );
+                title = msgFormat.format(arguments);
                 description = res.getString(R.string.ut_result_found_description);
 
                 breadcrumb = null;
