@@ -28,6 +28,7 @@ import com.android.tv.R;
 import com.android.tv.testing.uihelper.ByResource;
 import com.android.tv.testing.uihelper.Constants;
 import com.android.tv.tests.ui.LiveChannelsTestController;
+import com.android.tv.tuner.PluralsUtils;
 import java.util.regex.Pattern;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -124,26 +125,18 @@ public class DvrLibraryTest {
                 By.focusable(true)
                         .hasDescendant(By.textStartsWith(PROGRAM_NAME_PREFIX))
                         .hasDescendant(By.textEndsWith("today"));
+	String msgFormat = PluralsUtils.getStringFromMessageFormat(controller.getTargetResources()
+				.getString(R.string.dvr_count_scheduled_recordings), 1);
         BySelector seriesCardWithOneSchedule =
                 By.focusable(true)
                         .hasDescendant(By.textStartsWith(PROGRAM_NAME_PREFIX))
-                        .hasDescendant(
-                                By.text(
-                                        controller
-                                                .getTargetResources()
-                                                .getQuantityString(
-                                                        R.plurals.dvr_count_scheduled_recordings,
-                                                        1,
-                                                        1)));
+                        .hasDescendant(By.text(msgFormat));
+        msgFormat = PluralsUtils.getStringFromMessageFormat(controller.getTargetResources()
+			.getString(R.string.dvr_count_new_recordings), 1);
         BySelector seriesCardWithOneRecordedProgram =
                 By.focusable(true)
                         .hasDescendant(By.textStartsWith(PROGRAM_NAME_PREFIX))
-                        .hasDescendant(
-                                By.text(
-                                        controller
-                                                .getTargetResources()
-                                                .getQuantityString(
-                                                        R.plurals.dvr_count_new_recordings, 1, 1)));
+                        .hasDescendant(By.text(msgFormat));
         Pattern watchButton =
                 Pattern.compile(
                         "^"

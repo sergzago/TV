@@ -22,6 +22,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.media.tv.TvContentRating;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
@@ -33,14 +34,18 @@ import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.annotation.RequiresApi;
 import com.android.tv.R;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.dialog.picker.TvPinPicker;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.util.TvInputManagerHelper;
 import com.android.tv.util.TvSettings;
 import dagger.android.AndroidInjection;
 import com.android.tv.common.flags.UiFlags;
 import javax.inject.Inject;
+
+
 
 public class PinDialogFragment extends SafeDismissDialogFragment {
     private static final String TAG = "PinDialogFragment";
@@ -221,6 +226,7 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
         return v;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     private void updateWrongPin() {
         if (getActivity() == null) {
             // The activity is already detached. No need to update.
@@ -237,13 +243,8 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
         } else {
             mEnterPinView.setVisibility(View.INVISIBLE);
             mWrongPinView.setVisibility(View.VISIBLE);
-            mWrongPinView.setText(
-                    getResources()
-                            .getQuantityString(
-                                    R.plurals.pin_enter_countdown,
-                                    remainingSeconds,
-                                    remainingSeconds));
-
+            mWrongPinView.setText(PluralsUtils.getStringFromMessageFormat(getResources()
+				    .getString(R.string.pin_enter_countdown),remainingSeconds));
             mHandler.postDelayed(this::updateWrongPin, 1000);
         }
     }

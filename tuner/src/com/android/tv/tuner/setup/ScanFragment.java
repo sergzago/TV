@@ -37,6 +37,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.ui.setup.SetupFragment;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.tuner.R;
 import com.android.tv.tuner.api.ScanChannel;
 import com.android.tv.tuner.api.Tuner;
@@ -55,6 +56,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import androidx.annotation.RequiresApi;
 
 /** A fragment for scanning channels. */
 public class ScanFragment extends SetupFragment {
@@ -312,17 +314,14 @@ public class ScanFragment extends SetupFragment {
             mChannelDataManager.setChannelScanListener(this, new Handler());
         }
 
+        @RequiresApi(api = Build.VERSION_CODES.N)
         private void maybeSetChannelListVisible() {
             mActivity.runOnUiThread(
                     () -> {
                         int channelsFound = mAdapter.getCount();
                         if (!mChannelListVisible && channelsFound > 0) {
-                            String format =
-                                    getResources()
-                                            .getQuantityString(
-                                                    R.plurals.ut_channel_scan_message,
-                                                    channelsFound,
-                                                    channelsFound);
+                            String format = PluralsUtils.getStringFromMessageFormat(getResources()
+                                    .getString(R.string.ut_channel_scan_message),channelsFound);
                             mScanningMessage.setText(String.format(format, channelsFound));
                             mChannelHolder.setVisibility(View.VISIBLE);
                             mChannelListVisible = true;
@@ -330,18 +329,15 @@ public class ScanFragment extends SetupFragment {
                     });
         }
 
+        @RequiresApi(api = Build.VERSION_CODES.N)
         private void addChannel(final TunerChannel channel) {
             mActivity.runOnUiThread(
                     () -> {
                         mAdapter.add(channel);
                         if (mChannelListVisible) {
                             int channelsFound = mAdapter.getCount();
-                            String format =
-                                    getResources()
-                                            .getQuantityString(
-                                                    R.plurals.ut_channel_scan_message,
-                                                    channelsFound,
-                                                    channelsFound);
+                            String format = PluralsUtils.getStringFromMessageFormat(getResources()
+                                    .getString(R.string.ut_channel_scan_message), channelsFound);
                             mScanningMessage.setText(String.format(format, channelsFound));
                         }
                     });
