@@ -50,7 +50,13 @@ import com.android.tv.util.ToastUtils;
 import com.android.tv.util.Utils;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import android.icu.text.MessageFormat;
+
 
 /** A RowPresenter for {@link ScheduleRow}. */
 @TargetApi(Build.VERSION_CODES.N)
@@ -398,12 +404,11 @@ class ScheduleRowPresenter extends RowPresenter {
         String programInfoText = onGetProgramInfoText(row);
         if (TextUtils.isEmpty(programInfoText)) {
             int durationMins = Math.max(1, Utils.getRoundOffMinsFromMs(row.getDuration()));
-            programInfoText =
-                    mContext.getResources()
-                            .getQuantityString(
-                                    R.plurals.dvr_schedules_recording_duration,
-                                    durationMins,
-                                    durationMins);
+            MessageFormat msgFormat = new MessageFormat(mContext.getResources()
+                    .getString(R.string.dvr_schedules_recording_duration), Locale.getDefault());
+            Map<String, Object> arguments = new HashMap<>();
+            arguments.put("count", durationMins);
+            programInfoText = msgFormat.format(arguments);
         }
         String channelName = getChannelNameText(row);
         viewHolder.mProgramTitleView.setText(programInfoText);

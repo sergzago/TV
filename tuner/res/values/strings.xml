@@ -121,10 +121,10 @@
     <string name="ut_channel_scan_tuner_unavailable">Tuner is temporarily not available or already
         used by recording.</string>
     <!-- Message that says channels are found during channel scanning process -->
-    <plurals name="ut_channel_scan_message">
-        <item quantity="one">%1$d channel found</item>
-        <item quantity="other">%1$d channels found</item>
-    </plurals>
+    <string name="ut_channel_scan_message"> {count, plural,
+    =1    {# channel found }
+    other {# channels found}
+}</string>
     <!-- Title for a button which will stop channel scanning process -->
     <string name="ut_stop_channel_scan">STOP CHANNEL SCAN</string>
 
@@ -143,17 +143,17 @@
     <!-- Description for a button when no channels match -->
     <string name="ut_lineup_no_channels_matched">No channels match</string>
     <!-- Number of matched channels for lineup selection menu when lineups were found -->
-    <plurals name="ut_lineup_channels_matched">
-        <item quantity="one"><xliff:g id="channels_matched_one">%1$d</xliff:g> channel matches</item>
-        <item quantity="other"><xliff:g id="channels_matched_other">%1$d</xliff:g> channels match</item>
-    </plurals>
+    <string name="ut_lineup_channels_matched"> {count, plural,
+    =1    {<xliff:g id="channels_matched_one">#</xliff:g> channel matches}
+    other {<xliff:g id="channels_matched_other">#</xliff:g> channels match}
+}</string>
     <!-- A button to select a specific TV lineup of channels for the channels received by a "Television Antenna" -->
     <string name="ut_lineup_name_antenna">Antenna</string>
     <!-- Title for channel scanning result menu when channels were found -->
-    <plurals name="ut_result_found_title">
-        <item quantity="one">%1$d channel found</item>
-        <item quantity="other">%1$d channels found</item>
-    </plurals>
+    <string name="ut_result_found_title"> {count, plural,
+    =1    {# channel found}
+    other {# channels found}
+}</string>
     <!-- Channel description for channel scanning result menu when channels were found "scan again" should match the button in string ut_result_found_choices-->
     <string name="ut_result_found_description">If that seems incorrect, try adjusting your antenna and scan again.</string>
     <!-- Rescan description for channel scanning result menu when channels were found -->

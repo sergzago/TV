@@ -35,6 +35,10 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
+import java.util.Locale;
+import java.util.Map;
+import java.util.HashMap;
+import android.icu.text.MessageFormat;
 
 /** Test the DVR library UI */
 @MediumTest
@@ -124,26 +128,24 @@ public class DvrLibraryTest {
                 By.focusable(true)
                         .hasDescendant(By.textStartsWith(PROGRAM_NAME_PREFIX))
                         .hasDescendant(By.textEndsWith("today"));
+        MessageFormat msgFormat = new MessageFormat(
+                controller.getTargetResources().getString(R.string.dvr_count_scheduled_recordings),
+                Locale.getDefault());
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("count", 1);
         BySelector seriesCardWithOneSchedule =
                 By.focusable(true)
                         .hasDescendant(By.textStartsWith(PROGRAM_NAME_PREFIX))
-                        .hasDescendant(
-                                By.text(
-                                        controller
-                                                .getTargetResources()
-                                                .getQuantityString(
-                                                        R.plurals.dvr_count_scheduled_recordings,
-                                                        1,
-                                                        1)));
+                        .hasDescendant(By.text(msgFormat.format(arguments));
+        msgFormat = new MessageFormat(
+                controller.getTargetResources().getString(R.string.dvr_count_new_recordings),
+                Locale.getDefault());
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("count", 1);
         BySelector seriesCardWithOneRecordedProgram =
                 By.focusable(true)
                         .hasDescendant(By.textStartsWith(PROGRAM_NAME_PREFIX))
-                        .hasDescendant(
-                                By.text(
-                                        controller
-                                                .getTargetResources()
-                                                .getQuantityString(
-                                                        R.plurals.dvr_count_new_recordings, 1, 1)));
+                        .hasDescendant(By.text(msgFormat.format(arguments));
         Pattern watchButton =
                 Pattern.compile(
                         "^"

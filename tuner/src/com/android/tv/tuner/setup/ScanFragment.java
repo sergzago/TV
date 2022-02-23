@@ -51,10 +51,13 @@ import com.android.tv.tuner.source.TunerTsStreamer;
 import com.android.tv.tuner.ts.EventDetector;
 import com.android.tv.tuner.tvinput.datamanager.ChannelDataManager;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import android.icu.text.MessageFormat;
 
 /** A fragment for scanning channels. */
 public class ScanFragment extends SetupFragment {
@@ -317,12 +320,11 @@ public class ScanFragment extends SetupFragment {
                     () -> {
                         int channelsFound = mAdapter.getCount();
                         if (!mChannelListVisible && channelsFound > 0) {
-                            String format =
-                                    getResources()
-                                            .getQuantityString(
-                                                    R.plurals.ut_channel_scan_message,
-                                                    channelsFound,
-                                                    channelsFound);
+                            MessageFormat msgFormat = new MessageFormat(getResources()
+                                    .getString(R.string.ut_channel_scan_message), Locale.getDefault());
+                            Map<String, Object> arguments = new HashMap<>();
+                            arguments.put("count", channelsFound);
+                            String format = msgFormat.format(arguments);
                             mScanningMessage.setText(String.format(format, channelsFound));
                             mChannelHolder.setVisibility(View.VISIBLE);
                             mChannelListVisible = true;
@@ -336,12 +338,11 @@ public class ScanFragment extends SetupFragment {
                         mAdapter.add(channel);
                         if (mChannelListVisible) {
                             int channelsFound = mAdapter.getCount();
-                            String format =
-                                    getResources()
-                                            .getQuantityString(
-                                                    R.plurals.ut_channel_scan_message,
-                                                    channelsFound,
-                                                    channelsFound);
+                            MessageFormat msgFormat = new MessageFormat(getResources()
+                                    .getString(R.string.ut_channel_scan_message), Locale.getDefault());
+                            Map<String, Object> arguments = new HashMap<>();
+                            arguments.put("count", channelsFound);
+                            String format = msgFormat.format(arguments);
                             mScanningMessage.setText(String.format(format, channelsFound));
                         }
                     });

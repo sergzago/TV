@@ -41,6 +41,12 @@ import com.android.tv.util.TvSettings;
 import dagger.android.AndroidInjection;
 import com.android.tv.common.flags.UiFlags;
 import javax.inject.Inject;
+import android.icu.text.MessageFormat;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
 
 public class PinDialogFragment extends SafeDismissDialogFragment {
     private static final String TAG = "PinDialogFragment";
@@ -237,12 +243,12 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
         } else {
             mEnterPinView.setVisibility(View.INVISIBLE);
             mWrongPinView.setVisibility(View.VISIBLE);
-            mWrongPinView.setText(
-                    getResources()
-                            .getQuantityString(
-                                    R.plurals.pin_enter_countdown,
-                                    remainingSeconds,
-                                    remainingSeconds));
+            MessageFormat msgFormat = new MessageFormat(
+                    getResources().getString(R.string.pin_enter_countdown),
+                    Locale.getDefault());
+            Map<String, Object> arguments = new HashMap<>();
+            arguments.put("count", remainingSeconds);
+            mWrongPinView.setText(msgFormat.format(arguments);
 
             mHandler.postDelayed(this::updateWrongPin, 1000);
         }

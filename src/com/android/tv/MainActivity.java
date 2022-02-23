@@ -177,8 +177,11 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Executor;
@@ -186,6 +189,9 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+
+import android.icu.text.MessageFormat;
+
 
 /** The main activity for the TV app. */
 public class MainActivity extends Activity
@@ -1384,10 +1390,13 @@ public class MainActivity extends Activity
                     int count = mChannelDataManager.getChannelCountForInput(mInputIdUnderSetup);
                     String text;
                     if (count > 0) {
-                        text =
-                                getResources()
-                                        .getQuantityString(
-                                                R.plurals.msg_channel_added, count, count);
+                        MessageFormat msgFormat = new MessageFormat(
+                                getResources().getString(R.string.msg_channel_added),
+                                Locale.getDefault());
+                        Map<String, Object> arguments = new HashMap<>();
+                        arguments.put("count", count);
+                        text = msgFormat.format(arguments);
+
                     } else {
                         text = getString(R.string.msg_no_channel_added);
                     }

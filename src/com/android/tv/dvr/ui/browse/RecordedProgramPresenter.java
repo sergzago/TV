@@ -24,6 +24,12 @@ import com.android.tv.dvr.DvrWatchedPositionManager;
 import com.android.tv.dvr.DvrWatchedPositionManager.WatchedPositionChangedListener;
 import com.android.tv.dvr.data.RecordedProgram;
 import com.android.tv.util.Utils;
+import android.icu.text.MessageFormat;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
 
 /** Presents a {@link RecordedProgram} in the {@link DvrBrowseFragment}. */
 public class RecordedProgramPresenter extends DvrItemPresenter<RecordedProgram> {
@@ -146,8 +152,11 @@ public class RecordedProgramPresenter extends DvrItemPresenter<RecordedProgram> 
 
     private String generateMinorContent(RecordedProgram program) {
         int durationMinutes = Math.max(1, Utils.getRoundOffMinsFromMs(program.getDurationMillis()));
-        return mContext.getResources()
-                .getQuantityString(
-                        R.plurals.dvr_program_duration, durationMinutes, durationMinutes);
+        MessageFormat msgFormat = new MessageFormat(
+                mContext.getResources().getString(R.string.dvr_program_duration),
+                Locale.getDefault());
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("count", durationMinutes);
+        return msgFormat.format(arguments);
     }
 }

@@ -39,10 +39,14 @@ import com.android.tv.ui.GuidedActionsStylistWithDivider;
 import com.android.tv.util.Utils;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import android.icu.text.MessageFormat;
 
 /** Fragment for DVR series recording settings. */
 public class DvrSeriesDeletionFragment extends GuidedStepFragment {
@@ -249,15 +253,17 @@ public class DvrSeriesDeletionFragment extends GuidedStepFragment {
         if (!mIdsToDelete.isEmpty()) {
             mDvrManager.removeRecordedPrograms(mIdsToDelete, true);
         }
+        MessageFormat msgFormat = new MessageFormat(
+                getResources().getString(R.string.dvr_msg_episodes_deleted),
+                Locale.getDefault());
+        Map<String, Object> arguments = new HashMap<>();
+        arguments.put("count", mIdsToDelete.size());
+        arguments.put("recording_size", mRecordings.size());
+
         Toast.makeText(
-                        getContext(),
-                        getResources()
-                                .getQuantityString(
-                                        R.plurals.dvr_msg_episodes_deleted,
-                                        mIdsToDelete.size(),
-                                        mIdsToDelete.size(),
-                                        mRecordings.size()),
-                        Toast.LENGTH_LONG)
+                getContext(),
+                msgFormat.format(arguments),
+                Toast.LENGTH_LONG)
                 .show();
         finishGuidedStepFragments();
     }
