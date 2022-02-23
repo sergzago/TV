@@ -23,7 +23,12 @@ import com.android.tv.TvSingletons;
 import com.android.tv.dvr.DvrWatchedPositionManager;
 import com.android.tv.dvr.DvrWatchedPositionManager.WatchedPositionChangedListener;
 import com.android.tv.dvr.data.RecordedProgram;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.util.Utils;
+import android.os.Build;
+import androidx.annotation.RequiresApi;
+
+
 
 /** Presents a {@link RecordedProgram} in the {@link DvrBrowseFragment}. */
 public class RecordedProgramPresenter extends DvrItemPresenter<RecordedProgram> {
@@ -144,10 +149,9 @@ public class RecordedProgramPresenter extends DvrItemPresenter<RecordedProgram> 
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     private String generateMinorContent(RecordedProgram program) {
         int durationMinutes = Math.max(1, Utils.getRoundOffMinsFromMs(program.getDurationMillis()));
-        return mContext.getResources()
-                .getQuantityString(
-                        R.plurals.dvr_program_duration, durationMinutes, durationMinutes);
+        return PluralsUtils.getStringFromMessageFormat(mContext.getResources().getString(R.string.dvr_program_duration),durationMinutes);
     }
 }

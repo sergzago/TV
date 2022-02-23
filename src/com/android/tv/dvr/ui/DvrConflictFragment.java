@@ -18,6 +18,7 @@ package com.android.tv.dvr.ui;
 
 import android.graphics.drawable.Drawable;
 import android.media.tv.TvInputInfo;
+import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
@@ -26,6 +27,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.RequiresApi;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
 
@@ -38,12 +40,13 @@ import com.android.tv.data.api.Program;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.recorder.ConflictChecker;
 import com.android.tv.dvr.recorder.ConflictChecker.OnUpcomingConflictChangeListener;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.util.Utils;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+
 
 public abstract class DvrConflictFragment extends DvrGuidedStepFragment {
     private static final String TAG = "DvrConflictFragment";
@@ -54,7 +57,7 @@ public abstract class DvrConflictFragment extends DvrGuidedStepFragment {
     private static final int ACTION_VIEW_SCHEDULES = 3;
 
     // The program count which will be listed in the description. This is the number of the
-    // program strings in R.plurals.dvr_program_conflict_dialog_description_many.
+    // program strings in R.string.dvr_program_conflict_dialog_description_many.
     private static final int LISTED_PROGRAM_COUNT = 2;
 
     protected List<ScheduledRecording> mConflicts;
@@ -108,6 +111,7 @@ public abstract class DvrConflictFragment extends DvrGuidedStepFragment {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     String getConflictDescription() {
         List<String> titles = new ArrayList<>();
         HashSet<String> titleSet = new HashSet<>();
@@ -142,13 +146,11 @@ public abstract class DvrConflictFragment extends DvrGuidedStepFragment {
                                 titles.get(0),
                                 titles.get(1));
             default:
-                return getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_program_conflict_dialog_description_many,
-                                titles.size() - LISTED_PROGRAM_COUNT,
-                                titles.get(0),
-                                titles.get(1),
-                                titles.size() - LISTED_PROGRAM_COUNT);
+		return PluralsUtils.getStringFromMessageFormat(getResources()
+				.getString(R.string.dvr_program_conflict_dialog_description_many), titles.size() - LISTED_PROGRAM_COUNT,
+				PluralsUtils.CONFLICT_PROGRAM_NAME_1, titles.get(0),
+				PluralsUtils.CONFLICT_PROGRAM_NAME_2, titles.get(1));
+
         }
     }
 

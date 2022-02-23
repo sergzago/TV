@@ -18,7 +18,9 @@ package com.android.tv.dvr.ui;
 
 import android.content.Context;
 import android.media.tv.TvInputManager;
+import android.os.Build;
 import android.os.Bundle;
+import androidx.annotation.RequiresApi;
 import androidx.leanback.app.GuidedStepFragment;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
@@ -35,6 +37,7 @@ import com.android.tv.dvr.DvrManager;
 import com.android.tv.dvr.DvrWatchedPositionManager;
 import com.android.tv.dvr.data.RecordedProgram;
 import com.android.tv.dvr.data.SeriesRecording;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.ui.GuidedActionsStylistWithDivider;
 import com.android.tv.util.Utils;
 import java.util.ArrayList;
@@ -245,19 +248,17 @@ public class DvrSeriesDeletionFragment extends GuidedStepFragment {
         return false;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     private void deleteSelectedIds() {
         if (!mIdsToDelete.isEmpty()) {
             mDvrManager.removeRecordedPrograms(mIdsToDelete, true);
         }
+	String messageFormat =  PluralsUtils.getStringFromMessageFormat(getResources().getString(R.string.dvr_msg_episodes_deleted),
+				mIdsToDelete.size(), PluralsUtils.RECORDING_SIZE, mRecordings.size());
         Toast.makeText(
-                        getContext(),
-                        getResources()
-                                .getQuantityString(
-                                        R.plurals.dvr_msg_episodes_deleted,
-                                        mIdsToDelete.size(),
-                                        mIdsToDelete.size(),
-                                        mRecordings.size()),
-                        Toast.LENGTH_LONG)
+                getContext(),
+                messageFormat,
+                Toast.LENGTH_LONG)
                 .show();
         finishGuidedStepFragments();
     }

@@ -208,10 +208,11 @@
     <!-- Error message when Live TV app cannnot launch the system-wide preferences for closed captions. [CHAR LIMIT=NONE] -->
     <string name="msg_unable_to_start_system_captioning_settings">Unable to start the system-wide preferences for closed captions.</string>
     <!-- Message after some channels are added. [CHAR LIMIT=NONE] -->
-    <plurals name="msg_channel_added">
-        <item quantity="one">%1$d channel added</item>
-        <item quantity="other">%1$d channels added</item>
-    </plurals>
+    <string name="msg_channel_added"> {count, plural,
+	=1    {# channel added}
+	other {# channels added}
+    }</string>
+
     <!-- Message after no channel is added after setting up an input. [CHAR LIMIT=NONE] -->
     <string name="msg_no_channel_added">No channels added</string>
 
@@ -324,10 +325,10 @@
     <!-- Title of PIN dialog when an user is about to change older PIN. [CHAR LIMIT=NONE] -->
     <string name="pin_enter_old_pin">Enter your current PIN</string>
     <!-- Message shown in the dialog when the user entered the wrong. [CHAR LIMIT=NONE] -->
-    <plurals name="pin_enter_countdown">
-        <item quantity="one">You entered the wrong PIN 5 times.\nTry again in <xliff:g id="remaining_seconds" example="1">%1$d</xliff:g> second.</item>
-        <item quantity="other">You entered the wrong PIN 5 times.\nTry again in <xliff:g id="remaining_seconds" example="60">%1$d</xliff:g> seconds.</item>
-    </plurals>
+    <string name="pin_enter_countdown"> {count, plural,
+	=1    {You entered the wrong PIN 5 times.\nTry again in <xliff:g id="remaining_seconds" example="1">#</xliff:g> second.}
+	other {You entered the wrong PIN 5 times.\nTry again in <xliff:g id="remaining_seconds" example="60">#</xliff:g> seconds.}
+    }</string>
     <!-- Toast message when an user entered wrong PIN. [CHAR LIMIT=NONE] -->
     <string name="pin_toast_wrong">That PIN was wrong. Try again.</string>
     <!-- Toast message when an user couldn't pass the PIN confirmation. [CHAR LIMIT=NONE] -->
@@ -413,13 +414,10 @@
     <string name="tvview_msg_no_internet_connection">No internet connection</string>
     <!-- The text message which is shown when the tune fails due to no available tuners.
          This message is shown at the center of the screen. [CHAR LIMIT=NONE] -->
-    <plurals name="tvview_msg_input_no_resource">
-        <item quantity="one">This channel can\'t be played until <xliff:g id="end_time" example="9:30 PM">%1$s</xliff:g> because another channel is being recorded.
-\n\nPress Right to adjust recording schedule.</item>
-        <item quantity="other">This channel can\'t be played until <xliff:g id="end_time" example="9:30 PM">%1$s</xliff:g> because other channels are being recorded.
-\n\nPress Right to adjust recording schedule.</item>
-    </plurals>
-
+    <string name="tvview_msg_input_no_resource"> {count, plural,
+	=1    {This channel can\'t be played until <xliff:g example="9:30 PM" id="end_time">\{end_time}\</xliff:g> because another channel is being recorded.\n\nPress Right to adjust recording schedule.}
+	other {This channel can\'t be played until <xliff:g example="9:30 PM" id="end_time">\{end_time}\</xliff:g> because other channels are being recorded.\n\nPress Right to adjust recording schedule.}
+     }</string>
     <!-- Channel Banner -->
     <eat-comment />
     <!-- The text used when there is no program title. [CHAR LIMIT=NONE] -->
@@ -434,10 +432,10 @@
     <!-- Category name for the installed channel sources(inputs). -->
     <string name="setup_category_done">Sources</string>
     <!-- Description of an input to describe its channel count. [CHAR LIMIT=40] -->
-    <plurals name="setup_input_channels">
-        <item quantity="one">%1$d channel</item>
-        <item quantity="other">%1$d channels</item>
-    </plurals>
+    <string name="setup_input_channels"> {count, plural,
+	=1    {# channel}
+	other {# channels}
+    }</string>
     <!-- Description of an input with 0 channels. [CHAR LIMIT=40] -->
     <string name="setup_input_no_channels">No channels available</string>
     <!-- Description of newly installed inputs. [CHAR LIMIT=40] -->
@@ -597,30 +595,30 @@
     <!-- Description of recording conflicts. [CHAR LIMIT=25] -->
     <string name="dvr_recording_conflict">Recording Conflict</string>
     <!-- Description of how many following days the schedule list will show. [CHAR LIMIT=25] -->
-    <plurals name="dvr_full_schedule_card_view_content">
-        <item quantity="one">Next %1$d day</item>
-        <item quantity="other">Next %1$d days</item>
-    </plurals>
+    <string name="dvr_full_schedule_card_view_content"> {count, plural,
+	=1    {Next # day}
+	other {Next # days}
+    }</string>
     <!-- Description of recording card views for recorded programs' length. [CHAR LIMIT=15] -->
-    <plurals name="dvr_program_duration">
-        <item quantity="one">%1$d minute</item>
-        <item quantity="other">%1$d minutes</item>
-    </plurals>
+    <string name="dvr_program_duration"> {count, plural,
+	=1    {# minute}
+	other {# minutes}
+    }</string>
     <!-- Description of recording card views for number of new recorded programs [CHAR LIMIT=32] -->
-    <plurals name="dvr_count_new_recordings">
-        <item quantity="one">%1$d new recording</item>
-        <item quantity="other">%1$d new recordings</item>
-    </plurals>
+    <string name="dvr_count_new_recordings"> {count, plural,
+	=1    {# new recording}
+	other {# new recordings}
+    }</string>
     <!-- Description of recording card views for number of recorded programs [CHAR LIMIT=32] -->
-    <plurals name="dvr_count_recordings">
-        <item quantity="one">%1$d recording</item>
-        <item quantity="other">%1$d recordings</item>
-    </plurals>
+    <string name="dvr_count_recordings"> {count, plural,
+	=1    {# recording}
+	other {# recordings}
+    }</string>
     <!-- Description of recording card views for number of scheduled recordings [CHAR LIMIT=32] -->
-    <plurals name="dvr_count_scheduled_recordings">
-        <item quantity="one">%1$d recording scheduled</item>
-        <item quantity="other">%1$d recordings scheduled</item>
-    </plurals>
+    <string name="dvr_count_scheduled_recordings"> {count, plural,
+	=1    {# recording scheduled}
+	other {# recordings scheduled}
+    }</string>
 
 
     <!-- DVR detailed page -->
@@ -686,10 +684,10 @@
     <!-- Description of never watched recordings [CHAR LIMIT=25] -->
     <string name="dvr_series_never_watched">Never watched</string>
     <!-- Message after recorded episodes are deleted. -->
-    <plurals name="dvr_msg_episodes_deleted">
-        <item quantity="one">%1$d of %2$d episode is deleted</item>
-        <item quantity="other">%1$d of %2$d episodes are deleted</item>
-    </plurals>
+    <string name="dvr_msg_episodes_deleted"> {count, plural,
+	=1    {# of \{recording_size}\ episode is deleted}
+	other {# of \{recording_size}\ episodes are deleted}
+    }</string>
     <!-- Title of screen with settings for the recording of a TV Program or Series. [CHAR LIMIT=50] -->
     <string name="dvr_series_settings_title">Recording settings</string>
     <!-- Item label to change priority of TV series for DVR -->
@@ -864,10 +862,10 @@
         with more than two schedules. In this case the old schedule will be clipped or not be
         recorded. "Clipped" means that only a part of the program is recorded. Note that this string
         is used only when the quantity is greater than one. -->
-    <plurals name="dvr_program_conflict_dialog_description_many">
-        <item quantity="one">Some parts of <xliff:g id="conflictProgramName_1" example="Friends">%1$s</xliff:g>, <xliff:g id="conflictProgramName_2" example="Friends">%2$s</xliff:g> and %3$d more schedule will not be recorded.</item>
-        <item quantity="other">Some parts of <xliff:g id="conflictProgramName_1" example="Friends">%1$s</xliff:g>, <xliff:g id="conflictProgramName_2" example="Friends">%2$s</xliff:g> and %3$d more schedules will not be recorded.</item>
-    </plurals>
+    <string name="dvr_program_conflict_dialog_description_many"> {count, plural,
+	=1    {Some parts of <xliff:g id="conflictProgramName_1" example="Friends">\{conflictProgramName_1}\</xliff:g>, <xliff:g id="conflictProgramName_2" example="Friends">\{conflictProgramName_2}\</xliff:g> and # more schedule will not be recorded.}
+	other {Some parts of <xliff:g id="conflictProgramName_1" example="Friends">\{conflictProgramName_1}\</xliff:g>, <xliff:g id="conflictProgramName_2" example="Friends">\{conflictProgramName_2}\</xliff:g> and # more schedules will not be recorded.}
+    }</string>
     <!-- The title of the DVR schedule dialog which asks the user whether he/she want to make the
          one-time recording or series recording. -->
     <string name="dvr_schedule_dialog_title">What would you like to record?</string>
@@ -890,39 +888,39 @@
     <string name="dvr_series_recording_dialog_title">Series recording scheduled</string>
     <!-- The description of the dialog which notifies how many schedules have been added for the
          series. -->
-    <plurals name="dvr_series_scheduled_no_conflict">
-        <item quantity="one"><xliff:g id="numberOfRecordings" example="1">%1$d</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>.</item>
-        <item quantity="other"><xliff:g id="numberOfRecordings" example="5">%1$d</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>.</item>
-    </plurals>
+    <string name="dvr_series_scheduled_no_conflict"> {count, plural,
+	=1    {<xliff:g id="numberOfRecordings" example="1">#</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>.}
+	other {<xliff:g id="numberOfRecordings" example="5">#</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>.}
+     }</string>
     <!-- The description of the dialog which notifies how many schedules have been added for the
          series. But some episodes of this series won't be recorded due to conflict with
          other schedules. -->
-    <plurals name="dvr_series_recording_scheduled_only_this_series_conflict">
-        <item quantity="one"><xliff:g id="numberOfRecordings" example="1">%1$d</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>. It will not be recorded due to conflicts.</item>
-        <item quantity="other"><xliff:g id="numberOfRecordings" example="5">%1$d</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>. <xliff:g id="numberOfConflictRecordings" example="2">%3$d</xliff:g> of them will not be recorded due to conflicts.</item>
-    </plurals>
+    <string name="dvr_series_recording_scheduled_only_this_series_conflict"> {count, plural,
+	=1    {<xliff:g id="numberOfRecordings" example="1">#</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>. It will not be recorded due to conflicts.}
+	other {<xliff:g id="numberOfRecordings" example="5">#</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>. <xliff:g id="numberOfConflictRecordings" example="2">\{numberOfConflictRecordings}\</xliff:g> of them will not be recorded due to conflicts.}
+     }</string>
     <!-- The description of the dialog which notifies how many schedules have been added for the
          series. But some episodes of this and other series won't be recorded due to the episodes
          of this series conflict with other schedules and the episodes of other series conflict
          with this series. -->
-    <plurals name="dvr_series_scheduled_this_and_other_series_conflict">
-        <item quantity="one"><xliff:g id="numberOfRecordings" example="1">%1$d</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>. <xliff:g id="numberOfConflictEpisodes" example="1">%3$d</xliff:g> episodes of this series and other series will not be recorded due to conflicts.</item>
-        <item quantity="other"><xliff:g id="numberOfRecordings" example="5">%1$d</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>. <xliff:g id="numberOfConflictEpisodes" example="2">%3$d</xliff:g> episodes of this series and other series will not be recorded due to conflicts.</item>
-    </plurals>
+    <string name="dvr_series_scheduled_this_and_other_series_conflict"> {count, plural,
+	=1    {<xliff:g id="numberOfRecordings" example="1">#</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>. <xliff:g id="numberOfConflictEpisodes" example="1">\{numberOfConflictEpisodes}\</xliff:g> episodes of this series and other series will not be recorded due to conflicts.}
+	other {<xliff:g id="numberOfRecordings" example="5">#</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>. <xliff:g id="numberOfConflictEpisodes" example="2">\{numberOfConflictEpisodes}\</xliff:g> episodes of this series and other series will not be recorded due to conflicts.}
+     }</string>
     <!-- The description of the dialog which notifies how many schedules have been added for the
          series. But only 1 episode of other series won't be recorded due to conflict
          with this series. -->
-    <plurals name="dvr_series_scheduled_only_other_series_one_conflict">
-        <item quantity="one"><xliff:g id="numberOfRecordings" example="1">%1$d</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>. 1 episode of other series will not be recorded due to conflicts.</item>
-        <item quantity="other"><xliff:g id="numberOfRecordings" example="5">%1$d</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>. 1 episode of other series will not be recorded due to conflicts.</item>
-    </plurals>
+    <string name="dvr_series_scheduled_only_other_series_one_conflict"> {count, plural,
+	=1    {<xliff:g id="numberOfRecordings" example="1">#</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>. 1 episode of other series will not be recorded due to conflicts.}
+	other {<xliff:g id="numberOfRecordings" example="5">#</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>. 1 episode of other series will not be recorded due to conflicts.}
+     }</string>
     <!-- The description of the dialog which notifies how many schedules have been added for the
          series. But some episodes of other series won't be recorded due to conflict with this
          series. -->
-    <plurals name="dvr_series_scheduled_only_other_series_many_conflicts">
-        <item quantity="one"><xliff:g id="numberOfRecordings" example="1">%1$d</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>. <xliff:g id="numberOfConflictEpisodes" example="1">%3$d</xliff:g> episodes of other series will not be recorded due to conflicts.</item>
-        <item quantity="other"><xliff:g id="numberOfRecordings" example="5">%1$d</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">%2$s</xliff:g>. <xliff:g id="numberOfConflictEpisodes" example="2">%3$d</xliff:g> episodes of other series will not be recorded due to conflicts.</item>
-    </plurals>
+    <string name="dvr_series_scheduled_only_other_series_many_conflicts"> {count, plural,
+	=1    {<xliff:g id="numberOfRecordings" example="1">#</xliff:g> recording has been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>. <xliff:g id="numberOfConflictEpisodes" example="1">\{numberOfConflictEpisodes}\</xliff:g> episodes of other series will not be recorded due to conflicts.}
+	other {<xliff:g id="numberOfRecordings" example="5">#</xliff:g> recordings have been scheduled for <xliff:g id="seriesName" example="Friends">\{seriesName}\</xliff:g>. <xliff:g id="numberOfConflictEpisodes" example="2">\{numberOfConflictEpisodes}\</xliff:g> episodes of other series will not be recorded due to conflicts.}
+    }</string>
 
     <!-- DVR playback strings -->
     <eat-comment />
@@ -939,10 +937,10 @@
     <!-- DVR schedule list strings -->
     <eat-comment/>
     <!-- Description of list's header about how many recordings in the recording list. -->
-    <plurals name="dvr_schedules_section_subtitle">
-        <item quantity="one">%1$d recording</item>
-        <item quantity="other">%1$d recordings</item>
-    </plurals>
+    <string name="dvr_schedules_section_subtitle"> {count, plural,
+	=1    {# recording}
+	other {# recordings}
+    }</string>
     <!-- Separator between program name and channel name. -->
     <string name="dvr_schedules_information_separator">&#160;/&#160;</string>
     <!-- Description of which recording has been removed. -->
@@ -960,10 +958,10 @@
          the program guide. -->
     <string name="dvr_history_empty_state">There is no recording history.\nYou can schedule recordings from the program guide.</string>
     <!-- Description of schedule list header about how many recordings conflict. -->
-    <plurals name="dvr_series_schedules_header_description">
-        <item quantity="one">%1$d recording conflict</item>
-        <item quantity="other">%1$d recording conflicts</item>
-    </plurals>
+    <string name="dvr_series_schedules_header_description"> {count, plural,
+	=1    {# recording conflict}
+	other {# recording conflicts}
+    }</string>
     <!-- Button label of settings for DVR series recordings [CHAR LIMIT=25] -->
     <string name="dvr_series_schedules_settings">Series settings</string>
     <!-- Button label of the action which starts creating schedules for the series automatically.[CHAR LIMIT=32] -->
@@ -976,7 +974,7 @@
     <string name="dvr_series_schedules_stop_dialog_description">Recorded episodes will remain available in the DVR library.</string>
     <!-- Action to stop creating the schedules for the series. -->
     <string name="dvr_series_schedules_stop_dialog_action_stop">Stop</string>
-     <!-- Description of no episodes in stopped series recording. -->
+    <!-- Description of no episodes in stopped series recording. -->
     <string name="dvr_series_schedules_stopped_empty_state">No episodes are on air now.</string>
     <!-- Description of no episodes in series recording, and the episodes will be recorded once
          they are available. -->
@@ -986,10 +984,10 @@
     <!-- Tag of schedules item focus view. -->
     <string name="dvr_schedules_item_focus_view" translatable="false">DvrSchedulesItemFocusView</string>
     <!-- Description of recordings' duration in minutes. [CHAR LIMIT=25] -->
-    <plurals name="dvr_schedules_recording_duration">
-        <item quantity="one">(%1$d minute) </item>
-        <item quantity="other">(%1$d minutes)</item>
-    </plurals>
+    <string name="dvr_schedules_recording_duration"> {count, plural,
+	=1    {(# minute) }
+	other {(# minutes)}
+    }</string>
 
     <!-- DVR history list strings -->
     <!-- Short description of failed recordings. -->

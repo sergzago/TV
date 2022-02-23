@@ -124,6 +124,7 @@ import com.android.tv.receiver.AudioCapabilitiesReceiver;
 import com.android.tv.recommendation.ChannelPreviewUpdater;
 import com.android.tv.recommendation.NotificationService;
 import com.android.tv.search.ProgramGuideSearchFragment;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.tunerinputcontroller.BuiltInTunerManager;
 import com.android.tv.ui.ChannelBannerView;
 import com.android.tv.ui.DetailsActivity;
@@ -186,6 +187,8 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import androidx.annotation.RequiresApi;
+
 
 /** The main activity for the TV app. */
 public class MainActivity extends Activity
@@ -1376,6 +1379,7 @@ public class MainActivity extends Activity
                 || mTvView.isBlocked();
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         switch (requestCode) {
@@ -1384,10 +1388,7 @@ public class MainActivity extends Activity
                     int count = mChannelDataManager.getChannelCountForInput(mInputIdUnderSetup);
                     String text;
                     if (count > 0) {
-                        text =
-                                getResources()
-                                        .getQuantityString(
-                                                R.plurals.msg_channel_added, count, count);
+                        text = PluralsUtils.getStringFromMessageFormat(getResources().getString(R.string.msg_channel_added), count);
                     } else {
                         text = getString(R.string.msg_no_channel_added);
                     }

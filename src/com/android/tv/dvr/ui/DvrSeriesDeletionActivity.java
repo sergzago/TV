@@ -18,8 +18,10 @@ package com.android.tv.dvr.ui;
 
 import android.app.Activity;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.leanback.app.GuidedStepFragment;
 import android.util.Log;
 import android.widget.Toast;
@@ -27,8 +29,10 @@ import com.android.tv.R;
 import com.android.tv.Starter;
 import com.android.tv.TvSingletons;
 import com.android.tv.dvr.DvrManager;
+import com.android.tv.tuner.PluralsUtils;
 import java.util.ArrayList;
 import java.util.List;
+
 
 /** Activity to show details view in DVR. */
 public class DvrSeriesDeletionActivity extends Activity {
@@ -82,6 +86,7 @@ public class DvrSeriesDeletionActivity extends Activity {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     private void deleteSelectedIds(boolean deleteFiles) {
         TvSingletons singletons = TvSingletons.getSingletons(this);
         int recordingSize =
@@ -90,15 +95,12 @@ public class DvrSeriesDeletionActivity extends Activity {
             DvrManager dvrManager = singletons.getDvrManager();
             dvrManager.removeRecordedPrograms(mIdsToDelete, deleteFiles);
         }
+	String messageFormat = PluralsUtils.getStringFromMessageFormat(getResources()
+			.getString(R.string.dvr_msg_episodes_deleted), mIdsToDelete.size(),PluralsUtils.RECORDING_SIZE, recordingSize);
         Toast.makeText(
-                        this,
-                        getResources()
-                                .getQuantityString(
-                                        R.plurals.dvr_msg_episodes_deleted,
-                                        mIdsToDelete.size(),
-                                        mIdsToDelete.size(),
-                                        recordingSize),
-                        Toast.LENGTH_LONG)
+                this,
+                messageFormat,
+                Toast.LENGTH_LONG)
                 .show();
         finish();
     }
