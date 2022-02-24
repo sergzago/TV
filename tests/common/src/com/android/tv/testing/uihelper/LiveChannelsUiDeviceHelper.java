@@ -29,6 +29,12 @@ import android.util.Log;
 import com.android.tv.common.CommonConstants;
 import com.android.tv.testing.utils.Utils;
 import junit.framework.Assert;
+import android.app.Instrumentation;
+import androidx.test.InstrumentationRegistry;
+import android.app.Instrumentation.ActivityMonitor;
+import android.app.Instrumentation.ActivityResult;
+import android.app.stubs.ActivityMonitorTestActivity;
+import android.app.Activity;
 
 /** Helper for testing the TV application. */
 public class LiveChannelsUiDeviceHelper extends BaseUiDeviceHelper {
@@ -45,10 +51,14 @@ public class LiveChannelsUiDeviceHelper extends BaseUiDeviceHelper {
 
     public void assertAppStarted() {
         assertTrue("TvActivity should be enabled.", Utils.isTvActivityEnabled(mContext));
-        Intent intent =
-                mContext.getPackageManager().getLaunchIntentForPackage(Constants.TV_APP_PACKAGE);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK); // Clear out any previous instances
-        mContext.startActivity(intent);
+        Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        Instrumentation.ActivityMonitor monitor = new Instrumentation.ActivityMonitor(TvActivity.class.getName(), null, false);
+        instrumentation.addMonitor(monitor);
+        Intent intent = new Intent(instrumentation.getTargetContext(), TvActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        instrumentation.startActivitySync(intent);
+        Activity activity = instrumentation.waitForMonitor(monitor);
+        assertNotNull(activity);
         // Wait for idle state before checking the channel banner because waitForCondition() has
         // timeout.
         mUiDevice.waitForIdle();
