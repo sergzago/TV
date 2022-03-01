@@ -1,0 +1,180 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "16eceef2_87e46c17",
+        "filename": "res/values/strings.xml",
+        "patchSetId": 1
+      },
+      "lineNbr": 213,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "nit: please indent  \u003d1 and other and fix it for the rest of the file",
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd41cfd5_54ba71b8",
+        "filename": "src/com/android/tv/MainActivity.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 1399,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "nit: remove this blank line",
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa50cb6b_ce7a07d2",
+        "filename": "src/com/android/tv/dialog/PinDialogFragment.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 251,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "Missing a ) after arguments);",
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "26596c0f_a8fbdb2c",
+        "filename": "src/com/android/tv/dvr/ui/DvrSeriesScheduledFragment.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 192,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "mSchedulesAddedCount, );  will cause a compiler error",
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "372085d0_eb984267",
+        "filename": "src/com/android/tv/dvr/ui/list/SeriesScheduleRowAdapter.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "missing () for getContext.",
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "722c8cd1_ce22d736",
+        "filename": "src/com/android/tv/ui/TunableTvView.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 1179,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "Missing ) after getDefault();",
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9bd8fc80_a7a9b070",
+        "filename": "tests/func/src/com/android/tv/tests/ui/dvr/DvrLibraryTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "missing ) after arguments));",
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0864c9ef_4329d2a4",
+        "filename": "tests/func/src/com/android/tv/tests/ui/dvr/DvrLibraryTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 143,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "arguments variable is already defined earlier.",
+      "range": {
+        "startLine": 143,
+        "startChar": 0,
+        "endLine": 143,
+        "endChar": 45
+      },
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "810842c1_ed624116",
+        "filename": "tests/func/src/com/android/tv/tests/ui/dvr/DvrLibraryTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 148,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "missing a ) parenthesis",
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "08ed01aa_7301816e",
+        "filename": "tuner/src/com/android/tv/tuner/setup/ScanResultFragment.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-01T23:10:12Z",
+      "side": 1,
+      "message": "mChannelCountOnPreference, ); the extra \",\" will cause a compiler error",
+      "revId": "67db18d2e91fb732a783daa2b92623b401e2a597",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
