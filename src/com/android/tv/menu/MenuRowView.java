@@ -26,6 +26,8 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import com.android.tv.R;
@@ -171,6 +173,11 @@ public abstract class MenuRowView extends LinearLayout {
     @Override
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
         // Expand view here so initial focused item can be shown.
+        AccessibilityManager mAccessibilityManager = getContext().getSystemService(AccessibilityManager.class);
+        if (mAccessibilityManager.isEnabled()) {
+            return getInitialFocusView().requestFocus() &&
+                    performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+        }
         return getInitialFocusView().requestFocus();
     }
 
