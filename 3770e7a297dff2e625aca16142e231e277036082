@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8a172a4a_b5292bb9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-04T16:45:32Z",
+      "side": 1,
+      "message": "Please also fix the lint errors about line longer than 100 characters. Thanks.",
+      "revId": "3770e7a297dff2e625aca16142e231e277036082",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
