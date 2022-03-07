@@ -16,6 +16,29 @@
       "message": "Adding Chad in case he can advice while Kaiqiang is OoO.",
       "revId": "432a00e0553c9ac5ddd58798dd68e941f4a88de6",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9c9eed8d_7866f68f",
+        "filename": "src/com/android/tv/menu/MenuRowView.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1547078
+      },
+      "writtenOn": "2022-03-07T18:42:46Z",
+      "side": 1,
+      "message": "Rather than force-moving accessibility-focus (which is likely to cause problems as talkback changes its accessibility-focus logic), can you instead prompt talkback to refocus by \n* sending AccessibilityEvent TYPE_WINDOW_CONTENT_CHANGED, or \n* calling View.setAccessibilityPaneTitle() on the menu-view?",
+      "range": {
+        "startLine": 179,
+        "startChar": 1,
+        "endLine": 179,
+        "endChar": 103
+      },
+      "revId": "432a00e0553c9ac5ddd58798dd68e941f4a88de6",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
