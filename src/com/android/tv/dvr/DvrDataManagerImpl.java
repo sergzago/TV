@@ -412,16 +412,20 @@ public class DvrDataManagerImpl extends BaseDvrDataManager {
                 }
                 mRecordedProgramLoadFinished = true;
                 notifyRecordedProgramLoadFinished();
-                if (isInitialized()) {
+                if (isInitialized() && mDvrDbSyncFactory != null && mContext != null) {
                     mDbSync = mDvrDbSyncFactory.create(mContext, DvrDataManagerImpl.this);
-                    mDbSync.start();
+		     if (mDbSync != null) {
+                         mDbSync.start();
+                     }
                 }
             } else if (recordedPrograms.isEmpty()) {
                 List<RecordedProgram> oldRecordedPrograms =
                         new ArrayList<>(mRecordedPrograms.values());
                 mRecordedPrograms.clear();
                 mRecordedProgramsForRemovedInput.clear();
-                notifyRecordedProgramsRemoved(RecordedProgram.toArray(oldRecordedPrograms));
+		if (!oldRecordedPrograms.isEmpty()) {
+                    notifyRecordedProgramsRemoved(RecordedProgram.toArray(oldRecordedPrograms));
+                }
             } else {
                 HashMap<Long, RecordedProgram> oldRecordedPrograms =
                         new HashMap<>(mRecordedPrograms);
@@ -452,7 +456,7 @@ public class DvrDataManagerImpl extends BaseDvrDataManager {
                             RecordedProgram.toArray(oldRecordedPrograms.values()));
                 }
             }
-            if (isInitialized()) {
+            if (isInitialized() && mContext != null) {
                 validateSeriesRecordings();
                 SeriesRecordingScheduler.getInstance(mContext).start();
             }
@@ -750,7 +754,7 @@ public class DvrDataManagerImpl extends BaseDvrDataManager {
                 schedulesToDelete.add(r);
             }
         }
-        if (!schedulesToDelete.isEmpty()) {
+        if (!schedulesToDelete.isEmpty() && mDbHelper != null) {
             ListenableFuture deleteScheduleFuture =
                     new DeleteScheduleFuture(mDbHelper)
                             .executeOnDbThread(
@@ -758,7 +762,7 @@ public class DvrDataManagerImpl extends BaseDvrDataManager {
                                     ScheduledRecording.toArray(schedulesToDelete));
             mNoStopFuture.add(deleteScheduleFuture);
         }
-        if (!schedulesNotToDelete.isEmpty()) {
+        if (!schedulesNotToDelete.isEmpty() && mDbHelper != null) {
             ListenableFuture updateScheduleFuture =
                     new UpdateScheduleFuture(mDbHelper)
                             .executeOnDbThread(
@@ -802,11 +806,13 @@ public class DvrDataManagerImpl extends BaseDvrDataManager {
         if (mDvrLoadFinished) {
             notifySeriesRecordingRemoved(seriesRecordings);
         }
-        ListenableFuture deleteSeriesRecordingFuture =
-                new DeleteSeriesRecordingFuture(mDbHelper)
-                        .executeOnDbThread(removeFromSetOnCompletion, seriesRecordings);
-        mNoStopFuture.add(deleteSeriesRecordingFuture);
-        removeDeletedSchedules(seriesRecordings);
+	if (mDbHelper != null) {
+            ListenableFuture deleteSeriesRecordingFuture =
+                    new DeleteSeriesRecordingFuture(mDbHelper)
+                            .executeOnDbThread(removeFromSetOnCompletion, seriesRecordings);
+            mNoStopFuture.add(deleteSeriesRecordingFuture);
+            removeDeletedSchedules(seriesRecordings);
+        }
     }
 
     @Override
@@ -1113,12 +1119,14 @@ public class DvrDataManagerImpl extends BaseDvrDataManager {
         }
         if (!removedSeriesRecordings.isEmpty()) {
             SeriesRecording[] removed = SeriesRecording.toArray(removedSeriesRecordings);
-            ListenableFuture deleteSeriesRecordingFuture =
-                    new DeleteSeriesRecordingFuture(mDbHelper)
-                            .executeOnDbThread(removeFromSetOnCompletion, removed);
-            mNoStopFuture.add(deleteSeriesRecordingFuture);
-            if (mDvrLoadFinished) {
-                notifySeriesRecordingRemoved(removed);
+	    if (mDbHelper != null) {
+                ListenableFuture deleteSeriesRecordingFuture =
+                        new DeleteSeriesRecordingFuture(mDbHelper)
+                                .executeOnDbThread(removeFromSetOnCompletion, removed);
+                mNoStopFuture.add(deleteSeriesRecordingFuture);
+                if (mDvrLoadFinished) {
+                    notifySeriesRecordingRemoved(removed);
+                }
             }
         }
     }
