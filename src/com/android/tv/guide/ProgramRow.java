@@ -41,6 +41,7 @@ public class ProgramRow extends TimelineGridView {
 
     private boolean mKeepFocusToCurrentProgram;
     private ChildFocusListener mChildFocusListener;
+    private boolean mSmoothScrollingEvent;
 
     interface ChildFocusListener {
         /**
@@ -143,11 +144,12 @@ public class ProgramRow extends TimelineGridView {
 
     @Override
     public View focusSearch(View focused, int direction) {
+        mSmoothScrollingEvent = true;
         TableEntry focusedEntry = ((ProgramItemView) focused).getTableEntry();
         long fromMillis = mProgramManager.getFromUtcMillis();
         long toMillis = mProgramManager.getToUtcMillis();
 
-        if (!mProgramGuide.isAccessibilityEnabled()
+        if (!mSmoothScrollingEvent
                 && (isDirectionStart(direction) || direction == View.FOCUS_BACKWARD)) {
             if (focusedEntry.entryStartUtcMillis < fromMillis) {
                 // The current entry starts outside of the view; Align or scroll to the left.
@@ -178,7 +180,7 @@ public class ProgramRow extends TimelineGridView {
         TableEntry targetEntry = ((ProgramItemView) target).getTableEntry();
 
         if (isDirectionStart(direction) || direction == View.FOCUS_BACKWARD) {
-            if (mProgramGuide.isAccessibilityEnabled()) {
+            if (mSmoothScrollingEvent) {
                 scrollByTime(targetEntry.entryStartUtcMillis - fromMillis);
             } else if (targetEntry.entryStartUtcMillis < fromMillis
                     && targetEntry.entryEndUtcMillis < fromMillis + HALF_HOUR_MILLIS) {
