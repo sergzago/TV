@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "224376ca_c6271ead",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-10T21:50:41Z",
+      "side": 1,
+      "message": "I think you can abandon this CL. Please take a look at https://b.corp.google.com/issues/195440744#comment6.",
+      "revId": "1e48f2364c8d05cbc167273fd04855278e688098",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
