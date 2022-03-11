@@ -16,6 +16,24 @@
       "message": "It seems to me that mSmoothScrollingEvent is always set to true. Is that true ?",
       "revId": "18c3d7daee257a2c7a1a262a3d773e6572f355a5",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "50e4ede1_e8fb7827",
+        "filename": "src/com/android/tv/guide/ProgramRow.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1938841
+      },
+      "writtenOn": "2022-03-11T05:14:13Z",
+      "side": 1,
+      "message": "Yes Wally.",
+      "parentUuid": "35b5dce7_722ce4b0",
+      "revId": "18c3d7daee257a2c7a1a262a3d773e6572f355a5",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
