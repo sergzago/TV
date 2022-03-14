@@ -54,6 +54,10 @@
     <uses-feature android:name="android.hardware.touchscreen"
          android:required="false"/>
 
+    <queries>
+        <package android:name="com.google.android.tv.teletextservice" />
+    </queries>
+
     <!-- Receives input events from the TV app. -->
     <permission android:name="com.android.tv.permission.RECEIVE_INPUT_EVENT"
          android:description="@string/permdesc_receiveInputEvent"
