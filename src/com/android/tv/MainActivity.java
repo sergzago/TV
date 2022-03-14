@@ -28,6 +28,7 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
@@ -43,9 +44,12 @@ import android.media.tv.TvView.OnUnhandledInputEventListener;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.os.Handler;
 import android.os.Message;
+import android.os.Messenger;
 import android.os.PowerManager;
+import android.os.RemoteException;
 import android.provider.BaseColumns;
 import android.provider.Settings;
 import android.support.annotation.IntDef;
@@ -225,6 +229,19 @@ public class MainActivity extends Activity
     private static final int PERMISSIONS_REQUEST_READ_TV_LISTINGS = 1;
     private static final String PERMISSION_READ_TV_LISTINGS = "android.permission.READ_TV_LISTINGS";
 
+    // FullpageTeletext
+    private static final String NOTIFY_FULL_PAGE_TELETEXT =
+            "com.google.android.tv.dtvinput.mode.FULL_PAGE_TELETEXT";
+    private static final String CBS_PACKAGE_NAME = "com.google.android.tv.dtvinput";
+    private static final String TEL_SERVICE_PACKAGE = "com.google.android.tv.teletextservice";
+    private static final String NOTIFY_TELETEXT_STATUS =
+            "com.android.tv.mode.FULLPAGE_TELETEXT_STATUS";
+    private final int TRANSPARENCY_VALUE = 100;
+
+    Messenger mService = null;
+    boolean bound;
+    int mTxtTrackFound;
+
     // Tracker screen names.
     public static final String SCREEN_NAME = "Main";
     private static final String SCREEN_PIP = "PIP";
@@ -254,6 +271,7 @@ public class MainActivity extends Activity
         SYSTEM_INTENT_FILTER.addAction(Intent.ACTION_SCREEN_OFF);
         SYSTEM_INTENT_FILTER.addAction(Intent.ACTION_SCREEN_ON);
         SYSTEM_INTENT_FILTER.addAction(Intent.ACTION_TIME_CHANGED);
+        SYSTEM_INTENT_FILTER.addAction(NOTIFY_TELETEXT_STATUS);
     }
 
     private static final int REQUEST_CODE_START_SETUP_ACTIVITY = 1;
@@ -405,6 +423,11 @@ public class MainActivity extends Activity
                             if (mChannelTuner.getCurrentChannel() != null) {
                                 tune(true);
                             }
+                            break;
+                        case NOTIFY_TELETEXT_STATUS:
+                            Bundle bundle = intent.getExtras();
+                            boolean trackStatus = bundle.getBoolean("teletextSts");
+                            mTxtTrackFound = (trackStatus) ? 1 : 0;
                             break;
                         default: // fall out
                     }
@@ -1088,6 +1111,10 @@ public class MainActivity extends Activity
     @Override
     protected void onStop() {
         if (DEBUG) Log.d(TAG, "onStop()");
+        if (bound) {
+            unbindService(mConnection);
+            bound = false;
+        }
         if (mScreenOffIntentReceived) {
             mScreenOffIntentReceived = false;
         } else {
@@ -2147,6 +2174,17 @@ public class MainActivity extends Activity
         // If we are in the middle of channel change, finish it before showing overlays.
         finishChannelChangeIfNeeded();
 
+        if (keyCode == KeyEvent.KEYCODE_TV_TELETEXT) {
+            if (bound) {
+                unbindService(mConnection);
+                bound = false;
+            }
+            if (BuildConfig.TIF_EXTENSION) {
+                notifyCbsForTeletext();
+                startTeletextService();
+            }
+        }
+
         if (event.getKeyCode() == KeyEvent.KEYCODE_SEARCH) {
             // Prevent MainActivity from being closed by onVisibleBehindCanceled()
             mOtherActivityLaunched = true;
@@ -3047,5 +3085,51 @@ public class MainActivity extends Activity
 
         @ContributesAndroidInjector
         abstract DvrScheduleFragment contributesDvrScheduleFragment();
+    }
+
+    private ServiceConnection mConnection = new ServiceConnection() {
+        public void onServiceConnected(ComponentName className, IBinder service) {
+            mService = new Messenger(service);
+            bound = true;
+            sendTeletextMessage();
+        }
+
+        public void onServiceDisconnected(ComponentName className) {
+            mService = null;
+            bound = false;
+        }
+    };
+
+    public void sendTeletextMessage() {
+        if (!bound) return;
+        // Create and send a message to the service, using a supported 'what' value
+        Message msg = Message.obtain(null, 1, TRANSPARENCY_VALUE, mTxtTrackFound);
+        try {
+            mService.send(msg);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void notifyCbsForTeletext() {
+        //Sending Broadcast to CBS about teletext mode.
+        Intent sendIntent = new Intent(NOTIFY_FULL_PAGE_TELETEXT);
+        sendIntent.setPackage(CBS_PACKAGE_NAME);
+        Channel currentChannel = getCurrentChannel();
+        Uri channelUri = currentChannel.getUri();
+        if(channelUri != null) {
+            sendIntent.putExtra("channelUri", channelUri.toString());
+            if (sendIntent != null) {
+                sendBroadcast(sendIntent);
+            } else {
+                Toast.makeText(this, "Unable to send broadcast", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    public void startTeletextService() {
+        Intent intent = new Intent();
+        intent.setComponent(new ComponentName(TEL_SERVICE_PACKAGE, "com.google.android.tv.teletextservice.TeletextService"));
+        bindService(intent, mConnection, Context.BIND_AUTO_CREATE);
     }
 }

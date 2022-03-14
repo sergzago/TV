@@ -42,6 +42,8 @@
     <uses-permission android:name="com.android.providers.tv.permission.ACCESS_WATCHED_PROGRAMS"/>
     <!-- Permissions/feature for USB tuner -->
     <uses-permission android:name="android.permission.DVB_DEVICE"/>
+    <!-- Permissions/feature for Teletext Service -->
+    <uses-permission android:name="com.google.android.tv.ttxservice"/>
 
     <uses-feature android:name="android.hardware.usb.host"
          android:required="false"/>
