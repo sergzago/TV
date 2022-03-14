@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "68cda382_f169d3e7",
+        "filename": "src/com/android/tv/menu/MenuView.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 198,
+      "author": {
+        "id": 1547078
+      },
+      "writtenOn": "2022-03-14T16:19:32Z",
+      "side": 1,
+      "message": "Generally we recommend sending TYPE_WINDOW_CONTENT_CHANGED via View.setAccessibilityPaneTitle().  In fact, that may be the only method that works starting in android-T.",
+      "range": {
+        "startLine": 198,
+        "startChar": 1,
+        "endLine": 198,
+        "endChar": 78
+      },
+      "revId": "a56571be791f1e186cc41fea2458066c0a40e7ee",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
