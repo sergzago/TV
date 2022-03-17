@@ -22,6 +22,30 @@
       },
       "revId": "a56571be791f1e186cc41fea2458066c0a40e7ee",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8bf69a17_707c20b2",
+        "filename": "src/com/android/tv/menu/MenuView.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 198,
+      "author": {
+        "id": 1937980
+      },
+      "writtenOn": "2022-03-17T12:36:36Z",
+      "side": 1,
+      "message": "Setting accessibility pane title in MenuView.java does not produce the desired result.",
+      "parentUuid": "68cda382_f169d3e7",
+      "range": {
+        "startLine": 198,
+        "startChar": 1,
+        "endLine": 198,
+        "endChar": 78
+      },
+      "revId": "a56571be791f1e186cc41fea2458066c0a40e7ee",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
