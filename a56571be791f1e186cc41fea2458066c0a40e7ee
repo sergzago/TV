@@ -94,6 +94,30 @@
       },
       "revId": "a56571be791f1e186cc41fea2458066c0a40e7ee",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c947b4e7_a676a08d",
+        "filename": "src/com/android/tv/menu/MenuView.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 198,
+      "author": {
+        "id": 1547078
+      },
+      "writtenOn": "2022-03-22T12:55:03Z",
+      "side": 1,
+      "message": "Yes, so far as I can foresee, that seems like a reasonable solution.",
+      "parentUuid": "5df91d3a_9bc0a1bc",
+      "range": {
+        "startLine": 198,
+        "startChar": 1,
+        "endLine": 198,
+        "endChar": 78
+      },
+      "revId": "a56571be791f1e186cc41fea2458066c0a40e7ee",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
