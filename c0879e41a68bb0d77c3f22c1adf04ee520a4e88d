@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f3516dcf_b155c913",
+        "filename": "src/com/android/tv/menu/MenuView.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-03-22T17:10:37Z",
+      "side": 1,
+      "message": "nit: please replace tab with blank spaces.",
+      "range": {
+        "startLine": 202,
+        "startChar": 0,
+        "endLine": 202,
+        "endChar": 1
+      },
+      "revId": "c0879e41a68bb0d77c3f22c1adf04ee520a4e88d",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
