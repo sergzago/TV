@@ -68,7 +68,7 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
         setHasStableIds(true);
         mChannelChanger = (ChannelChanger) (context);
         mAccessibilityManager = context.getSystemService(AccessibilityManager.class);
-        mShowChannelUpDown = mAccessibilityManager.isEnabled();
+        mShowChannelUpDown = true;
         mAccessibilityManager.addAccessibilityStateChangeListener(this);
     }
 
@@ -166,7 +166,6 @@ public class ChannelsRowAdapter extends ItemListRowView.ItemListAdapter<Channels
             items.add(ChannelsRowItem.UP_ITEM);
             items.add(ChannelsRowItem.DOWN_ITEM);
         }
-
         if (needToShowSetupItem()) {
             items.add(ChannelsRowItem.SETUP_ITEM);
         }
