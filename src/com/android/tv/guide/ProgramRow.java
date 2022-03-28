@@ -41,6 +41,7 @@ public class ProgramRow extends TimelineGridView {
 
     private boolean mKeepFocusToCurrentProgram;
     private ChildFocusListener mChildFocusListener;
+    private final boolean mSmoothScrollingEvent = true;
 
     interface ChildFocusListener {
         /**
@@ -147,19 +148,10 @@ public class ProgramRow extends TimelineGridView {
         long fromMillis = mProgramManager.getFromUtcMillis();
         long toMillis = mProgramManager.getToUtcMillis();
 
-        if (!mProgramGuide.isAccessibilityEnabled()
-                && (isDirectionStart(direction) || direction == View.FOCUS_BACKWARD)) {
-            if (focusedEntry.entryStartUtcMillis < fromMillis) {
-                // The current entry starts outside of the view; Align or scroll to the left.
-                scrollByTime(
-                        Math.max(-ONE_HOUR_MILLIS, focusedEntry.entryStartUtcMillis - fromMillis));
-                return focused;
-            }
-        } else if (isDirectionEnd(direction) || direction == View.FOCUS_FORWARD) {
+        if (isDirectionEnd(direction) || direction == View.FOCUS_FORWARD) {
             if (focusedEntry.entryEndUtcMillis >= toMillis + ONE_HOUR_MILLIS) {
                 // The current entry ends outside of the view; Scroll to the right.
-                scrollByTime(ONE_HOUR_MILLIS);
-                return focused;
+                scrollByTime(Math.max(ONE_HOUR_MILLIS, focusedEntry.entryEndUtcMillis - toMillis + HALF_HOUR_MILLIS));
             }
         }
 
@@ -178,21 +170,13 @@ public class ProgramRow extends TimelineGridView {
         TableEntry targetEntry = ((ProgramItemView) target).getTableEntry();
 
         if (isDirectionStart(direction) || direction == View.FOCUS_BACKWARD) {
-            if (mProgramGuide.isAccessibilityEnabled()) {
+            if (mSmoothScrollingEvent) {
                 scrollByTime(targetEntry.entryStartUtcMillis - fromMillis);
-            } else if (targetEntry.entryStartUtcMillis < fromMillis
-                    && targetEntry.entryEndUtcMillis < fromMillis + HALF_HOUR_MILLIS) {
-                // The target entry starts outside the view; Align or scroll to the left.
-                scrollByTime(
-                        Math.max(-ONE_HOUR_MILLIS, targetEntry.entryStartUtcMillis - fromMillis));
             }
         } else if (isDirectionEnd(direction) || direction == View.FOCUS_FORWARD) {
             if (targetEntry.entryStartUtcMillis > fromMillis + ONE_HOUR_MILLIS + HALF_HOUR_MILLIS) {
                 // The target entry starts outside the view; Align or scroll to the right.
-                scrollByTime(
-                        Math.min(
-                                ONE_HOUR_MILLIS,
-                                targetEntry.entryStartUtcMillis - fromMillis - ONE_HOUR_MILLIS));
+                scrollByTime(Math.min(ONE_HOUR_MILLIS, targetEntry.entryStartUtcMillis - fromMillis - ONE_HOUR_MILLIS));
             }
         }
 
