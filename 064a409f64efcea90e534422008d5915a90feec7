@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8f731804_ae0e68e7",
+        "filename": "src/com/android/tv/guide/ProgramRow.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2022-03-29T05:55:13Z",
+      "side": 0,
+      "message": "Please explain why we don\u0027t need this condition any more.",
+      "range": {
+        "startLine": 150,
+        "startChar": 12,
+        "endLine": 157,
+        "endChar": 13
+      },
+      "revId": "064a409f64efcea90e534422008d5915a90feec7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7a33d6d3_b8930716",
+        "filename": "src/com/android/tv/guide/ProgramRow.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 187,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2022-03-29T05:55:13Z",
+      "side": 0,
+      "message": "Please explain why we don\u0027t need this condition any more.",
+      "range": {
+        "startLine": 183,
+        "startChar": 13,
+        "endLine": 187,
+        "endChar": 98
+      },
+      "revId": "064a409f64efcea90e534422008d5915a90feec7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
