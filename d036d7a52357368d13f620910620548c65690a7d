@@ -24,6 +24,30 @@
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a82ac6c9_795b051d",
+        "filename": "src/com/android/tv/guide/ProgramRow.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 1938841
+      },
+      "writtenOn": "2022-03-31T07:55:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7323a1d5_846a22d2",
+      "range": {
+        "startLine": 154,
+        "startChar": 16,
+        "endLine": 154,
+        "endChar": 118
+      },
+      "revId": "d036d7a52357368d13f620910620548c65690a7d",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "64b272a4_1319de72",
@@ -47,6 +71,30 @@
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "36220860_6458a33a",
+        "filename": "src/com/android/tv/guide/ProgramRow.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 1938841
+      },
+      "writtenOn": "2022-03-31T07:55:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "64b272a4_1319de72",
+      "range": {
+        "startLine": 173,
+        "startChar": 16,
+        "endLine": 173,
+        "endChar": 37
+      },
+      "revId": "d036d7a52357368d13f620910620548c65690a7d",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1ec89f42_a9cc087a",
@@ -60,6 +108,30 @@
       "writtenOn": "2022-03-29T05:55:13Z",
       "side": 1,
       "message": "Lines longer than 100 character",
+      "range": {
+        "startLine": 179,
+        "startChar": 16,
+        "endLine": 179,
+        "endChar": 120
+      },
+      "revId": "d036d7a52357368d13f620910620548c65690a7d",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6a2fb9a6_4a948b10",
+        "filename": "src/com/android/tv/guide/ProgramRow.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1938841
+      },
+      "writtenOn": "2022-03-31T07:55:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1ec89f42_a9cc087a",
       "range": {
         "startLine": 179,
         "startChar": 16,

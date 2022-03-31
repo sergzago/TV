@@ -24,6 +24,30 @@
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bea171f0_ba340a17",
+        "filename": "src/com/android/tv/guide/ProgramRow.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 1938841
+      },
+      "writtenOn": "2022-03-31T07:55:38Z",
+      "side": 0,
+      "message": "The previous implementation was handled differently for Accessibility ON and OFF cases. With these new changes, I have modified it in such a way to handle the key events (FORWARD/BACKWARD) irrespective of accessibility ON/OFF.",
+      "parentUuid": "8f731804_ae0e68e7",
+      "range": {
+        "startLine": 150,
+        "startChar": 12,
+        "endLine": 157,
+        "endChar": 13
+      },
+      "revId": "064a409f64efcea90e534422008d5915a90feec7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7a33d6d3_b8930716",
@@ -37,6 +61,30 @@
       "writtenOn": "2022-03-29T05:55:13Z",
       "side": 0,
       "message": "Please explain why we don\u0027t need this condition any more.",
+      "range": {
+        "startLine": 183,
+        "startChar": 13,
+        "endLine": 187,
+        "endChar": 98
+      },
+      "revId": "064a409f64efcea90e534422008d5915a90feec7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cb07aad4_a6cbef3a",
+        "filename": "src/com/android/tv/guide/ProgramRow.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 187,
+      "author": {
+        "id": 1938841
+      },
+      "writtenOn": "2022-03-31T07:55:38Z",
+      "side": 0,
+      "message": "The previous implementation was handled differently for Accessibility ON and OFF cases. With these new changes, I have modified it in such a way to handle the key events (FORWARD/BACKWARD) irrespective of accessibility ON/OFF.",
+      "parentUuid": "7a33d6d3_b8930716",
       "range": {
         "startLine": 183,
         "startChar": 13,
