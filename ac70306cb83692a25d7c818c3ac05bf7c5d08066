@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71b33b74_2a4bfb26",
+        "filename": "src/com/android/tv/dialog/PinDialogFragment.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 247,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-04-01T23:47:48Z",
+      "side": 1,
+      "message": "nit: please replace all tabs with blanks in this CL.",
+      "revId": "ac70306cb83692a25d7c818c3ac05bf7c5d08066",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
