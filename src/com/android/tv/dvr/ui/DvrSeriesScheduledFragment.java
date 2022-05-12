@@ -19,8 +19,10 @@ package com.android.tv.dvr.ui;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 
+import androidx.annotation.RequiresApi;
 import androidx.leanback.widget.GuidanceStylist;
 import androidx.leanback.widget.GuidedAction;
 
@@ -33,8 +35,10 @@ import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.data.SeriesRecording;
 import com.android.tv.dvr.ui.list.DvrSchedulesActivity;
 import com.android.tv.dvr.ui.list.DvrSeriesSchedulesFragment;
+import com.android.tv.tuner.PluralsUtils;
 
 import java.util.List;
+
 
 public class DvrSeriesScheduledFragment extends DvrGuidedStepFragment {
     /**
@@ -161,49 +165,36 @@ public class DvrSeriesScheduledFragment extends DvrGuidedStepFragment {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     private String getDescription() {
         if (!mHasConflict) {
-            return getResources()
-                    .getQuantityString(
-                            R.plurals.dvr_series_scheduled_no_conflict,
-                            mSchedulesAddedCount,
-                            mSchedulesAddedCount,
-                            mSeriesRecordingTitle);
+            return PluralsUtils.getStringFromMessageFormat(getResources()
+				.getString(R.string.dvr_series_scheduled_no_conflict),
+				mSchedulesAddedCount, PluralsUtils.SERIES_NAME, mSeriesRecordingTitle);
         } else {
             // mInThisSeriesConflictCount equals 0 and mOutThisSeriesConflictCount equals 0 means
             // mHasConflict is false. So we don't need to check that case.
             if (mInThisSeriesConflictCount != 0 && mOutThisSeriesConflictCount != 0) {
-                return getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_series_scheduled_this_and_other_series_conflict,
-                                mSchedulesAddedCount,
-                                mSchedulesAddedCount,
-                                mSeriesRecordingTitle,
-                                mInThisSeriesConflictCount + mOutThisSeriesConflictCount);
+                return PluralsUtils.getStringFromMessageFormat(getResources()
+				.getString(R.string.dvr_series_scheduled_this_and_other_series_conflict), mSchedulesAddedCount,
+				PluralsUtils.SERIES_NAME, mSeriesRecordingTitle,
+				PluralsUtils.NUMBER_OF_CONFLICT_EPISODES, mInThisSeriesConflictCount + mOutThisSeriesConflictCount);
             } else if (mInThisSeriesConflictCount != 0) {
-                return getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_series_recording_scheduled_only_this_series_conflict,
-                                mSchedulesAddedCount,
-                                mSchedulesAddedCount,
-                                mSeriesRecordingTitle,
-                                mInThisSeriesConflictCount);
+                return PluralsUtils.getStringFromMessageFormat(getResources()
+                                .getString(R.string.dvr_series_recording_scheduled_only_this_series_conflict), mSchedulesAddedCount,
+				PluralsUtils.SERIES_NAME, mSeriesRecordingTitle,
+				PluralsUtils.NUMBER_OF_CONFLICT_RECORDINGS, mInThisSeriesConflictCount);
             } else {
                 if (mOutThisSeriesConflictCount == 1) {
-                    return getResources()
-                            .getQuantityString(
-                                    R.plurals.dvr_series_scheduled_only_other_series_one_conflict,
-                                    mSchedulesAddedCount,
-                                    mSchedulesAddedCount,
-                                    mSeriesRecordingTitle);
+                    return PluralsUtils.getStringFromMessageFormat(getResources()
+				    .getString(R.string.dvr_series_scheduled_only_other_series_one_conflict), mSchedulesAddedCount,
+				    PluralsUtils.SERIES_NAME, mSeriesRecordingTitle);
                 } else {
-                    return getResources()
-                            .getQuantityString(
-                                    R.plurals.dvr_series_scheduled_only_other_series_many_conflicts,
-                                    mSchedulesAddedCount,
-                                    mSchedulesAddedCount,
-                                    mSeriesRecordingTitle,
-                                    mOutThisSeriesConflictCount);
+                    return PluralsUtils.getStringFromMessageFormat(getResources()
+				    .getString(R.string.dvr_series_scheduled_only_other_series_many_conflicts), mSchedulesAddedCount,
+				    PluralsUtils.SERIES_NAME, mSeriesRecordingTitle,
+				    PluralsUtils.NUMBER_OF_CONFLICT_EPISODES, mOutThisSeriesConflictCount);
+
                 }
             }
         }

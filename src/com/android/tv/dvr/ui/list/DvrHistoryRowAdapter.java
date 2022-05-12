@@ -22,8 +22,10 @@ import android.os.Build.VERSION_CODES;
 import android.support.annotation.Nullable;
 import android.text.format.DateUtils;
 import android.util.Log;
+
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ClassPresenterSelector;
+
 import com.android.tv.R;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.common.util.Clock;
@@ -31,15 +33,19 @@ import com.android.tv.dvr.DvrDataManager;
 import com.android.tv.dvr.data.RecordedProgram;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.ui.list.SchedulesHeaderRow.DateHeaderRow;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.util.Utils;
 import com.android.tv.common.flags.UiFlags;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-/** An adapter for DVR history. */
+/**
+ * An adapter for DVR history.
+ */
 @TargetApi(VERSION_CODES.N)
 @SuppressWarnings("AndroidApiChecker") // TODO(b/32513850) remove when error prone is updated
 class DvrHistoryRowAdapter extends ArrayObjectAdapter {
@@ -70,12 +76,16 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
         mTitles.add(mContext.getString(R.string.dvr_date_yesterday));
     }
 
-    /** Returns context. */
+    /**
+     * Returns context.
+     */
     protected Context getContext() {
         return mContext;
     }
 
-    /** Starts row adapter. */
+    /**
+     * Starts row adapter.
+     */
     public void start() {
         clear();
         List<ScheduledRecording> recordingList = mDvrDataManager.getFailedScheduledRecordings();
@@ -92,14 +102,14 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
                 section.add(recordingList.get(i++));
             }
             if (!section.isEmpty()) {
+                String messageFormat = PluralsUtils.getStringFromMessageFormat(
+                        mContext.getResources()
+                                .getString(R.string.dvr_schedules_section_subtitle),
+                        section.size());
                 SchedulesHeaderRow headerRow =
                         new DateHeaderRow(
                                 calculateHeaderDate(deadLine),
-                                mContext.getResources()
-                                        .getQuantityString(
-                                                R.plurals.dvr_schedules_section_subtitle,
-                                                section.size(),
-                                                section.size()),
+                                messageFormat,
                                 section.size(),
                                 deadLine);
                 add(headerRow);
@@ -150,8 +160,8 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
         long firstMillisecondToday = Utils.getFirstMillisecondOfDay(mClock.currentTimeMillis());
         if (maxDays != 0
                 && maxDays
-                        < Utils.computeDateDifference(
-                                program.getStartTimeUtcMillis(), firstMillisecondToday)) {
+                < Utils.computeDateDifference(
+                program.getStartTimeUtcMillis(), firstMillisecondToday)) {
             return null;
         }
         ScheduledRecording scheduledRecording = ScheduledRecording.builder(program).build();
@@ -165,8 +175,8 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
         }
         if (findRowByScheduledRecording(schedule) == null
                 && (schedule.getState() == ScheduledRecording.STATE_RECORDING_FINISHED
-                        || schedule.getState() == ScheduledRecording.STATE_RECORDING_CLIPPED
-                        || schedule.getState() == ScheduledRecording.STATE_RECORDING_FAILED)) {
+                || schedule.getState() == ScheduledRecording.STATE_RECORDING_CLIPPED
+                || schedule.getState() == ScheduledRecording.STATE_RECORDING_FAILED)) {
             addScheduleRow(schedule);
         }
     }
@@ -253,8 +263,8 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
                 if (get(index) instanceof ScheduleRow) {
                     ScheduleRow scheduleRow = (ScheduleRow) get(index);
                     if (ScheduledRecording.START_TIME_THEN_PRIORITY_THEN_ID_COMPARATOR
-                                    .reversed()
-                                    .compare(scheduleRow.getSchedule(), recording)
+                            .reversed()
+                            .compare(scheduleRow.getSchedule(), recording)
                             > 0) {
                         break;
                     }
@@ -275,12 +285,13 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
                 add(index, addedRow);
                 updateHeaderDescription(headerRow);
             } else {
+                String messageFormat = PluralsUtils.getStringFromMessageFormat(
+                        mContext.getResources()
+                                .getString(R.string.dvr_schedules_section_subtitle), 1);
                 SchedulesHeaderRow headerRow =
                         new DateHeaderRow(
                                 calculateHeaderDate(deadLine),
-                                mContext.getResources()
-                                        .getQuantityString(
-                                                R.plurals.dvr_schedules_section_subtitle, 1, 1),
+                                messageFormat,
                                 1,
                                 deadLine);
                 add(++pre, headerRow);
@@ -294,7 +305,9 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
         return ((DateHeaderRow) ((ScheduleRow) get(index)).getHeaderRow());
     }
 
-    /** Gets which {@link ScheduleRow} the {@link ScheduledRecording} belongs to. */
+    /**
+     * Gets which {@link ScheduleRow} the {@link ScheduledRecording} belongs to.
+     */
     private ScheduleRow findRowByScheduledRecording(ScheduledRecording recording) {
         if (recording == null) {
             return null;
@@ -349,11 +362,8 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
     }
 
     private void updateHeaderDescription(SchedulesHeaderRow headerRow) {
-        headerRow.setDescription(
-                mContext.getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_schedules_section_subtitle,
-                                headerRow.getItemCount(),
-                                headerRow.getItemCount()));
+        String messageFormat = PluralsUtils.getStringFromMessageFormat(mContext.getResources()
+                .getString(R.string.dvr_schedules_section_subtitle), headerRow.getItemCount());
+        headerRow.setDescription(messageFormat);
     }
 }
