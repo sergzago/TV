@@ -78,6 +78,7 @@ import com.android.tv.features.TvFeatures;
 import com.android.tv.parental.ContentRatingsManager;
 import com.android.tv.parental.ParentalControlSettings;
 import com.android.tv.recommendation.NotificationService;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.ui.api.TunableTvViewPlayingApi;
 import com.android.tv.util.NetworkUtils;
 import com.android.tv.util.TvInputManagerHelper;
@@ -90,7 +91,11 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.List;
 
-/** Includes the real {@link AppLayerTvView} handling tuning, block and other display events. */
+import androidx.annotation.RequiresApi;
+
+/**
+ * Includes the real {@link AppLayerTvView} handling tuning, block and other display events.
+ */
 public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvViewPlayingApi {
     private static final boolean DEBUG = false;
     private static final String TAG = "TunableTvView";
@@ -103,7 +108,8 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
 
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({BLOCK_SCREEN_TYPE_NO_UI, BLOCK_SCREEN_TYPE_SHRUNKEN_TV_VIEW, BLOCK_SCREEN_TYPE_NORMAL})
-    public @interface BlockScreenType {}
+    public @interface BlockScreenType {
+    }
 
     public static final int BLOCK_SCREEN_TYPE_NO_UI = 0;
     public static final int BLOCK_SCREEN_TYPE_SHRUNKEN_TV_VIEW = 1;
@@ -114,13 +120,14 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
 
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
-        TIME_SHIFT_STATE_NONE,
-        TIME_SHIFT_STATE_PLAY,
-        TIME_SHIFT_STATE_PAUSE,
-        TIME_SHIFT_STATE_REWIND,
-        TIME_SHIFT_STATE_FAST_FORWARD
+            TIME_SHIFT_STATE_NONE,
+            TIME_SHIFT_STATE_PLAY,
+            TIME_SHIFT_STATE_PAUSE,
+            TIME_SHIFT_STATE_REWIND,
+            TIME_SHIFT_STATE_FAST_FORWARD
     })
-    private @interface TimeShiftState {}
+    private @interface TimeShiftState {
+    }
 
     private static final int TIME_SHIFT_STATE_NONE = 0;
     private static final int TIME_SHIFT_STATE_PLAY = 1;
@@ -135,12 +142,14 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
 
     private AppLayerTvView mTvView;
     private TvViewSession mTvViewSession;
-    @Nullable private Channel mCurrentChannel;
+    @Nullable
+    private Channel mCurrentChannel;
     private TvInputManagerHelper mInputManagerHelper;
     private ContentRatingsManager mContentRatingsManager;
     private ParentalControlSettings mParentalControlSettings;
     private ProgramDataManager mProgramDataManager;
-    @Nullable private WatchedHistoryManager mWatchedHistoryManager;
+    @Nullable
+    private WatchedHistoryManager mWatchedHistoryManager;
     private boolean mStarted;
     private String mTagetInputId;
     private TvInputInfo mInputInfo;
@@ -165,7 +174,8 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
     private final boolean mCanModifyParentalControls;
     private boolean mIsUnderShrunken;
 
-    @TimeShiftState private int mTimeShiftState = TIME_SHIFT_STATE_NONE;
+    @TimeShiftState
+    private int mTimeShiftState = TIME_SHIFT_STATE_NONE;
     private TimeShiftListener mTimeShiftListener;
     private boolean mTimeShiftAvailable;
     private long mTimeShiftCurrentPositionMs = TvInputManager.TIME_SHIFT_INVALID_TIME;
@@ -187,7 +197,8 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
     private int mFadeState = FADED_IN;
     private Runnable mActionAfterFade;
 
-    @BlockScreenType private int mBlockScreenType;
+    @BlockScreenType
+    private int mBlockScreenType;
 
     private final TvInputManagerHelper mInputManager;
     private final ConnectivityManager mConnectivityManager;
@@ -499,7 +510,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         mStarted = true;
     }
 
-    /** Warms up the input to reduce the start time. */
+    /**
+     * Warms up the input to reduce the start time.
+     */
     public void warmUpInput(String inputId, Uri channelUri) {
         if (!mStarted && inputId != null && channelUri != null) {
             if (mTvViewSession != null) {
@@ -528,7 +541,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         reset();
     }
 
-    /** Releases the resources. */
+    /**
+     * Releases the resources.
+     */
     public void release() {
         if (mInputSessionManager != null) {
             mInputSessionManager.releaseTvViewSession(mTvViewSession);
@@ -536,14 +551,18 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         }
     }
 
-    /** Resets TV view. */
+    /**
+     * Resets TV view.
+     */
     public void reset() {
         resetInternal();
         mVideoUnavailableReason = VIDEO_UNAVAILABLE_REASON_NOT_TUNED;
         updateBlockScreenAndMuting();
     }
 
-    /** Resets TV view to acquire the recording session. */
+    /**
+     * Resets TV view to acquire the recording session.
+     */
     public void resetByRecording() {
         resetInternal();
     }
@@ -571,7 +590,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         mWatchedHistoryManager = watchedHistoryManager;
     }
 
-    /** Sets if the TunableTvView is under shrunken. */
+    /**
+     * Sets if the TunableTvView is under shrunken.
+     */
     public void setIsUnderShrunken(boolean isUnderShrunken) {
         mIsUnderShrunken = isUnderShrunken;
     }
@@ -589,7 +610,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         return mStarted;
     }
 
-    /** Called when parental control is changed. */
+    /**
+     * Called when parental control is changed.
+     */
     public void onParentalControlChanged(boolean enabled) {
         mParentControlEnabled = enabled;
         if (!enabled) {
@@ -603,7 +626,7 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
      *
      * @param params extra data to send it to TIS and store the data in TIMS.
      * @return false, if the TV input is not a proper state to tune to a channel. For example, if
-     *     the state is disconnected or channelId doesn't exist, it returns false.
+     * the state is disconnected or channelId doesn't exist, it returns false.
      */
     public boolean tuneTo(Channel channel, Bundle params, OnTuneListener listener) {
         Debug.getTimer(Debug.TAG_START_UP_TIMER).log("TunableTvView.tuneTo");
@@ -628,17 +651,17 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         boolean tunedByRecommendation =
                 params != null
                         && params.getString(NotificationService.TUNE_PARAMS_RECOMMENDATION_TYPE)
-                                != null;
+                        != null;
         boolean needSurfaceSizeUpdate = false;
         if (!inputInfo.equals(mInputInfo)) {
             mTagetInputId = inputInfo.getId();
             mInputInfo = inputInfo;
             mCanReceiveInputEvent =
                     getContext()
-                                    .getPackageManager()
-                                    .checkPermission(
-                                            PERMISSION_RECEIVE_INPUT_EVENT,
-                                            mInputInfo.getServiceInfo().packageName)
+                            .getPackageManager()
+                            .checkPermission(
+                                    PERMISSION_RECEIVE_INPUT_EVENT,
+                                    mInputInfo.getServiceInfo().packageName)
                             == PackageManager.PERMISSION_GRANTED;
             if (DEBUG) {
                 Log.d(
@@ -799,7 +822,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         return mVideoFrameRate;
     }
 
-    /** Returns displayed aspect ratio (video width / video height * pixel ratio). */
+    /**
+     * Returns displayed aspect ratio (video width / video height * pixel ratio).
+     */
     @Override
     public float getVideoDisplayAspectRatio() {
         return mVideoDisplayAspectRatio;
@@ -831,7 +856,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         return mVideoUnavailableReason;
     }
 
-    /** Returns the {@link android.view.SurfaceView} of the {@link android.media.tv.TvView}. */
+    /**
+     * Returns the {@link android.view.SurfaceView} of the {@link android.media.tv.TvView}.
+     */
     private SurfaceView getSurfaceView() {
         return (SurfaceView) mTvView.getChildAt(0);
     }
@@ -892,12 +919,16 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         return isScreenBlocked() || isContentBlocked();
     }
 
-    /** Returns if the screen is blocked by {@link #blockOrUnblockScreen(boolean)}. */
+    /**
+     * Returns if the screen is blocked by {@link #blockOrUnblockScreen(boolean)}.
+     */
     public boolean isScreenBlocked() {
         return mScreenBlocked;
     }
 
-    /** Returns {@code true} if the content is blocked, otherwise {@code false}. */
+    /**
+     * Returns {@code true} if the content is blocked, otherwise {@code false}.
+     */
     public boolean isContentBlocked() {
         return mBlockedContentRating != null;
     }
@@ -906,7 +937,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         mOnScreenBlockedListener = listener;
     }
 
-    /** Returns currently blocked content rating. {@code null} if it's not blocked. */
+    /**
+     * Returns currently blocked content rating. {@code null} if it's not blocked.
+     */
     @Override
     public TvContentRating getBlockedContentRating() {
         return mBlockedContentRating;
@@ -966,7 +999,7 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         if (blockReason != VIDEO_UNAVAILABLE_REASON_NONE) {
             mBufferingSpinnerView.setVisibility(
                     blockReason == TvInputManager.VIDEO_UNAVAILABLE_REASON_BUFFERING
-                                    || blockReason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING
+                            || blockReason == TvInputManager.VIDEO_UNAVAILABLE_REASON_TUNING
                             ? VISIBLE
                             : GONE);
             if (!animation) {
@@ -1070,10 +1103,10 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
                         if (mCanModifyParentalControls) {
                             return name.equals(res.getString(R.string.unrated_rating_name))
                                     ? res.getString(
-                                            isA11y
-                                                    ? R.string
-                                                            .tvview_content_locked_unrated_talkback
-                                                    : R.string.tvview_content_locked_unrated)
+                                    isA11y
+                                            ? R.string
+                                            .tvview_content_locked_unrated_talkback
+                                            : R.string.tvview_content_locked_unrated)
                                     : res.getString(
                                             isA11y
                                                     ? R.string.tvview_content_locked_format_talkback
@@ -1082,7 +1115,7 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
                         } else {
                             return name.equals(res.getString(R.string.unrated_rating_name))
                                     ? res.getString(
-                                            R.string.tvview_content_locked_unrated_no_permission)
+                                    R.string.tvview_content_locked_unrated_no_permission)
                                     : res.getString(
                                             R.string.tvview_content_locked_format_no_permission,
                                             name);
@@ -1111,11 +1144,11 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
                 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                 && ((Activity) getContext()).isInPictureInPictureMode()
                 && (mScreenBlocked
-                        || mBlockedContentRating != null
-                        || mVideoUnavailableReason
-                                == TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN
-                        || mVideoUnavailableReason
-                                == CommonConstants.VIDEO_UNAVAILABLE_REASON_NOT_CONNECTED)) {
+                || mBlockedContentRating != null
+                || mVideoUnavailableReason
+                == TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN
+                || mVideoUnavailableReason
+                == CommonConstants.VIDEO_UNAVAILABLE_REASON_NOT_CONNECTED)) {
             ((Activity) getContext()).finish();
             return true;
         }
@@ -1163,17 +1196,17 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     private String getTuneConflictMessage() {
         if (mTagetInputId != null) {
             TvInputInfo input = mInputManager.getTvInputInfo(mTagetInputId);
             Long timeMs = mInputSessionManager.getEarliestRecordingSessionEndTimeMs(mTagetInputId);
             if (timeMs != null) {
-                return getResources()
-                        .getQuantityString(
-                                R.plurals.tvview_msg_input_no_resource,
-                                input.getTunerCount(),
-                                DateUtils.formatDateTime(
-                                        getContext(), timeMs, DateUtils.FORMAT_SHOW_TIME));
+                return PluralsUtils.getStringFromMessageFormat(getResources()
+                                .getString(R.string.tvview_msg_input_no_resource),
+                        input.getTunerCount(),
+                        PluralsUtils.END_TIME, DateUtils.formatDateTime(getContext(),
+                                timeMs, DateUtils.FORMAT_SHOW_TIME));
             }
         }
         return null;
@@ -1214,12 +1247,16 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
                 && CommonUtils.isBundledInput(mInputInfo.getId());
     }
 
-    /** Returns true if this view is faded out. */
+    /**
+     * Returns true if this view is faded out.
+     */
     public boolean isFadedOut() {
         return mFadeState == FADED_OUT;
     }
 
-    /** Fade out this TunableTvView. Fade out by increasing the dimming. */
+    /**
+     * Fade out this TunableTvView. Fade out by increasing the dimming.
+     */
     public void fadeOut(
             int durationMillis, TimeInterpolator interpolator, final Runnable actionAfterFade) {
         mDimScreenView.setAlpha(0f);
@@ -1237,7 +1274,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
                 .withEndAction(() -> mFadeState = FADED_OUT);
     }
 
-    /** Fade in this TunableTvView. Fade in by decreasing the dimming. */
+    /**
+     * Fade in this TunableTvView. Fade in by decreasing the dimming.
+     */
     public void fadeIn(
             int durationMillis, TimeInterpolator interpolator, final Runnable actionAfterFade) {
         mDimScreenView.setAlpha(1f);
@@ -1259,7 +1298,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
                         });
     }
 
-    /** Remove the fade effect. */
+    /**
+     * Remove the fade effect.
+     */
     public void removeFadeEffect() {
         mDimScreenView.animate().cancel();
         mDimScreenView.setVisibility(View.GONE);
@@ -1310,13 +1351,17 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         }
     }
 
-    /** Returns if the time shift is available for the current channel. */
+    /**
+     * Returns if the time shift is available for the current channel.
+     */
     @Override
     public boolean isTimeShiftAvailable() {
         return mTimeShiftAvailable;
     }
 
-    /** Plays the media, if the current input supports time-shifting. */
+    /**
+     * Plays the media, if the current input supports time-shifting.
+     */
     @Override
     public void timeShiftPlay() {
         if (!isTimeShiftAvailable()) {
@@ -1328,7 +1373,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         mTvView.timeShiftResume();
     }
 
-    /** Pauses the media, if the current input supports time-shifting. */
+    /**
+     * Pauses the media, if the current input supports time-shifting.
+     */
     @Override
     public void timeShiftPause() {
         if (!isTimeShiftAvailable()) {
@@ -1393,7 +1440,9 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         mTvView.timeShiftSeekTo(timeMs);
     }
 
-    /** Returns the current playback position in milliseconds. */
+    /**
+     * Returns the current playback position in milliseconds.
+     */
     @Override
     public long timeShiftGetCurrentPositionMs() {
         if (!isTimeShiftAvailable()) {
@@ -1428,9 +1477,13 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         };
     }
 
-    /** A listener which receives the notification when the screen is blocked/unblocked. */
+    /**
+     * A listener which receives the notification when the screen is blocked/unblocked.
+     */
     public abstract static class OnScreenBlockingChangedListener {
-        /** Called when the screen is blocked/unblocked. */
+        /**
+         * Called when the screen is blocked/unblocked.
+         */
         public abstract void onScreenBlockingChanged(boolean blocked);
     }
 
