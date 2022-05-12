@@ -46,11 +46,14 @@ import com.android.tv.dvr.DvrScheduleManager;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.ui.DvrStopRecordingFragment;
 import com.android.tv.dvr.ui.DvrUiHelper;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.util.ToastUtils;
 import com.android.tv.util.Utils;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.List;
+
+
 
 /** A RowPresenter for {@link ScheduleRow}. */
 @TargetApi(Build.VERSION_CODES.N)
@@ -398,12 +401,8 @@ class ScheduleRowPresenter extends RowPresenter {
         String programInfoText = onGetProgramInfoText(row);
         if (TextUtils.isEmpty(programInfoText)) {
             int durationMins = Math.max(1, Utils.getRoundOffMinsFromMs(row.getDuration()));
-            programInfoText =
-                    mContext.getResources()
-                            .getQuantityString(
-                                    R.plurals.dvr_schedules_recording_duration,
-                                    durationMins,
-                                    durationMins);
+            programInfoText = PluralsUtils.getStringFromMessageFormat(mContext.getResources()
+                    .getString(R.string.dvr_schedules_recording_duration), durationMins);
         }
         String channelName = getChannelNameText(row);
         viewHolder.mProgramTitleView.setText(programInfoText);

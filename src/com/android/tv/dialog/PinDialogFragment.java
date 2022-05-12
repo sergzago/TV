@@ -22,6 +22,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.media.tv.TvContentRating;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
@@ -33,20 +34,29 @@ import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.annotation.RequiresApi;
+
 import com.android.tv.R;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.dialog.picker.TvPinPicker;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.util.TvInputManagerHelper;
 import com.android.tv.util.TvSettings;
+
 import dagger.android.AndroidInjection;
+
 import com.android.tv.common.flags.UiFlags;
+
 import javax.inject.Inject;
 
 public class PinDialogFragment extends SafeDismissDialogFragment {
     private static final String TAG = "PinDialogFragment";
     private static final boolean DEBUG = false;
 
-    /** PIN code dialog for unlock channel */
+    /**
+     * PIN code dialog for unlock channel
+     */
     public static final int PIN_DIALOG_TYPE_UNLOCK_CHANNEL = 0;
 
     /**
@@ -55,16 +65,22 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
      */
     public static final int PIN_DIALOG_TYPE_UNLOCK_PROGRAM = 1;
 
-    /** PIN code dialog for change parental control settings */
+    /**
+     * PIN code dialog for change parental control settings
+     */
     public static final int PIN_DIALOG_TYPE_ENTER_PIN = 2;
 
-    /** PIN code dialog for set new PIN */
+    /**
+     * PIN code dialog for set new PIN
+     */
     public static final int PIN_DIALOG_TYPE_NEW_PIN = 3;
 
     // PIN code dialog for checking old PIN. Only used in this class.
     private static final int PIN_DIALOG_TYPE_OLD_PIN = 4;
 
-    /** PIN code dialog for unlocking DVR playback */
+    /**
+     * PIN code dialog for unlocking DVR playback
+     */
     public static final int PIN_DIALOG_TYPE_UNLOCK_DVR = 5;
 
     private static final int MAX_WRONG_PIN_COUNT = 5;
@@ -93,8 +109,10 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
     private int mWrongPinCount;
     private long mDisablePinUntil;
     private final Handler mHandler = new Handler();
-    @Inject TvInputManagerHelper mTvInputManagerHelper;
-    @Inject UiFlags mUiFlags;
+    @Inject
+    TvInputManagerHelper mTvInputManagerHelper;
+    @Inject
+    UiFlags mUiFlags;
 
     public static PinDialogFragment create(int type) {
         return create(type, null);
@@ -221,6 +239,7 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
         return v;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     private void updateWrongPin() {
         if (getActivity() == null) {
             // The activity is already detached. No need to update.
@@ -237,13 +256,8 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
         } else {
             mEnterPinView.setVisibility(View.INVISIBLE);
             mWrongPinView.setVisibility(View.VISIBLE);
-            mWrongPinView.setText(
-                    getResources()
-                            .getQuantityString(
-                                    R.plurals.pin_enter_countdown,
-                                    remainingSeconds,
-                                    remainingSeconds));
-
+            mWrongPinView.setText(PluralsUtils.getStringFromMessageFormat(
+                    getResources().getString(R.string.pin_enter_countdown), remainingSeconds));
             mHandler.postDelayed(this::updateWrongPin, 1000);
         }
     }
@@ -253,7 +267,9 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
         dismiss();
     }
 
-    /** Dismisses the pin dialog without calling activity listener. */
+    /**
+     * Dismisses the pin dialog without calling activity listener.
+     */
     public void dismissSilently() {
         mDismissSilently = true;
         dismiss();
@@ -367,9 +383,9 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
          * Called when {@link PinDialogFragment} is dismissed.
          *
          * @param checked {@code true} if the pin code entered is checked to be correct, otherwise
-         *     {@code false}.
-         * @param type The dialog type regarding to what pin entering is for.
-         * @param rating The target rating to unblock for.
+         *                {@code false}.
+         * @param type    The dialog type regarding to what pin entering is for.
+         * @param rating  The target rating to unblock for.
          */
         void onPinChecked(boolean checked, int type, String rating);
     }

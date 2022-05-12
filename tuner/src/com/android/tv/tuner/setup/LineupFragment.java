@@ -17,20 +17,29 @@
 package com.android.tv.tuner.setup;
 
 import android.content.res.Resources;
+import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
+
+import androidx.annotation.RequiresApi;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
+
 import android.util.Log;
 import android.view.View;
+
 import com.android.tv.common.ui.setup.SetupGuidedStepFragment;
 import com.android.tv.common.ui.setup.SetupMultiPaneFragment;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.tuner.R;
+
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lineup Fragment shows available lineups and lets users select one of them. */
+/**
+ * Lineup Fragment shows available lineups and lets users select one of them.
+ */
 public class LineupFragment extends SetupMultiPaneFragment {
     public static final String TAG = "LineupFragment";
     public static final boolean DEBUG = false;
@@ -128,7 +137,9 @@ public class LineupFragment extends SetupMultiPaneFragment {
                 .commit();
     }
 
-    /** The content fragment of {@link LineupFragment}. */
+    /**
+     * The content fragment of {@link LineupFragment}.
+     */
     public static class ContentFragment extends SetupGuidedStepFragment {
 
         private ArrayList<String> lineups;
@@ -179,6 +190,7 @@ public class LineupFragment extends SetupMultiPaneFragment {
                     null);
         }
 
+        @RequiresApi(api = Build.VERSION_CODES.N)
         @Override
         public void onCreateActions(
                 @NonNull List<GuidedAction> actions, Bundle savedInstanceState) {
@@ -190,6 +202,7 @@ public class LineupFragment extends SetupMultiPaneFragment {
             return ACTION_CATEGORY;
         }
 
+        @RequiresApi(api = Build.VERSION_CODES.N)
         private List<GuidedAction> buildActions() {
             List<GuidedAction> actions = new ArrayList<>();
 
@@ -214,13 +227,12 @@ public class LineupFragment extends SetupMultiPaneFragment {
                 Resources res = getResources();
                 for (int i = 0; i < lineups.size(); ++i) {
                     int matchNumber = matchNumbers.get(i);
+                    String msgFormat = PluralsUtils.getStringFromMessageFormat(res.
+                            getString(R.string.ut_lineup_channels_matched), matchNumber);
                     String description =
                             matchNumber == 0
                                     ? res.getString(R.string.ut_lineup_no_channels_matched)
-                                    : res.getQuantityString(
-                                            R.plurals.ut_lineup_channels_matched,
-                                            matchNumber,
-                                            matchNumber);
+                                    : msgFormat;
                     actions.add(
                             new GuidedAction.Builder(getActivity())
                                     .id(i)
