@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d6f520f5_9b02cb6b",
+        "filename": "src/com/android/tv/receiver/BootCompletedReceiver.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2022-05-16T22:49:17Z",
+      "side": 1,
+      "message": "nit: indentation",
+      "range": {
+        "startLine": 61,
+        "startChar": 0,
+        "endLine": 61,
+        "endChar": 10
+      },
+      "revId": "593aee5b40c1a0c3be8c0239ea8c366747fa1841",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
