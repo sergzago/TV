@@ -261,6 +261,9 @@ public abstract class TvApplication extends BaseApplication implements TvSinglet
     /** Returns the {@link DvrScheduleManager}. */
     @Override
     public DvrScheduleManager getDvrScheduleManager() {
+        if (mDvrScheduleManager == null) {
+            mDvrScheduleManager = new DvrScheduleManager(this);
+        }
         return mDvrScheduleManager;
     }
 
