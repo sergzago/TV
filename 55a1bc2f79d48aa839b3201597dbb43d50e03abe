@@ -16,6 +16,29 @@
       "message": "03-26 17:25:44.842 21708 21737 I ActivityManager: Start proc 22951:com.android.tv.common/u0a52 for content provider {com.android.tv/com.android.tv.common.CommonPreferenceProvider}\n\n\n03-26 17:25:44.946 21708 21810 I StorageManagerService: Mounted volume VolumeInfo{emulated;0}:\n03-26 17:25:44.946 21708 21810 I StorageManagerService:     type\u003dEMULATED diskId\u003dnull partGuid\u003d mountFlags\u003dPRIMARY|VISIBLE \n03-26 17:25:44.946 21708 21810 I StorageManagerService:     mountUserId\u003d0 state\u003dMOUNTED \n03-26 17:25:44.946 21708 21810 I StorageManagerService:     fsType\u003dnull fsUuid\u003dnull fsLabel\u003dnull \n03-26 17:25:44.946 21708 21810 I StorageManagerService:     path\u003d/storage/emulated internalPath\u003d/data/media \n03-26 17:25:44.947 21708 21810 I StorageSessionController: Notifying volume state changed for session with id: emulated;0\n\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: FATAL EXCEPTION: main\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: Process: com.android.tv.common, PID: 22951\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method \u0027boolean com.android.tv.dvr.DvrScheduleManager.isInitialized()\u0027 on a null object reference\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.tv.dvr.DvrManager.\u003cinit\u003e(DvrManager.java:109)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.tv.modules.TvApplicationModule.providesDvrManager(TvApplicationModule.java:111)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.tv.modules.TvApplicationModule_ProvidesDvrManagerFactory.providesDvrManager(TvApplicationModule_ProvidesDvrManagerFactory.java:32)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.tv.modules.TvApplicationModule_ProvidesDvrManagerFactory.get(TvApplicationModule_ProvidesDvrManagerFactory.java:23)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.tv.modules.TvApplicationModule_ProvidesDvrManagerFactory.get(TvApplicationModule_ProvidesDvrManagerFactory.java:10)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat dagger.internal.DoubleCheck.get(DoubleCheck.java:47)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.tv.TvApplication.getDvrManager(TvApplication.java:258)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.tv.dvr.DvrStorageStatusManager$CleanUpDbTask.onPostExecute(DvrStorageStatusManager.java:108)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.tv.dvr.DvrStorageStatusManager$CleanUpDbTask.onPostExecute(DvrStorageStatusManager.java:66)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat android.os.AsyncTask.finish(AsyncTask.java:771)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat android.os.AsyncTask.access$900(AsyncTask.java:199)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat android.os.AsyncTask$InternalHandler.handleMessage(AsyncTask.java:788)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat android.os.Handler.dispatchMessage(Handler.java:106)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat android.os.Looper.loop(Looper.java:223)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat android.app.ActivityThread.main(ActivityThread.java:7656)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat java.lang.reflect.Method.invoke(Native Method)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)\n03-26 17:25:46.534 22951 22951 E AndroidRuntime: \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)\n\n\n",
       "revId": "55a1bc2f79d48aa839b3201597dbb43d50e03abe",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "47cd2549_cee76380",
+        "filename": "src/com/android/tv/TvApplication.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 265,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2022-06-07T23:02:55Z",
+      "side": 1,
+      "message": "If DVR is supported, it should be created in the start() method (line 215)",
+      "range": {
+        "startLine": 265,
+        "startChar": 12,
+        "endLine": 265,
+        "endChar": 31
+      },
+      "revId": "55a1bc2f79d48aa839b3201597dbb43d50e03abe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
