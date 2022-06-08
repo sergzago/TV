@@ -39,6 +39,30 @@
       },
       "revId": "55a1bc2f79d48aa839b3201597dbb43d50e03abe",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d09211a5_917b90a0",
+        "filename": "src/com/android/tv/TvApplication.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 265,
+      "author": {
+        "id": 1400304
+      },
+      "writtenOn": "2022-06-08T03:29:39Z",
+      "side": 1,
+      "message": "You are right. But this is another scenario when TV App not launched and while booting itself this issue occurred.\n\nFramework will broadcast ACTION_MEDIA_MOUNTED in this case if External Storage Connected\n\npackages/apps/TV/common/src/com/android/tv/common/recording/RecordingStorageStatusManager.java\n\n            if (result.mStorageMounted) {\n                cleanUpDbIfNeeded();\n            }\nRest all You can see from the StackTrace in Commit.",
+      "parentUuid": "47cd2549_cee76380",
+      "range": {
+        "startLine": 265,
+        "startChar": 12,
+        "endLine": 265,
+        "endChar": 31
+      },
+      "revId": "55a1bc2f79d48aa839b3201597dbb43d50e03abe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
