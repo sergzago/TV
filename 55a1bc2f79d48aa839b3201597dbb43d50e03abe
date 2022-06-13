@@ -80,6 +80,30 @@
       },
       "revId": "55a1bc2f79d48aa839b3201597dbb43d50e03abe",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f6a7bd87_c5b6fbe7",
+        "filename": "src/com/android/tv/TvApplication.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 265,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2022-06-13T23:06:06Z",
+      "side": 1,
+      "message": "I would add a null check in DvrManager instead. Calling the constructor here changes the nullability of getDvrScheduleManager.",
+      "parentUuid": "d09211a5_917b90a0",
+      "range": {
+        "startLine": 265,
+        "startChar": 12,
+        "endLine": 265,
+        "endChar": 31
+      },
+      "revId": "55a1bc2f79d48aa839b3201597dbb43d50e03abe",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
