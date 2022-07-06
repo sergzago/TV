@@ -31,6 +31,7 @@ import com.android.tv.dvr.DvrDataManager;
 import com.android.tv.dvr.data.RecordedProgram;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.ui.list.SchedulesHeaderRow.DateHeaderRow;
+import com.android.tv.common.util.PluralsUtils;
 import com.android.tv.util.Utils;
 import com.android.tv.common.flags.UiFlags;
 import java.util.ArrayList;
@@ -92,14 +93,14 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
                 section.add(recordingList.get(i++));
             }
             if (!section.isEmpty()) {
+                String messageFormat = PluralsUtils.
+                        getStringFromMessageFormat(
+                                mContext.getResources().getString(R.string.dvr_schedules_section_subtitle),
+                                section.size());
                 SchedulesHeaderRow headerRow =
                         new DateHeaderRow(
                                 calculateHeaderDate(deadLine),
-                                mContext.getResources()
-                                        .getQuantityString(
-                                                R.plurals.dvr_schedules_section_subtitle,
-                                                section.size(),
-                                                section.size()),
+                                messageFormat,
                                 section.size(),
                                 deadLine);
                 add(headerRow);
@@ -275,12 +276,14 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
                 add(index, addedRow);
                 updateHeaderDescription(headerRow);
             } else {
+                String messageFormat = PluralsUtils.
+                        getStringFromMessageFormat(
+                                mContext.getResources().getString(R.string.dvr_schedules_section_subtitle),
+                                1);
                 SchedulesHeaderRow headerRow =
                         new DateHeaderRow(
                                 calculateHeaderDate(deadLine),
-                                mContext.getResources()
-                                        .getQuantityString(
-                                                R.plurals.dvr_schedules_section_subtitle, 1, 1),
+                                messageFormat,
                                 1,
                                 deadLine);
                 add(++pre, headerRow);
@@ -349,11 +352,10 @@ class DvrHistoryRowAdapter extends ArrayObjectAdapter {
     }
 
     private void updateHeaderDescription(SchedulesHeaderRow headerRow) {
-        headerRow.setDescription(
-                mContext.getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_schedules_section_subtitle,
-                                headerRow.getItemCount(),
-                                headerRow.getItemCount()));
+        String messageFormat = PluralsUtils.
+                getStringFromMessageFormat(
+                        mContext.getResources().getString(R.string.dvr_schedules_section_subtitle),
+                        headerRow.getItemCount());
+        headerRow.setDescription(messageFormat);
     }
 }
