@@ -22,6 +22,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.media.tv.TvContentRating;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
@@ -33,9 +34,11 @@ import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import com.android.tv.R;
 import com.android.tv.common.SoftPreconditions;
 import com.android.tv.dialog.picker.TvPinPicker;
+import com.android.tv.common.util.PluralsUtils;
 import com.android.tv.util.TvInputManagerHelper;
 import com.android.tv.util.TvSettings;
 import dagger.android.AndroidInjection;
@@ -238,12 +241,9 @@ public class PinDialogFragment extends SafeDismissDialogFragment {
             mEnterPinView.setVisibility(View.INVISIBLE);
             mWrongPinView.setVisibility(View.VISIBLE);
             mWrongPinView.setText(
-                    getResources()
-                            .getQuantityString(
-                                    R.plurals.pin_enter_countdown,
-                                    remainingSeconds,
-                                    remainingSeconds));
-
+                    PluralsUtils.getStringFromMessageFormat(
+                            getResources().getString(R.string.pin_enter_countdown),
+                            remainingSeconds));
             mHandler.postDelayed(this::updateWrongPin, 1000);
         }
     }
