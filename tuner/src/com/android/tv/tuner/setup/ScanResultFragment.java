@@ -18,12 +18,15 @@ package com.android.tv.tuner.setup;
 
 import android.content.Context;
 import android.content.res.Resources;
+import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
 import com.android.tv.common.ui.setup.SetupGuidedStepFragment;
 import com.android.tv.common.ui.setup.SetupMultiPaneFragment;
+import com.android.tv.common.util.PluralsUtils;
 import com.android.tv.tuner.R;
 import com.android.tv.tuner.api.Tuner;
 import com.android.tv.tuner.prefs.TunerPreferences;
@@ -61,6 +64,7 @@ public class ScanResultFragment extends SetupMultiPaneFragment {
             mChannelCountOnPreference = TunerPreferences.getScannedChannelCount(context);
         }
 
+        @RequiresApi(api = Build.VERSION_CODES.N)
         @NonNull
         @Override
         public Guidance onCreateGuidance(Bundle savedInstanceState) {
@@ -69,10 +73,9 @@ public class ScanResultFragment extends SetupMultiPaneFragment {
             String breadcrumb;
             if (mChannelCountOnPreference > 0) {
                 Resources res = getResources();
-                title =
-                        res.getQuantityString(
-                                R.plurals.ut_result_found_title,
-                                mChannelCountOnPreference,
+                title = PluralsUtils.
+                        getStringFromMessageFormat(
+                                res.getString(R.string.ut_result_found_title),
                                 mChannelCountOnPreference);
                 description = res.getString(R.string.ut_result_found_description);
 

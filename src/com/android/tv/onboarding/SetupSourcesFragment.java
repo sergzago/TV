@@ -20,6 +20,7 @@ import android.app.Activity;
 import android.graphics.Typeface;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager.TvInputCallback;
+import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.text.TextUtils;
@@ -28,6 +29,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.annotation.RequiresApi;
 import androidx.leanback.widget.GuidanceStylist.Guidance;
 import androidx.leanback.widget.GuidedAction;
 import androidx.leanback.widget.GuidedActionsStylist;
@@ -39,6 +41,7 @@ import com.android.tv.common.ui.setup.SetupGuidedStepFragment;
 import com.android.tv.common.ui.setup.SetupMultiPaneFragment;
 import com.android.tv.data.ChannelDataManager;
 import com.android.tv.data.TvInputNewComparator;
+import com.android.tv.common.util.PluralsUtils;
 import com.android.tv.tunerinputcontroller.BuiltInTunerManager;
 import com.android.tv.ui.GuidedActionsStylistWithDivider;
 import com.android.tv.util.SetupUtils;
@@ -284,6 +287,7 @@ public class SetupSourcesFragment extends SetupMultiPaneFragment {
             setActions(actions);
         }
 
+        @RequiresApi(api = Build.VERSION_CODES.N)
         private void createActionsInternal(List<GuidedAction> actions) {
             int newPosition = -1;
             int position = 0;
@@ -318,12 +322,11 @@ public class SetupSourcesFragment extends SetupMultiPaneFragment {
                     if (channelCount == 0) {
                         description = getString(R.string.setup_input_no_channels);
                     } else {
-                        description =
-                                getResources()
-                                        .getQuantityString(
-                                                R.plurals.setup_input_channels,
-                                                channelCount,
-                                                channelCount);
+                        description = PluralsUtils.
+                                getStringFromMessageFormat(
+                                        getResources().getString(R.string.setup_input_channels),
+                                        channelCount);
+
                     }
                 } else if (i >= mKnownInputStartIndex) {
                     description = getString(R.string.setup_input_setup_now);
