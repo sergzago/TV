@@ -68,6 +68,7 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+import androidx.annotation.RequiresApi;
 
 import com.android.tv.MainActivity.MySingletons;
 import com.android.tv.analytics.Tracker;
@@ -124,6 +125,7 @@ import com.android.tv.receiver.AudioCapabilitiesReceiver;
 import com.android.tv.recommendation.ChannelPreviewUpdater;
 import com.android.tv.recommendation.NotificationService;
 import com.android.tv.search.ProgramGuideSearchFragment;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.tunerinputcontroller.BuiltInTunerManager;
 import com.android.tv.ui.ChannelBannerView;
 import com.android.tv.ui.DetailsActivity;
@@ -1376,6 +1378,7 @@ public class MainActivity extends Activity
                 || mTvView.isBlocked();
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         switch (requestCode) {
@@ -1384,10 +1387,10 @@ public class MainActivity extends Activity
                     int count = mChannelDataManager.getChannelCountForInput(mInputIdUnderSetup);
                     String text;
                     if (count > 0) {
-                        text =
-                                getResources()
-                                        .getQuantityString(
-                                                R.plurals.msg_channel_added, count, count);
+                        text = PluralsUtils.
+                                getStringFromMessageFormat(
+                                        getResources().getString(R.string.msg_channel_added),
+                                        count);
                     } else {
                         text = getString(R.string.msg_no_channel_added);
                     }

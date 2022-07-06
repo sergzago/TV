@@ -54,6 +54,7 @@ import android.view.View;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import androidx.annotation.RequiresApi;
 
 import com.android.tv.InputSessionManager;
 import com.android.tv.InputSessionManager.TvViewSession;
@@ -78,6 +79,7 @@ import com.android.tv.features.TvFeatures;
 import com.android.tv.parental.ContentRatingsManager;
 import com.android.tv.parental.ParentalControlSettings;
 import com.android.tv.recommendation.NotificationService;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.ui.api.TunableTvViewPlayingApi;
 import com.android.tv.util.NetworkUtils;
 import com.android.tv.util.TvInputManagerHelper;
@@ -1163,17 +1165,21 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     private String getTuneConflictMessage() {
         if (mTagetInputId != null) {
             TvInputInfo input = mInputManager.getTvInputInfo(mTagetInputId);
             Long timeMs = mInputSessionManager.getEarliestRecordingSessionEndTimeMs(mTagetInputId);
             if (timeMs != null) {
-                return getResources()
-                        .getQuantityString(
-                                R.plurals.tvview_msg_input_no_resource,
+                return PluralsUtils.
+                        getStringFromMessageFormat(
+                                getResources().getString(R.string.tvview_msg_input_no_resource),
                                 input.getTunerCount(),
+                                PluralsUtils.END_TIME,
                                 DateUtils.formatDateTime(
-                                        getContext(), timeMs, DateUtils.FORMAT_SHOW_TIME));
+                                        getContext(),
+                                        timeMs, DateUtils.FORMAT_SHOW_TIME));
+
             }
         }
         return null;
