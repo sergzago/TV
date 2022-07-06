@@ -18,11 +18,14 @@ package com.android.tv.dvr.ui.browse;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.View;
+import androidx.annotation.RequiresApi;
 import com.android.tv.R;
 import com.android.tv.TvSingletons;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.ui.DvrUiHelper;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.util.Utils;
 import java.util.Collections;
 import java.util.List;
@@ -43,6 +46,7 @@ class FullSchedulesCardPresenter extends DvrItemPresenter<Object> {
         return new DvrItemViewHolder(new RecordingCardView(mContext));
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     @Override
     public void onBindDvrItemViewHolder(DvrItemViewHolder vh, Object o) {
         final RecordingCardView cardView = (RecordingCardView) vh.view;
@@ -64,11 +68,12 @@ class FullSchedulesCardPresenter extends DvrItemPresenter<Object> {
                                             .getStartTimeMs())
                             + 1;
         }
-        cardView.setContent(
-                mContext.getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_full_schedule_card_view_content, fullDays, fullDays),
-                null);
+        String messageFormat = PluralsUtils.getStringFromMessageFormat(
+                mContext.getResources().getString(
+                        R.string.dvr_full_schedule_card_view_content),
+                        fullDays);
+        cardView.setContent(messageFormat, null);
+
     }
 
     @Override

@@ -34,6 +34,7 @@ import com.android.tv.dvr.DvrManager;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.data.SeriesRecording;
 import com.android.tv.dvr.ui.list.SchedulesHeaderRow.SeriesRecordingHeaderRow;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.util.Utils;
 
 import java.util.ArrayList;
@@ -125,14 +126,13 @@ class SeriesScheduleRowAdapter extends ScheduleRowAdapter {
                 ++conflicts;
             }
         }
+        String msgFormat = PluralsUtils.
+                getStringFromMessageFormat(
+                        getContext().getResources().getString(R.string.dvr_series_schedules_header_description),
+                        conflicts);
         return conflicts == 0
                 ? null
-                : getContext()
-                        .getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_series_schedules_header_description,
-                                conflicts,
-                                conflicts);
+                : msgFormat;
     }
 
     @Override

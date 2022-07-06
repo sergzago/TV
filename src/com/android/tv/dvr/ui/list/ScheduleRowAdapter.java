@@ -34,6 +34,7 @@ import com.android.tv.common.SoftPreconditions;
 import com.android.tv.dvr.DvrManager;
 import com.android.tv.dvr.data.ScheduledRecording;
 import com.android.tv.dvr.ui.list.SchedulesHeaderRow.DateHeaderRow;
+import com.android.tv.tuner.PluralsUtils;
 import com.android.tv.util.Utils;
 
 import java.util.ArrayList;
@@ -99,14 +100,14 @@ class ScheduleRowAdapter extends ArrayObjectAdapter {
                 section.add(recordingList.get(i++));
             }
             if (!section.isEmpty()) {
+                String msgFormat = PluralsUtils.
+                        getStringFromMessageFormat(
+                                mContext.getResources().getString(R.string.dvr_schedules_section_subtitle),
+                                section.size());
                 SchedulesHeaderRow headerRow =
                         new DateHeaderRow(
                                 calculateHeaderDate(deadLine),
-                                mContext.getResources()
-                                        .getQuantityString(
-                                                R.plurals.dvr_schedules_section_subtitle,
-                                                section.size(),
-                                                section.size()),
+                                msgFormat,
                                 section.size(),
                                 deadLine);
                 add(headerRow);
@@ -216,12 +217,14 @@ class ScheduleRowAdapter extends ArrayObjectAdapter {
                 add(index, addedRow);
                 updateHeaderDescription(headerRow);
             } else {
+                String msgFormat = PluralsUtils.
+                        getStringFromMessageFormat((mContext.getResources().
+                                getString(R.string.dvr_schedules_section_subtitle)),
+                                1);
                 SchedulesHeaderRow headerRow =
                         new DateHeaderRow(
                                 calculateHeaderDate(deadLine),
-                                mContext.getResources()
-                                        .getQuantityString(
-                                                R.plurals.dvr_schedules_section_subtitle, 1, 1),
+                                msgFormat,
                                 1,
                                 deadLine);
                 add(++pre, headerRow);
@@ -257,12 +260,11 @@ class ScheduleRowAdapter extends ArrayObjectAdapter {
     }
 
     private void updateHeaderDescription(SchedulesHeaderRow headerRow) {
-        headerRow.setDescription(
-                mContext.getResources()
-                        .getQuantityString(
-                                R.plurals.dvr_schedules_section_subtitle,
-                                headerRow.getItemCount(),
-                                headerRow.getItemCount()));
+        String msgFormat = PluralsUtils.
+                getStringFromMessageFormat(
+                        mContext.getResources().getString(R.string.dvr_schedules_section_subtitle),
+                        headerRow.getItemCount());
+        headerRow.setDescription(msgFormat);
     }
 
     /** Called when a schedule recording is added to dvr date manager. */
