@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "78dbc214_bf8b91af",
+        "filename": "res/values/strings.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 213,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-07-12T01:37:22Z",
+      "side": 1,
+      "message": "nit: replace all tab characters with blank space",
+      "revId": "1b6cf38ab0a8d8894f2627e007b87f9c4ace5ba9",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0ba39093_de2c39fd",
+        "filename": "tests/func/src/com/android/tv/tests/ui/dvr/DvrLibraryTest.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-07-12T01:37:22Z",
+      "side": 1,
+      "message": "Please fix all the lint errors relating to lines longer than 100 characters",
+      "revId": "1b6cf38ab0a8d8894f2627e007b87f9c4ace5ba9",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d47d1be9_ffc31d23",
+        "filename": "tuner/src/com/android/tv/tuner/PluralsUtils.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-07-12T01:37:22Z",
+      "side": 1,
+      "message": "This util is not specific to tuner. I think this is better to be in packages/apps/TV/common/src/com/android/tv/common/util.",
+      "revId": "1b6cf38ab0a8d8894f2627e007b87f9c4ace5ba9",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f8f1889d_29c02abc",
+        "filename": "tuner/src/com/android/tv/tuner/PluralsUtils.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1060415
+      },
+      "writtenOn": "2022-07-12T01:37:22Z",
+      "side": 1,
+      "message": "This is not thread safe. Is there a strong reason to use a static ?",
+      "revId": "1b6cf38ab0a8d8894f2627e007b87f9c4ace5ba9",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
