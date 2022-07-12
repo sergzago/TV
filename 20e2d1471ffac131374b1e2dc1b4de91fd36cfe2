@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b0f847fb_073556e3",
+        "filename": "src/com/android/tv/dialog/PinDialogFragment.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 227,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2022-07-12T23:08:23Z",
+      "side": 1,
+      "message": "Q) why is it?",
+      "range": {
+        "startLine": 227,
+        "startChar": 4,
+        "endLine": 227,
+        "endChar": 45
+      },
+      "revId": "20e2d1471ffac131374b1e2dc1b4de91fd36cfe2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5fb55d06_e8b6b279",
+        "filename": "src/com/android/tv/dvr/ui/browse/SeriesRecordingPresenter.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2022-07-12T23:08:23Z",
+      "side": 1,
+      "message": "\u003e100 characters\n\nAnd all other similar lines",
+      "range": {
+        "startLine": 184,
+        "startChar": 36,
+        "endLine": 184,
+        "endChar": 100
+      },
+      "revId": "20e2d1471ffac131374b1e2dc1b4de91fd36cfe2",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
