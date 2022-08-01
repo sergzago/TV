@@ -121,6 +121,24 @@
       "message": "This is not thread safe. Is there a strong reason to use a static ?",
       "revId": "1b6cf38ab0a8d8894f2627e007b87f9c4ace5ba9",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "725f5c64_c7264cc2",
+        "filename": "tuner/src/com/android/tv/tuner/PluralsUtils.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1938841
+      },
+      "writtenOn": "2022-08-01T11:45:56Z",
+      "side": 1,
+      "message": "Yes agree that using static is not thread safe. As this method will not be invoked from different thread we used static for this implementation.\nBased on the other util classes available in the project as reference it has been used.",
+      "parentUuid": "f8f1889d_29c02abc",
+      "revId": "1b6cf38ab0a8d8894f2627e007b87f9c4ace5ba9",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
