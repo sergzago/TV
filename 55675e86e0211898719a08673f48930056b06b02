@@ -70,6 +70,30 @@
       },
       "revId": "55675e86e0211898719a08673f48930056b06b02",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "291279e4_9adaf057",
+        "filename": "src/com/android/tv/dvr/ui/browse/SeriesRecordingPresenter.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1938841
+      },
+      "writtenOn": "2022-08-02T14:12:18Z",
+      "side": 1,
+      "message": "As per your comments, the code has been modified, we are not observing any warning.",
+      "parentUuid": "54763ca3_609db0d0",
+      "range": {
+        "startLine": 184,
+        "startChar": 36,
+        "endLine": 184,
+        "endChar": 110
+      },
+      "revId": "55675e86e0211898719a08673f48930056b06b02",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
