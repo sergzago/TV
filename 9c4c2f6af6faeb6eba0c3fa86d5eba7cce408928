@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c63d9bb6_fca2de24",
+        "filename": "common/src/com/android/tv/common/util/PluralsUtils.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2022-08-06T07:01:00Z",
+      "side": 1,
+      "message": "Q: why is this needed?",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 41
+      },
+      "revId": "9c4c2f6af6faeb6eba0c3fa86d5eba7cce408928",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
