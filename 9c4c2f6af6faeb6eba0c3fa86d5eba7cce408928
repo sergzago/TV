@@ -22,6 +22,30 @@
       },
       "revId": "9c4c2f6af6faeb6eba0c3fa86d5eba7cce408928",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ca863ae4_36cba0f4",
+        "filename": "common/src/com/android/tv/common/util/PluralsUtils.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1938841
+      },
+      "writtenOn": "2022-08-09T06:01:08Z",
+      "side": 1,
+      "message": "To use the MessageFormat method, the min API level should be 24, and the default config (minSdkVersion) is 23.",
+      "parentUuid": "c63d9bb6_fca2de24",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 41
+      },
+      "revId": "9c4c2f6af6faeb6eba0c3fa86d5eba7cce408928",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
