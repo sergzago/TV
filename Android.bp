@@ -57,7 +57,7 @@ android_app {
 
     ],
 
-    required: ["com.android.tv.xml"],
+    required: ["com.android.tv.xml_lib"],
 
     libs: ["tv-guava-android-jar"],
 
@@ -115,7 +115,7 @@ android_app {
 }
 
 prebuilt_etc {
-    name: "com.android.tv.xml",
+    name: "com.android.tv.xml_lib",
     sub_dir: "permissions",
     src: "com.android.tv.xml",
     product_specific: true,
