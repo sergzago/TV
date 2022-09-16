@@ -43,6 +43,8 @@
     <!-- Permissions/feature for USB tuner -->
     <uses-permission android:name="android.permission.DVB_DEVICE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Permissions/feature for Teletext Service -->
+    <uses-permission android:name="com.google.android.tv.ttxservice"/>
 
     <uses-feature android:name="android.hardware.usb.host"
          android:required="false"/>
