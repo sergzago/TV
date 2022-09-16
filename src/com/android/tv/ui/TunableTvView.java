@@ -861,6 +861,10 @@ public class TunableTvView extends FrameLayout implements StreamInfo, TunableTvV
         mTvView.selectTrack(type, trackId);
     }
 
+    public void sendAppPrivateCommand(@NonNull String action, Bundle data) {
+        mTvView.sendAppPrivateCommand(action, data);
+    }
+
     /**
      * Gets {@link android.view.ViewGroup.MarginLayoutParams} of the underlying {@link TvView},
      * which is the actual view to play live TV videos.
