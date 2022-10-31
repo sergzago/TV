@@ -28,6 +28,7 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
@@ -43,9 +44,12 @@ import android.media.tv.TvView.OnUnhandledInputEventListener;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.os.Handler;
 import android.os.Message;
+import android.os.Messenger;
 import android.os.PowerManager;
+import android.os.RemoteException;
 import android.provider.BaseColumns;
 import android.provider.Settings;
 import android.support.annotation.IntDef;
@@ -225,6 +229,22 @@ public class MainActivity extends Activity
     private static final int PERMISSIONS_REQUEST_READ_TV_LISTINGS = 1;
     private static final String PERMISSION_READ_TV_LISTINGS = "android.permission.READ_TV_LISTINGS";
 
+    // FullpageTeletext
+    private static final String TEL_SERVICE_PACKAGE = "com.google.android.tv.teletextservice";
+    private final String START_FULLPAGE_TELETEXT = "com.google.android.tv.dtvinput.play.mode.FULLPAGE_TELETEXT";
+    private static final String EXIT_NOTIFICATION_FROM_TXTSERVICE = "com.android.tv.mode.TXTSERVICE_EXIT";
+    private final int TRANSPARENCY_VALUE = 100;
+    private final int TELETEXT_ENABLED = 1;
+    private final int TELETEXT_DISABLED = 0;
+
+    Messenger mService = null;
+    boolean bound;
+    int mTxtTrackFound;
+    private Handler mTeletextHandler;
+    private boolean mWaitForFullpageTxtFilterStart;
+    private static int HANDLER_TIME = 3000;
+    Runnable runnable;
+
     // Tracker screen names.
     public static final String SCREEN_NAME = "Main";
     private static final String SCREEN_PIP = "PIP";
@@ -254,6 +274,7 @@ public class MainActivity extends Activity
         SYSTEM_INTENT_FILTER.addAction(Intent.ACTION_SCREEN_OFF);
         SYSTEM_INTENT_FILTER.addAction(Intent.ACTION_SCREEN_ON);
         SYSTEM_INTENT_FILTER.addAction(Intent.ACTION_TIME_CHANGED);
+	SYSTEM_INTENT_FILTER.addAction(EXIT_NOTIFICATION_FROM_TXTSERVICE);
     }
 
     private static final int REQUEST_CODE_START_SETUP_ACTIVITY = 1;
@@ -404,6 +425,13 @@ public class MainActivity extends Activity
                             // See: b/37393628
                             if (mChannelTuner.getCurrentChannel() != null) {
                                 tune(true);
+                            }
+                            break;
+                        case EXIT_NOTIFICATION_FROM_TXTSERVICE:
+                            Bundle bundle = intent.getExtras();
+                            int txtKeyCode = intent.getIntExtra("txtservicekeycode", 0);
+                            if (txtKeyCode == KeyEvent.KEYCODE_TV_TELETEXT) {
+                                applyClosedCaption();
                             }
                             break;
                         default: // fall out
@@ -1088,6 +1116,10 @@ public class MainActivity extends Activity
     @Override
     protected void onStop() {
         if (DEBUG) Log.d(TAG, "onStop()");
+        if (bound) {
+            unbindService(mConnection);
+            bound = false;
+        }
         if (mScreenOffIntentReceived) {
             mScreenOffIntentReceived = false;
         } else {
@@ -1654,6 +1686,10 @@ public class MainActivity extends Activity
                 .notifyCurrentChannelChange(this, null);
         mChannelTuner.resetCurrentChannel();
         mTunePending = false;
+        // Stop txt handler thread during stop Tv
+        if (mTeletextHandler != null) {
+            mTeletextHandler.removeCallbacks(runnable);
+        }
     }
 
     private void scheduleRestoreMainTvView() {
@@ -1803,6 +1839,8 @@ public class MainActivity extends Activity
             // be called during the pause state by mBroadcastReceiver (Intent.ACTION_SCREEN_ON).
             requestVisibleBehind(true);
         }
+        // To start fullpage teletext handler during channel zap
+        startTxtHandler();
         mMediaSessionWrapper.update(mTvView.isBlocked(), getCurrentChannel(), getCurrentProgram());
     }
 
@@ -1977,7 +2015,7 @@ public class MainActivity extends Activity
         mTvView.setClosedCaptionEnabled(enabled);
 
         String selectedTrackId = getSelectedTrack(TvTrackInfo.TYPE_SUBTITLE);
-        if (enabled) {
+        if (enabled && !mWaitForFullpageTxtFilterStart) {
             String language = mCaptionSettings.getLanguage();
             String trackId = mCaptionSettings.getTrackId();
             List<String> preferredLanguages = mCaptionSettings.getSystemPreferenceLanguageList();
@@ -2146,6 +2184,17 @@ public class MainActivity extends Activity
         }
         // If we are in the middle of channel change, finish it before showing overlays.
         finishChannelChangeIfNeeded();
+
+        if (keyCode == KeyEvent.KEYCODE_TV_TELETEXT) {
+            if (bound) {
+                unbindService(mConnection);
+                bound = false;
+            }
+            if (BuildConfig.TIF_EXTENSION) {
+                checkTeletextStatus();
+                startTeletextService();
+            }
+        }
 
         if (event.getKeyCode() == KeyEvent.KEYCODE_SEARCH) {
             // Prevent MainActivity from being closed by onVisibleBehindCanceled()
@@ -2621,6 +2670,11 @@ public class MainActivity extends Activity
                             + track.getLanguage()
                             + "}");
         }
+
+        // To reset fullpage teletext state
+        if (mTxtTrackFound == TELETEXT_ENABLED) {
+            mTxtTrackFound = TELETEXT_DISABLED;
+        }
     }
 
     private void deselectCaptionTrack(String selectedTrackId) {
@@ -3047,5 +3101,110 @@ public class MainActivity extends Activity
 
         @ContributesAndroidInjector
         abstract DvrScheduleFragment contributesDvrScheduleFragment();
+    }
+
+    private ServiceConnection mConnection = new ServiceConnection() {
+        public void onServiceConnected(ComponentName className, IBinder service) {
+            mService = new Messenger(service);
+            bound = true;
+            sendTeletextMessage();
+        }
+
+        public void onServiceDisconnected(ComponentName className) {
+            mService = null;
+            bound = false;
+        }
+    };
+
+    public void sendTeletextMessage() {
+        if (!bound) return;
+
+        if(mTxtTrackFound == TELETEXT_ENABLED) {
+            HANDLER_TIME = 3000;
+            if (mTeletextHandler != null) {
+                mTeletextHandler.removeCallbacks(runnable);
+            }
+        }
+        // Create and send a message to the service, using a supported 'what' value
+        Message msg = Message.obtain(null, 1, TRANSPARENCY_VALUE, mTxtTrackFound);
+        try {
+            mService.send(msg);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void checkTeletextStatus() {
+        // To start fullpage teletext, if it is not started in channel zap due to weak signal
+        if (mTxtTrackFound == TELETEXT_DISABLED) {
+            mWaitForFullpageTxtFilterStart = false;
+            startFullpageTxt();
+        }
+    }
+
+    public void startTeletextService() {
+        Intent intent = new Intent();
+        intent.setComponent(new ComponentName(TEL_SERVICE_PACKAGE, "com.google.android.tv.teletextservice.TeletextService"));
+        intent.putExtra("packageName", getPackageName());
+        bindService(intent, mConnection, Context.BIND_AUTO_CREATE);
+    }
+
+    private void startTxtHandler() {
+
+        mWaitForFullpageTxtFilterStart = true;
+        mTxtTrackFound = TELETEXT_DISABLED;
+
+        if (mTeletextHandler != null) {
+            mTeletextHandler.removeCallbacks(runnable);
+        }
+        mTeletextHandler = new Handler();
+        runnable = new Runnable() {
+            @Override
+            public void run() {
+                if (mWaitForFullpageTxtFilterStart) {
+                    mTxtTrackFound = TELETEXT_DISABLED;
+                    mWaitForFullpageTxtFilterStart = false;
+		    // Do something after 15s = 15000ms
+                    HANDLER_TIME = 15000;
+                    mTeletextHandler.postDelayed(runnable, HANDLER_TIME);
+                    startFullpageTxt();
+                } else {
+                    boolean enabled = mCaptionSettings.isEnabled();
+                    HANDLER_TIME = 3000;
+                    if (enabled) {
+                        applyClosedCaption();
+                    }
+                }
+	    }
+	};
+        mTeletextHandler.postDelayed(runnable, HANDLER_TIME);
+    }
+
+    private void startFullpageTxt() {
+        List<TvTrackInfo> tracks = getTracks(TvTrackInfo.TYPE_SUBTITLE);
+        if (tracks == null) {
+            return;
+        }
+        // Send command to CBS to start fullpage teletext
+        mTvView.sendAppPrivateCommand(START_FULLPAGE_TELETEXT,null);
+        for (TvTrackInfo track : tracks) {
+            final String trackEncoding = track.getEncoding();
+            if (trackEncoding.equals("teletext-full-page")) {
+                mTxtTrackFound = TELETEXT_ENABLED;
+                // Enable caption if the fullpage teletext track is available
+                mTvView.setClosedCaptionEnabled(true);
+                break;
+            } else {
+                mWaitForFullpageTxtFilterStart = false;
+                HANDLER_TIME = 3000;
+                if (mTeletextHandler != null) {
+                    mTeletextHandler.removeCallbacks(runnable);
+                }
+                boolean enabled = mCaptionSettings.isEnabled();
+                if (enabled) {
+                    applyClosedCaption();
+                }
+	    }
+        }
     }
 }
