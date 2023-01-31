@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f9c42a88_0654882c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1845383
+      },
+      "writtenOn": "2023-01-31T10:29:58Z",
+      "side": 1,
+      "message": "Please review the change to fix GTS cert issue",
+      "revId": "04bfb202d4736ffa360fdd1f2dae47e7eb0f56e8",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
