@@ -16,6 +16,29 @@
       "message": "All instances are corrected please check. Additionally I have removed SDK version from AndroidManifest.xml. It is already mentioned in Android.bp to set min SDK as 23 and target SDK as latest.",
       "revId": "eb8a64462fe637c6207ac083fdcfa74a13a6baa5",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "29f15e62_566dafc8",
+        "filename": "tuner/src/com/android/tv/tuner/setup/BaseTunerSetupActivity.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 467,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2023-02-10T08:56:21Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Check Contents: Lines longer than 100 characters should be wrapped to improve readability; see https://source.android.com/setup/contribute/code-style#limit-line-length for more details.\n\nAnalyzer Description: Validates that changes do not have prohibited expressions in them.\nOwner: ayeaye-team@google.com\n\nLines longer than 100 characters should be wrapped to improve readability; see https://source.android.com/setup/contribute/code-style#limit-line-length for more details.",
+      "range": {
+        "startLine": 467,
+        "startChar": 0,
+        "endLine": 467,
+        "endChar": 110
+      },
+      "revId": "eb8a64462fe637c6207ac083fdcfa74a13a6baa5",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
