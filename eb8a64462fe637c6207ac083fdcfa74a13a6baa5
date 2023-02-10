@@ -63,6 +63,30 @@
       },
       "revId": "eb8a64462fe637c6207ac083fdcfa74a13a6baa5",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dc41ef0c_f6c8e48d",
+        "filename": "tuner/src/com/android/tv/tuner/setup/BaseTunerSetupActivity.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 467,
+      "author": {
+        "id": 1845383
+      },
+      "writtenOn": "2023-02-10T13:34:36Z",
+      "side": 1,
+      "message": "@shubang@google.com, Can you please let me know how you run this \"check contents\"? It would be better if I can run it and then upload, instead to you to report the same.",
+      "parentUuid": "80feb0d6_dc3593af",
+      "range": {
+        "startLine": 467,
+        "startChar": 0,
+        "endLine": 467,
+        "endChar": 110
+      },
+      "revId": "eb8a64462fe637c6207ac083fdcfa74a13a6baa5",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ],
   "submitRequirementResults": [
