@@ -39,6 +39,30 @@
       },
       "revId": "eb8a64462fe637c6207ac083fdcfa74a13a6baa5",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "80feb0d6_dc3593af",
+        "filename": "tuner/src/com/android/tv/tuner/setup/BaseTunerSetupActivity.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 467,
+      "author": {
+        "id": 1845383
+      },
+      "writtenOn": "2023-02-10T09:51:30Z",
+      "side": 1,
+      "message": "Please check below review for master branch. It is fixed there.\nhttps://android-review.googlesource.com/c/platform/packages/apps/TV/+/2429812",
+      "parentUuid": "29f15e62_566dafc8",
+      "range": {
+        "startLine": 467,
+        "startChar": 0,
+        "endLine": 467,
+        "endChar": 110
+      },
+      "revId": "eb8a64462fe637c6207ac083fdcfa74a13a6baa5",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ],
   "submitRequirementResults": [
