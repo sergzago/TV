@@ -87,6 +87,30 @@
       },
       "revId": "eb8a64462fe637c6207ac083fdcfa74a13a6baa5",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d23bce47_f54fa2ac",
+        "filename": "tuner/src/com/android/tv/tuner/setup/BaseTunerSetupActivity.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 467,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2023-02-15T00:11:24Z",
+      "side": 1,
+      "message": "I am not sure if we can run it locally. It shows in this CL page.",
+      "parentUuid": "dc41ef0c_f6c8e48d",
+      "range": {
+        "startLine": 467,
+        "startChar": 0,
+        "endLine": 467,
+        "endChar": 110
+      },
+      "revId": "eb8a64462fe637c6207ac083fdcfa74a13a6baa5",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ],
   "submitRequirementResults": [
