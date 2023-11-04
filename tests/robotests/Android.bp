@@ -1,0 +1,75 @@
+//############################################################
+// Tv Robolectric test target.                               #
+//############################################################
+
+BASE_DIR = ["src/com/android/tv"]
+EXCLUDE_FILES = [
+    BASE_DIR + "/data/epg/EpgFetcherImplTest.java",
+    BASE_DIR + "/guide/ProgramItemViewTest.java",
+]
+package {
+    // See: http://go/android-license-faq
+    default_applicable_licenses: [
+        "Android-Apache-2.0",
+    ],
+}
+
+android_library {
+
+    name: "TvRoboTests",
+
+    srcs: [
+        "src/**/*.java",
+        "__builtin_func:filter-out <'EXCLUDE_FILES' unset> <'LOCAL_SRC_FILES' unset>",
+    ],
+
+    libs: [
+        "Robolectric_all-target",
+        "mockito-robolectric-prebuilt",
+        "robolectric_android-all-stub",
+    ],
+
+    static_libs: [
+        "tv-lib-dagger",
+        "tv-lib-truth",
+        "androidx.leanback_leanback-nodeps",
+        "androidx.test.core",
+        "androidx.test.ext.truth",
+        "tv-lib-dagger-android",
+        "tv-test-common",
+        "tv-test-common-robo",
+    ],
+
+    plugins: [
+        "tv-lib-dagger-android-processor",
+        "tv-lib-dagger-compiler",
+    ],
+
+    instrumentation_for: "LiveTv",
+
+}
+
+//############################################################
+// Tv runner target to run the previous target.              #
+//############################################################
+
+// ANDROIDMK TRANSLATION ERROR: cannot assign a variable multiple times: "BASE_DIR"
+// BASE_DIR = com/android/tv
+
+// ANDROIDMK TRANSLATION ERROR: cannot assign a variable multiple times: "EXCLUDE_FILES"
+// EXCLUDE_FILES := $(BASE_DIR)/data/epg/EpgFetcherImplTest.java      $(BASE_DIR)/guide/ProgramItemViewTest.java
+
+// ANDROIDMK TRANSLATION ERROR: unsupported assignment to LOCAL_ROBOTEST_FILES
+// LOCAL_ROBOTEST_FILES := $(call find-files-in-subdirs,$(LOCAL_PATH)/src,*Test.java,.)
+
+// ANDROIDMK TRANSLATION ERROR: unsupported assignment to LOCAL_ROBOTEST_FILES
+// LOCAL_ROBOTEST_FILES := $(filter-out $(EXCLUDE_FILES),$(LOCAL_ROBOTEST_FILES))
+
+// ANDROIDMK TRANSLATION ERROR: unsupported assignment to LOCAL_TEST_PACKAGE
+// LOCAL_TEST_PACKAGE := LiveTv
+
+// ANDROIDMK TRANSLATION ERROR: unsupported assignment to LOCAL_ROBOTEST_TIMEOUT
+// LOCAL_ROBOTEST_TIMEOUT := 36000
+
+// ANDROIDMK TRANSLATION ERROR: unsupported include
+// include external/robolectric-shadows/run_robotests.mk
