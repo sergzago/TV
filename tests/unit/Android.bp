@@ -1,0 +1,35 @@
+package {
+    // See: http://go/android-license-faq
+    default_applicable_licenses: [
+        "Android-Apache-2.0",
+    ],
+}
+
+android_test {
+    name: "TVUnitTests",
+
+    // Include all test java files.
+    srcs: ["src/**/*.java"],
+
+    static_libs: [
+        "androidx.test.runner",
+        "mockito-robolectric-prebuilt",
+        "tv-test-common",
+    ],
+
+    libs: [
+        "android.test.runner.stubs",
+        "android.test.base.stubs",
+        "android.test.mock.stubs",
+    ],
+
+    resource_dirs: ["../common/res"],
+
+    instrumentation_for: "LiveTv",
+
+    sdk_version: "system_current",
+
+    optimize: {
+        enabled: false,
+    },
+}

@@ -1,0 +1,50 @@
+//############################################################
+// Tv Common Robolectric test target.                        #
+//############################################################
+
+package {
+    // See: http://go/android-license-faq
+    default_applicable_licenses: [
+        "Android-Apache-2.0",
+    ],
+}
+
+android_library {
+
+    name: "TvCommonRoboTests",
+
+    srcs: ["src/**/*.java"],
+
+    libs: [
+        "Robolectric_all-target",
+        "mockito-robolectric-prebuilt",
+        "robolectric_android-all-stub",
+        "diffutils-prebuilt-jar",
+    ],
+
+    static_libs: [
+        "tv-lib-truth",
+        "androidx.test.ext.truth",
+        "tv-test-common",
+        "tv-test-common-robo",
+    ],
+
+    instrumentation_for: "LiveTv",
+
+}
+
+//############################################################
+// Tv common runner target to run the previous target.       #
+//############################################################
+
+// ANDROIDMK TRANSLATION ERROR: unsupported assignment to LOCAL_ROBOTEST_FILES
+// LOCAL_ROBOTEST_FILES := $(call find-files-in-subdirs,$(LOCAL_PATH)/src,*Test.java,.)
+
+// ANDROIDMK TRANSLATION ERROR: unsupported assignment to LOCAL_TEST_PACKAGE
+// LOCAL_TEST_PACKAGE := LiveTv
+
+// ANDROIDMK TRANSLATION ERROR: unsupported assignment to LOCAL_ROBOTEST_TIMEOUT
+// LOCAL_ROBOTEST_TIMEOUT := 36000
+
+// ANDROIDMK TRANSLATION ERROR: unsupported include
+// include external/robolectric-shadows/run_robotests.mk
