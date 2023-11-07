@@ -1,0 +1,27 @@
+package {
+    // See: http://go/android-license-faq
+    default_applicable_licenses: [
+        "Android-Apache-2.0",
+    ],
+}
+
+android_library {
+    name: "tv-tuner-testing",
+    srcs: [
+        "src/**/*.java",
+        "src/**/I*.aidl",
+    ],
+    static_libs: [
+        "android-support-annotations",
+        "androidx.test.runner",
+        "tv-guava-android-jar",
+        "mockito-robolectric-prebuilt",
+        "tv-lib-truth",
+        "androidx.test.uiautomator_uiautomator",
+    ],
+    libs: ["tv-common", "live-tv-tuner"],
+    sdk_version: "system_current",
+    aidl: {
+        local_include_dirs: ["src"],
+    },
+}
