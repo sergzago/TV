@@ -16,6 +16,29 @@
       "message": "Loop code owner",
       "revId": "5625562a8d490a074583c8f5e7c2e911d6e9ab25",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a2af7c6e_07a09a92",
+        "filename": "tuner/tests/testing/Android.bp",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1318142
+      },
+      "writtenOn": "2023-11-08T03:15:01Z",
+      "side": 1,
+      "message": "A license header should be added with current year 2023.",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 7
+      },
+      "revId": "5625562a8d490a074583c8f5e7c2e911d6e9ab25",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
