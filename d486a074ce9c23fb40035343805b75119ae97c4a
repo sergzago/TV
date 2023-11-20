@@ -22,6 +22,30 @@
       },
       "revId": "d486a074ce9c23fb40035343805b75119ae97c4a",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49a43e8e_a42c2e84",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1311067
+      },
+      "writtenOn": "2023-11-20T23:55:07Z",
+      "side": 1,
+      "message": "I should have added `atest`, but TVUnitTests seems to build failed with/without my change, so I didn\u0027t add it.",
+      "parentUuid": "55f0e0ac_4aa572e3",
+      "range": {
+        "startLine": 11,
+        "startChar": 6,
+        "endLine": 11,
+        "endChar": 19
+      },
+      "revId": "d486a074ce9c23fb40035343805b75119ae97c4a",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
