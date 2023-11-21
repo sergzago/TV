@@ -46,6 +46,30 @@
       },
       "revId": "d486a074ce9c23fb40035343805b75119ae97c4a",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71fcf7cf_ad77773a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1307893
+      },
+      "writtenOn": "2023-11-21T01:33:37Z",
+      "side": 1,
+      "message": "I can build pass without any modification.   \n```\nm TVUnitTests\n\n[100% 7415/7415] Install: out/target/product/vsoc_x86_64_only/testcases/TVUnitTests/x86_64/TVUnitTests.apk\n```\n\nI think the reason is that I commented in the `tests/unit/Android.mk`.\n```\nLOCAL_RESOURCE_DIR :\u003d $(LOCAL_PATH)/../common/res\n```",
+      "parentUuid": "49a43e8e_a42c2e84",
+      "range": {
+        "startLine": 11,
+        "startChar": 6,
+        "endLine": 11,
+        "endChar": 19
+      },
+      "revId": "d486a074ce9c23fb40035343805b75119ae97c4a",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e99d4835_c2c2673b",
+        "filename": "tests/unit/Android.mk",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1307893
+      },
+      "writtenOn": "2023-11-21T01:33:37Z",
+      "side": 0,
+      "message": "This should be handled.    \nIt usually be \n```\nandroid_test {\n    ...\n    resource_dirs: [\"res\"],\n```\n\nBut Soong not allowed to use `../` in the resource_dirs.\nOne solution is create a symbolic link, and another solution is move this Android.bp to the upper layer folder.",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 49
+      },
+      "revId": "206f12c97d2617210b3edf1f54d689b74fa786a7",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
