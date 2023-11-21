@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e5dda524_d88a7c02",
+        "filename": "tests/unit/res",
+        "patchSetId": 5
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1307893
+      },
+      "writtenOn": "2023-11-21T05:14:54Z",
+      "side": 1,
+      "message": "If possible, create Android.bp in the upper folder. It\u0027s not recommended to use symbolic link.",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 13
+      },
+      "revId": "00bb7bf7706b64494f9ee79cbded8214021d0484",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
