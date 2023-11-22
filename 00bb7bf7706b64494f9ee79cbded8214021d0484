@@ -22,6 +22,30 @@
       },
       "revId": "00bb7bf7706b64494f9ee79cbded8214021d0484",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0874fd41_487135c4",
+        "filename": "tests/unit/res",
+        "patchSetId": 5
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1317851
+      },
+      "writtenOn": "2023-11-22T07:50:01Z",
+      "side": 1,
+      "message": "+1, suggest don\u0027t use symbolic link.",
+      "parentUuid": "e5dda524_d88a7c02",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 13
+      },
+      "revId": "00bb7bf7706b64494f9ee79cbded8214021d0484",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
