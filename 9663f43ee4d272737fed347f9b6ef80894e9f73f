@@ -50,6 +50,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "32a81d72_b17da5ee",
+        "filename": "common/tests/robotests/Android.mk",
+        "patchSetId": 4
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1317851
+      },
+      "writtenOn": "2023-12-01T06:35:41Z",
+      "side": 0,
+      "message": "I didn\u0027t see this in Android.bp. Could I know how to handle it?",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 84
+      },
+      "revId": "9663f43ee4d272737fed347f9b6ef80894e9f73f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d37a8c3a_0718e2ed",
         "filename": "tests/robotests/Android.mk",
         "patchSetId": 4
