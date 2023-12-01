@@ -24,6 +24,30 @@
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0a436883_6dfc4afb",
+        "filename": "common/tests/robotests/Android.mk",
+        "patchSetId": 4
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1311067
+      },
+      "writtenOn": "2023-12-01T04:06:36Z",
+      "side": 0,
+      "message": "This is very typical legacy robolectric test pattern.\n\nRunTvCommonRoboTests -\u003e TvCommonRoboTests\n\nThe actual run of `TvCommonRoboTests` is `m RunTvCommonRoboTests`. Rewriting it to tradefed-supported robolectric test requires `TvCommonRoboTests` only, but still require all test files as well as libs.",
+      "parentUuid": "7aae11bd_1112bfc1",
+      "range": {
+        "startLine": 38,
+        "startChar": 16,
+        "endLine": 38,
+        "endChar": 36
+      },
+      "revId": "9663f43ee4d272737fed347f9b6ef80894e9f73f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d37a8c3a_0718e2ed",
@@ -47,6 +71,30 @@
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "10a54a4d_5f5c6dff",
+        "filename": "tests/robotests/Android.mk",
+        "patchSetId": 4
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1311067
+      },
+      "writtenOn": "2023-12-01T04:06:36Z",
+      "side": 0,
+      "message": "As mentioned, this is legacy robolectric test pattern, the actual one is `TvRoboTests`.",
+      "parentUuid": "d37a8c3a_0718e2ed",
+      "range": {
+        "startLine": 54,
+        "startChar": 16,
+        "endLine": 54,
+        "endChar": 30
+      },
+      "revId": "9663f43ee4d272737fed347f9b6ef80894e9f73f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6999cea6_fbf4ad8d",
@@ -60,6 +108,30 @@
       "writtenOn": "2023-12-01T03:48:42Z",
       "side": 0,
       "message": "Where is this module?",
+      "range": {
+        "startLine": 46,
+        "startChar": 16,
+        "endLine": 46,
+        "endChar": 35
+      },
+      "revId": "9663f43ee4d272737fed347f9b6ef80894e9f73f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8f02f2dd_14ab4c1e",
+        "filename": "tuner/tests/robotests/Android.mk",
+        "patchSetId": 4
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1311067
+      },
+      "writtenOn": "2023-12-01T04:06:36Z",
+      "side": 0,
+      "message": "As mentioned, this is legacy robolectric test pattern, the actual one is `TvTunerRoboTests`.",
+      "parentUuid": "6999cea6_fbf4ad8d",
       "range": {
         "startLine": 46,
         "startChar": 16,
