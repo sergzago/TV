@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7aae11bd_1112bfc1",
+        "filename": "common/tests/robotests/Android.mk",
+        "patchSetId": 4
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1307893
+      },
+      "writtenOn": "2023-12-01T03:48:42Z",
+      "side": 0,
+      "message": "Where is this module?\n\nIf you can make sure that we can remove it, please explain the reason.",
+      "range": {
+        "startLine": 38,
+        "startChar": 16,
+        "endLine": 38,
+        "endChar": 36
+      },
+      "revId": "9663f43ee4d272737fed347f9b6ef80894e9f73f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d37a8c3a_0718e2ed",
+        "filename": "tests/robotests/Android.mk",
+        "patchSetId": 4
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1307893
+      },
+      "writtenOn": "2023-12-01T03:48:42Z",
+      "side": 0,
+      "message": "Where is this module?",
+      "range": {
+        "startLine": 54,
+        "startChar": 16,
+        "endLine": 54,
+        "endChar": 30
+      },
+      "revId": "9663f43ee4d272737fed347f9b6ef80894e9f73f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6999cea6_fbf4ad8d",
+        "filename": "tuner/tests/robotests/Android.mk",
+        "patchSetId": 4
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1307893
+      },
+      "writtenOn": "2023-12-01T03:48:42Z",
+      "side": 0,
+      "message": "Where is this module?",
+      "range": {
+        "startLine": 46,
+        "startChar": 16,
+        "endLine": 46,
+        "endChar": 35
+      },
+      "revId": "9663f43ee4d272737fed347f9b6ef80894e9f73f",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
