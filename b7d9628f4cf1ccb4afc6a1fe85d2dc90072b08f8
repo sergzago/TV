@@ -35,6 +35,24 @@
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "38430417_f606987d",
+        "filename": "common/tests/robotests/Android.bp",
+        "patchSetId": 4
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1318142
+      },
+      "writtenOn": "2023-12-05T22:06:13Z",
+      "side": 1,
+      "message": "Discussed offline, will do this in another CL after this is submitted.",
+      "parentUuid": "efa6424f_76bfbdd6",
+      "revId": "b7d9628f4cf1ccb4afc6a1fe85d2dc90072b08f8",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "237cb85d_12f1180c",
@@ -48,6 +66,24 @@
       "writtenOn": "2023-12-05T20:22:22Z",
       "side": 1,
       "message": "we are actively moving folks off of the origninal /external/robolectroc-shadows in android, to /external/robolectric.    Right now there are about 10 projects left, so would very much appreciate attempting to use the latest version of robolectric.",
+      "revId": "b7d9628f4cf1ccb4afc6a1fe85d2dc90072b08f8",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d94c1cd0_b4af5248",
+        "filename": "common/tests/robotests/Android.bp",
+        "patchSetId": 4
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1318142
+      },
+      "writtenOn": "2023-12-05T22:06:13Z",
+      "side": 1,
+      "message": "Discussed offline, will do this in another CL after this is submitted.",
+      "parentUuid": "237cb85d_12f1180c",
       "revId": "b7d9628f4cf1ccb4afc6a1fe85d2dc90072b08f8",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
