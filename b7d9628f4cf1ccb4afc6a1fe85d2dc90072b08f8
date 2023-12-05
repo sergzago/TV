@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a68cf2f_66d22be6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1957215
+      },
+      "writtenOn": "2023-12-05T20:22:22Z",
+      "side": 1,
+      "message": "Sorry for the duplicate robolectric locations, but my team is actively trying to delete the /external/robolectric-shadows, and move everyone to the maintained /external/robolectric.   Robolectric-shadows is quite out of date and deviates from upstream (google3/github) in a large number of ways.   My team has about 10 more projects to convert before we can remove robolectric-shadows.   Let me know if you need help running the tests with \"upstream: true,\" --- if robolectric appears to misbehave.   We have tips and tricks to work around most issues you might see.",
+      "revId": "b7d9628f4cf1ccb4afc6a1fe85d2dc90072b08f8",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "efa6424f_76bfbdd6",
+        "filename": "common/tests/robotests/Android.bp",
+        "patchSetId": 4
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1957215
+      },
+      "writtenOn": "2023-12-05T20:22:22Z",
+      "side": 1,
+      "message": "Neither of \n\n\"robolectric_android-all-stub\",\n        \"Robolectric_all-target\",\n\nShould be needed,Robolectric_all-target is added to the classpath by default in this soong target (and if the the upstream: true flag is set you would instead get Robolectric_all-target_upstream)",
+      "revId": "b7d9628f4cf1ccb4afc6a1fe85d2dc90072b08f8",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "237cb85d_12f1180c",
+        "filename": "common/tests/robotests/Android.bp",
+        "patchSetId": 4
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1957215
+      },
+      "writtenOn": "2023-12-05T20:22:22Z",
+      "side": 1,
+      "message": "we are actively moving folks off of the origninal /external/robolectroc-shadows in android, to /external/robolectric.    Right now there are about 10 projects left, so would very much appreciate attempting to use the latest version of robolectric.",
+      "revId": "b7d9628f4cf1ccb4afc6a1fe85d2dc90072b08f8",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
