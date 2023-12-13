@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e7540cee_d41607aa",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1957215
+      },
+      "writtenOn": "2023-12-13T02:42:24Z",
+      "side": 1,
+      "message": "this simply moves the failing tests to /external/robolectric, so we can delete /external/robolectric-shadows.",
+      "revId": "fac0c232e4cfd989da59a8e27aa1b800bb77b6cd",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    }
+  ]
+}
