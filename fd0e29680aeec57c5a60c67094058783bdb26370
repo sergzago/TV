@@ -16,6 +16,29 @@
       "message": "@shubagn,  what team should this be?",
       "revId": "fd0e29680aeec57c5a60c67094058783bdb26370",
       "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3222f312_e6f33e89",
+        "filename": "tests/func/Android.bp",
+        "patchSetId": 1
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 1101748
+      },
+      "writtenOn": "2024-02-07T00:34:17Z",
+      "side": 1,
+      "message": "Please use trendy_team_interactive_tv instead",
+      "range": {
+        "startLine": 2,
+        "startChar": 19,
+        "endLine": 2,
+        "endChar": 56
+      },
+      "revId": "fd0e29680aeec57c5a60c67094058783bdb26370",
+      "serverId": "85c56323-6fa9-3386-8a01-6480fb634889"
     }
   ]
 }
