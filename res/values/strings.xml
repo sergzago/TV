@@ -207,6 +207,10 @@
     <string name="msg_unable_to_start_setup_activity">Unable to start auto-scan for \'<xliff:g id="tv_input" example="Built-in Tuner">%s</xliff:g>\'</string>
     <!-- Error message when Live TV app cannnot launch the system-wide preferences for closed captions. [CHAR LIMIT=NONE] -->
     <string name="msg_unable_to_start_system_captioning_settings">Unable to start the system-wide preferences for closed captions.</string>
+    <!-- Label for foreground service notification when multiple apps are running.
+        [CHAR LIMIT=NONE BACKUP_MESSAGE_ID=7150914856893450380] -->
+    <string name="foreground_service_apps_in_background"><xliff:g id="number">%1$d</xliff:g> apps
+        are using battery</string>
     <!-- Message after some channels are added. [CHAR LIMIT=NONE] -->
     <plurals name="msg_channel_added">
         <item quantity="one">%1$d channel added</item>
